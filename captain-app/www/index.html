@@ -48,6 +48,9 @@
     .phone-row{display:flex;gap:6px;margin-bottom:8px}
     .phone-row .cc{width:76px;flex:none;margin-bottom:0;text-align:center}
     .phone-row .inp{margin-bottom:0}
+    .auth-switch{display:flex;gap:6px;margin-bottom:10px}
+    .auth-switch button{flex:1;height:34px;border-radius:99px;border:1px solid var(--border);background:#fff;font-size:11.5px;font-weight:700;cursor:pointer}
+    .auth-switch button.active{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
   </style>
 </head>
 <body>
@@ -55,24 +58,43 @@
     <div class="modal-card">
       <img src="assets/icon.png" alt="Jhoomzy" style="width:54px;height:54px;border-radius:14px;margin:0 auto 8px;display:block;" />
       <h2>Jhoomzy Captain</h2>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Mobile OTP Login — Earn + ₹1,000 referral</p>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Earn per ride + ₹1,000 referral</p>
 
-      <div id="otp-step-phone">
-        <input id="auth-name" class="inp" placeholder="Captain Name (optional)" />
-        <div class="phone-row">
-          <input id="auth-cc" class="inp cc" value="+91" maxlength="4" />
-          <input id="auth-phone" class="inp" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit Mobile Number" />
-        </div>
-        <input id="auth-ref" class="inp" placeholder="Referral Code (Optional)" />
-        <div id="recaptcha-container" style="display:flex;justify-content:center;margin:6px 0 10px;"></div>
-        <button id="btn-send-otp" class="btn full" type="button">Send OTP</button>
+      <div class="auth-switch">
+        <button id="mode-google" class="active" type="button">Google</button>
+        <button id="mode-email" type="button">Email</button>
+        <button id="mode-otp" type="button">OTP</button>
       </div>
 
-      <div id="otp-step-code" class="hidden">
-        <p id="otp-sent-lbl" style="font-size:12px;color:var(--teal);font-weight:700;margin-bottom:8px;">OTP sent</p>
-        <input id="auth-otp" class="inp" type="tel" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" />
-        <button id="btn-verify-otp" class="btn full" type="button">Verify &amp; Login</button>
-        <button id="btn-change-phone" class="btn sec full" type="button" style="margin-top:8px;">Change Mobile Number</button>
+      <input id="auth-name" class="inp" placeholder="Captain Name (optional)" />
+      <input id="auth-ref" class="inp" placeholder="Referral Code (Optional)" />
+
+      <div id="auth-google-box">
+        <button id="btn-google" class="btn full" type="button">Continue with Google</button>
+      </div>
+
+      <div id="auth-email-box" class="hidden">
+        <input id="auth-email" class="inp" type="email" placeholder="Email" />
+        <input id="auth-pass" class="inp" type="password" placeholder="Password (min 6 chars)" />
+        <button id="btn-email-login" class="btn full" type="button">Login with Email</button>
+        <button id="btn-email-signup" class="btn sec full" type="button" style="margin-top:8px;">Register as Captain</button>
+      </div>
+
+      <div id="auth-otp-box" class="hidden">
+        <div id="otp-step-phone">
+          <div class="phone-row">
+            <input id="auth-cc" class="inp cc" value="+91" maxlength="4" />
+            <input id="auth-phone" class="inp" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit Mobile Number" />
+          </div>
+          <div id="recaptcha-container" style="display:flex;justify-content:center;margin:6px 0 10px;"></div>
+          <button id="btn-send-otp" class="btn full" type="button">Send OTP</button>
+        </div>
+        <div id="otp-step-code" class="hidden">
+          <p id="otp-sent-lbl" style="font-size:12px;color:var(--teal);font-weight:700;margin-bottom:8px;">OTP sent</p>
+          <input id="auth-otp" class="inp" type="tel" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" />
+          <button id="btn-verify-otp" class="btn full" type="button">Verify &amp; Login</button>
+          <button id="btn-change-phone" class="btn sec full" type="button" style="margin-top:8px;">Change Mobile Number</button>
+        </div>
       </div>
     </div>
   </div>
@@ -280,11 +302,23 @@
       $("btn-copy-cap-ref").onclick=()=>{ navigator.clipboard?.writeText($("cap-ref-code").value); toast("Captain referral code copied!"); };
       $("btn-cap-comp-ok").onclick=()=>$("cap-complete-modal").classList.add("hidden");
       $("btn-change-phone").onclick=()=>{ $("otp-step-code").classList.add("hidden"); $("otp-step-phone").classList.remove("hidden"); };
+
+      const setAuthMode = m => {
+        $("mode-google").classList.toggle("active", m === "google");
+        $("mode-email").classList.toggle("active", m === "email");
+        $("mode-otp").classList.toggle("active", m === "otp");
+        $("auth-google-box").classList.toggle("hidden", m !== "google");
+        $("auth-email-box").classList.toggle("hidden", m !== "email");
+        $("auth-otp-box").classList.toggle("hidden", m !== "otp");
+      };
+      $("mode-google").onclick = () => setAuthMode("google");
+      $("mode-email").onclick = () => setAuthMode("email");
+      $("mode-otp").onclick = () => setAuthMode("otp");
     });
   </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged, RecaptchaVerifier, signInWithPhoneNumber, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInWithEmailAndPassword, createUserWithEmailAndPassword, RecaptchaVerifier, signInWithPhoneNumber, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, onSnapshot, query, where, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     try {
@@ -293,6 +327,7 @@
       const app = initializeApp(window.JHOOMZY_FIREBASE_CONFIG);
       const auth = getAuth(app);
       const db = getFirestore(app);
+      const googleProvider = new GoogleAuthProvider();
       let user=null, confirmationResult=null, recaptchaVerifier=null, kycVerified=false, bankVerified=false, walletBalance=0, lastPayoutMs=0, online=false, watchId=null;
       let unsubKyc=null, unsubBank=null, unsubReqs=null, unsubPerf=null, unsubActive=null, activeTrip=null, seenIds=new Set(), capCountdownStarted=false;
 
@@ -307,6 +342,17 @@
         resetRecaptcha();
         recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
         return recaptchaVerifier;
+      }
+
+      async function saveUserProfile(u, fallbackRole="captain") {
+        await setDoc(doc(db,"users",u.uid),{
+          name: $("auth-name").value.trim() || u.displayName || "Captain",
+          role: fallbackRole,
+          email: u.email || "",
+          phone: u.phoneNumber || "",
+          referredBy: $("auth-ref").value.trim() || null,
+          updatedAt: serverTimestamp()
+        },{ merge: true });
       }
 
       function syncWithdrawButton(){
@@ -342,8 +388,8 @@
           syncWithdrawButton();
         } else {
           $("auth-modal").classList.add("hidden");
-          $("prof-email").textContent=u.phoneNumber || u.email || "Verified Mobile";
-          $("prof-name").textContent=(u.phoneNumber || "Captain").slice(-10);
+          $("prof-email").textContent=u.email || u.phoneNumber || "Verified Account";
+          $("prof-name").textContent=u.displayName || (u.phoneNumber || u.email || "Captain").split("@")[0];
           $("cap-ref-code").value = "JHMZ-C-" + u.uid.slice(0,5).toUpperCase();
           ui.showTab("duty"); ui.setMapVisibility(false);
 
@@ -384,6 +430,35 @@
         }
       });
 
+      $("btn-google").onclick = async () => {
+        try {
+          const cred = await signInWithPopup(auth, googleProvider);
+          await saveUserProfile(cred.user, "captain");
+          await alertCaptain("Google Login Success", "Complete KYC & Bank verification.");
+        } catch (e) {
+          if (e?.code === "auth/popup-blocked" || e?.code === "auth/operation-not-supported-in-this-environment") {
+            await signInWithRedirect(auth, googleProvider);
+          } else {
+            toast(e.message || "Google sign-in failed");
+          }
+        }
+      };
+
+      $("btn-email-login").onclick = async () => {
+        try {
+          const cred = await signInWithEmailAndPassword(auth, $("auth-email").value.trim(), $("auth-pass").value);
+          await saveUserProfile(cred.user, "captain");
+        } catch (e) { toast(e.message || "Email login failed"); }
+      };
+
+      $("btn-email-signup").onclick = async () => {
+        try {
+          const cred = await createUserWithEmailAndPassword(auth, $("auth-email").value.trim(), $("auth-pass").value);
+          await saveUserProfile(cred.user, "captain");
+          await alertCaptain("Registered", "Complete KYC & Bank verification.");
+        } catch (e) { toast(e.message || "Signup failed"); }
+      };
+
       $("btn-send-otp").onclick = async () => {
         try {
           const cc = ($("auth-cc").value || "+91").trim();
@@ -399,7 +474,7 @@
         } catch (e) {
           resetRecaptcha();
           toast(e?.code === "auth/billing-not-enabled"
-            ? "Firebase billing check pending for +91 SMS OTP."
+            ? "Phone OTP needs Blaze billing. Use Google or Email login."
             : (e.message || "OTP send failed"));
         } finally {
           $("btn-send-otp").disabled = false;
@@ -412,19 +487,10 @@
           if (code.length < 4 || !confirmationResult) return toast("Enter valid OTP.");
           $("btn-verify-otp").disabled = true;
           const cred = await confirmationResult.confirm(code);
-          await setDoc(doc(db,"users",cred.user.uid),{
-            name: $("auth-name").value.trim() || "Captain",
-            role: "captain",
-            phone: cred.user.phoneNumber,
-            referredBy: $("auth-ref").value.trim() || null,
-            updatedAt: serverTimestamp()
-          },{ merge: true });
+          await saveUserProfile(cred.user, "captain");
           await alertCaptain("Mobile Verified", "Complete KYC & Bank verification.");
-        } catch (e) {
-          toast(e.message || "Invalid OTP");
-        } finally {
-          $("btn-verify-otp").disabled = false;
-        }
+        } catch (e) { toast(e.message || "Invalid OTP"); }
+        finally { $("btn-verify-otp").disabled = false; }
       };
 
       $("btn-save-bank").onclick = async () => {
@@ -480,8 +546,8 @@
           }
 
           await setDoc(doc(db,"captain_kyc",user.uid),{
-            captainId:user.uid, phone:user.phoneNumber || "",
-            panNo, dlNo, aadhaarLast4:aadhaarNo.slice(-4), aadhaarChecksumValid:true,
+            captainId:user.uid, phone:user.phoneNumber || user.email || "",
+            panNo, dlNo, idLast4:aadhaarNo.slice(-4), idChecksumValid:true,
             docs:{dl:dl.name,rc:rc.name,pan:pan.name,aadhaar:aad.name},
             status:"submitted_pending_admin", updatedAt:serverTimestamp()
           },{merge:true});
@@ -518,7 +584,7 @@
               card.innerHTML=`<strong>${d.vehicle} • ₹${d.fare}</strong><div style="font-size:12px;margin:4px 0">${d.pickupName} → ${d.dropName}</div><div style="display:flex;gap:8px"><button class="btn acc" type="button">Accept</button><button class="btn danger rej" type="button">Reject</button></div>`;
               card.querySelector(".acc").onclick=async()=>{
                 activeTrip={id:s.id,...d}; capCountdownStarted=false;
-                await updateDoc(doc(db,"rides",s.id),{status:"accepted",driverId:user.uid,driverPhone:user.phoneNumber||""});
+                await updateDoc(doc(db,"rides",s.id),{status:"accepted",driverId:user.uid,driverPhone:user.phoneNumber||user.email||""});
                 $("trip-desc").textContent=`${d.pickupName} → ${d.dropName} (₹${d.fare})`;
                 $("otp-section").classList.remove("hidden"); $("btn-request-pay").classList.add("hidden"); $("active-trip").classList.remove("hidden");
                 ui.setMapVisibility(true); startLiveGpsTracking();
