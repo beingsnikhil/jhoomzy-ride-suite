@@ -412,10 +412,16 @@
       const db = getFirestore(app);
       let user=null, confirmationResult=null, recaptchaVerifier=null, unsubRide=null, unsubHist=null, autoTimer=null, countdownStarted=false;
 
+      function resetRecaptcha() {
+        try { recaptchaVerifier?.clear?.(); } catch {}
+        recaptchaVerifier = null;
+        const el = $("recaptcha-container");
+        if (el) el.innerHTML = "";
+      }
+
       function ensureRecaptcha() {
-        if (!recaptchaVerifier) {
-          recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
-        }
+        resetRecaptcha();
+        recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
         return recaptchaVerifier;
       }
 
@@ -481,8 +487,10 @@
           $("otp-step-code").classList.remove("hidden");
           toast("OTP sent!");
         } catch (e) {
-          recaptchaVerifier = null;
-          toast(e.message || "OTP send failed");
+          resetRecaptcha();
+          toast(e?.code === "auth/billing-not-enabled"
+            ? "Firebase billing check pending for +91 SMS OTP."
+            : (e.message || "OTP send failed"));
         } finally {
           $("btn-send-otp").disabled = false;
         }
