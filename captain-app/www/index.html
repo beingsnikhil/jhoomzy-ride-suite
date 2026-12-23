@@ -57,8 +57,8 @@
       <input id="auth-name" class="inp" placeholder="Captain Name (for signup)" />
       <input id="auth-email" class="inp" type="email" placeholder="Email (e.g. captain@jhoomzy.app)" />
       <input id="auth-pass" class="inp" type="password" placeholder="Password (min 6 chars)" />
-      <button id="btn-login" class="btn full">Login</button>
-      <button id="btn-signup" class="btn sec full" style="margin-top:8px;">Register as Captain</button>
+      <button id="btn-login" class="btn full" type="button">Login</button>
+      <button id="btn-signup" class="btn sec full" type="button" style="margin-top:8px;">Register as Captain</button>
     </div>
   </div>
 
@@ -68,8 +68,8 @@
       <p id="collect-amt" style="font-size:22px;font-weight:800;color:var(--teal);margin:4px 0;">₹0</p>
       <p id="collect-split" style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">Commission (15%): ₹0 • Net Payout: ₹0</p>
       <div id="cap-qr-box" style="display:flex;justify-content:center;margin:8px 0;"></div>
-      <button id="btn-collect-upi" class="btn full" style="margin-bottom:8px;">Online Gateway / UPI Verified</button>
-      <button id="btn-collect-cash" class="btn sec full">Collect via Cash (Auto-Deduct)</button>
+      <button id="btn-collect-upi" class="btn full" type="button" style="margin-bottom:8px;">Online Gateway / UPI Verified</button>
+      <button id="btn-collect-cash" class="btn sec full" type="button">Collect via Cash (Auto-Deduct)</button>
     </div>
   </div>
 
@@ -80,18 +80,18 @@
         <div><strong>Jhoomzy</strong><small>Captain App</small></div>
       </div>
       <div class="tabs">
-        <button id="tab-duty" class="tab-btn active">Duty</button>
-        <button id="tab-kyc" class="tab-btn">KYC</button>
-        <button id="tab-perf" class="tab-btn">Performance</button>
-        <button id="tab-profile" class="tab-btn">Profile</button>
+        <button id="tab-duty" class="tab-btn active" type="button">Duty</button>
+        <button id="tab-kyc" class="tab-btn" type="button">KYC</button>
+        <button id="tab-perf" class="tab-btn" type="button">Performance</button>
+        <button id="tab-profile" class="tab-btn" type="button">Profile</button>
       </div>
     </header>
 
     <div id="map-wrap" class="map-wrap hidden">
       <div id="map"></div>
       <div class="fabs">
-        <button id="btn-gps" class="fab">GPS</button>
-        <button id="btn-sos" class="fab sos">SOS</button>
+        <button id="btn-gps" class="fab" type="button">GPS</button>
+        <button id="btn-sos" class="fab sos" type="button">SOS</button>
       </div>
     </div>
 
@@ -109,7 +109,7 @@
             <strong>Duty Console</strong>
             <div id="duty-status" style="font-size:11.5px;color:var(--muted);">Offline</div>
           </div>
-          <button id="btn-duty" class="btn" style="flex:none;padding:0 16px;height:38px;font-size:12.5px;" disabled>Go Online</button>
+          <button id="btn-duty" class="btn" type="button" style="flex:none;padding:0 16px;height:38px;font-size:12.5px;" disabled>Go Online</button>
         </div>
         <div id="alerts"></div>
 
@@ -118,9 +118,9 @@
           <p id="trip-desc" style="font-size:12.5px;margin:4px 0;"></p>
           <div id="otp-section">
             <input id="otp-inp" class="inp" maxlength="4" placeholder="Enter Customer 4-digit OTP" />
-            <button id="btn-start" class="btn full" style="margin-bottom:8px;">Verify OTP &amp; Start Live Ride</button>
+            <button id="btn-start" class="btn full" type="button" style="margin-bottom:8px;">Verify OTP &amp; Start Live Ride</button>
           </div>
-          <button id="btn-complete" class="btn full hidden">Complete Ride &amp; Collect</button>
+          <button id="btn-complete" class="btn full hidden" type="button">Complete Ride &amp; Collect</button>
         </div>
       </div>
 
@@ -133,221 +133,10 @@
         <div class="kyc-row"><span>Vehicle RC</span><input id="kyc-rc" type="file" accept="image/*,.pdf" style="max-width:170px;font-size:11px;" /></div>
         <div class="kyc-row"><span>PAN Card</span><input id="kyc-pan" type="file" accept="image/*,.pdf" style="max-width:170px;font-size:11px;" /></div>
         <div class="kyc-row"><span>Aadhaar Card</span><input id="kyc-aadhaar" type="file" accept="image/*,.pdf" style="max-width:170px;font-size:11px;" /></div>
-        <button id="btn-submit-kyc" class="btn full" style="margin-top:10px;">Submit KYC Documents</button>
+        <button id="btn-submit-kyc" class="btn full" type="button" style="margin-top:10px;">Submit KYC Documents</button>
         <div id="kyc-summary" style="font-size:11.5px;color:var(--muted);margin-top:8px;"></div>
       </div>
 
       <div id="view-perf" class="hidden">
         <div class="stats">
-          <div class="stat"><strong id="p-gross">₹0</strong><small>Gross Fare</small></div>
-          <div class="stat"><strong id="p-comm">₹0</strong><small>Commission (15%)</small></div>
-          <div class="stat"><strong id="p-net">₹0</strong><small>Net Earnings</small></div>
-        </div>
-        <div class="stats" style="grid-template-columns:1fr 1fr;">
-          <div class="stat"><strong id="p-trips">0</strong><small>Completed Trips</small></div>
-          <div class="stat"><strong id="p-rating">5.0 ★</strong><small>Avg Rating</small></div>
-        </div>
-        <div class="card" id="p-acceptance">Acceptance Rate: 100% • Rejection/Cancellation: 0%</div>
-      </div>
-
-      <div id="view-profile" class="hidden">
-        <div class="card">
-          <strong id="prof-name" style="font-size:16px;">Captain</strong>
-          <div id="prof-email" style="font-size:12px;color:var(--muted);margin-top:2px;">—</div>
-          <div style="margin-top:6px;"><span class="otp">CAPTAIN ACCOUNT</span></div>
-        </div>
-        <input id="prof-vehicle" class="inp" placeholder="Vehicle No. (e.g. MH 48 AZ 6617)" />
-        <button id="btn-save-prof" class="btn full" style="margin-bottom:8px;">Save Vehicle</button>
-        <button id="btn-logout" class="btn sec full" style="color:var(--danger);border-color:#f5caca;">Logout</button>
-      </div>
-    </section>
-  </div>
-
-  <div id="toast" class="toast hidden"></div>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="firebase-config.js"></script>
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, updateDoc, onSnapshot, query, where, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const $ = id => document.getElementById(id);
-    const toast = m => { const t=$("toast"); t.textContent=m; t.classList.remove("hidden"); setTimeout(()=>t.classList.add("hidden"),3200); };
-    const COMM_RATE = window.JHOOMZY_COMMISSION_RATE || 0.15;
-
-    let notifSeq = 100;
-    async function pushPhoneNotification(title, body) {
-      try { navigator.vibrate?.([180, 80, 180]); } catch {}
-      try {
-        const capLN = window.Capacitor?.Plugins?.LocalNotifications;
-        if (capLN) {
-          const perm = await capLN.checkPermissions?.();
-          if (perm?.display !== "granted") await capLN.requestPermissions?.();
-          await capLN.schedule({
-            notifications: [{
-              id: ++notifSeq, title, body,
-              schedule: { at: new Date(Date.now() + 200) },
-              smallIcon: "ic_launcher"
-            }]
-          });
-          return;
-        }
-      } catch {}
-      if ("Notification" in window) {
-        if (Notification.permission === "default") { try { await Notification.requestPermission(); } catch {} }
-        if (Notification.permission === "granted") { try { new Notification(title, { body }); } catch {} }
-      }
-    }
-    async function alertCaptain(title, body) { toast(`${title}: ${body}`); await pushPhoneNotification(title, body); }
-
-    let map=null, capMarker=null;
-    function initMapIfNeeded(ll=[19.3832,72.8311]) {
-      if (map) return;
-      map = L.map("map",{zoomControl:false}).setView(ll,15);
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{"maxZoom":19}).addTo(map);
-      capMarker = L.marker(ll).addTo(map);
-    }
-    function setMapVisibility(show) {
-      const wrap = $("map-wrap");
-      const sheet = $("sheet");
-      if (show) {
-        wrap.classList.remove("hidden");
-        sheet.classList.add("compact");
-        initMapIfNeeded();
-        setTimeout(()=>map.invalidateSize(), 120);
-      } else {
-        wrap.classList.add("hidden");
-        sheet.classList.remove("compact");
-      }
-    }
-
-    const showTab = t => {
-      ["duty","kyc","perf","profile"].forEach(x=>$(`view-${x}`).classList.toggle("hidden",x!==t));
-      ["tab-duty","tab-kyc","tab-perf","tab-profile"].forEach(id=>$(id).classList.toggle("active",id===`tab-${t}`));
-    };
-    $("tab-duty").onclick=()=>showTab("duty");
-    $("tab-kyc").onclick=()=>showTab("kyc");
-    $("tab-perf").onclick=()=>showTab("perf");
-    $("tab-profile").onclick=()=>showTab("profile");
-    $("btn-sos").onclick=()=>window.location.href="tel:112";
-
-    const app = initializeApp(window.JHOOMZY_FIREBASE_CONFIG);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    let user=null, kycVerified=false, online=false, watchId=null, unsubKyc=null, unsubReqs=null, unsubPerf=null, activeTrip=null, seenIds=new Set();
-
-    function applyKycState(data) {
-      const docs = data?.docs || {};
-      const hasAll = ["dl","rc","pan","aadhaar"].every(k => !!docs[k]);
-      const isApproved = hasAll && data?.status === "verified";
-      kycVerified = isApproved;
-      $("btn-duty").disabled = !isApproved;
-      if (isApproved) {
-        $("kyc-badge").className = "badge-ok";
-        $("kyc-badge").textContent = "VERIFIED";
-        $("kyc-gate-msg").textContent = "All 4 documents verified. You can accept rides.";
-      } else if (hasAll) {
-        $("kyc-badge").className = "badge-warn";
-        $("kyc-badge").textContent = "UNDER REVIEW";
-        $("kyc-gate-msg").textContent = "Docs uploaded. Verification required before accepting rides.";
-      } else {
-        $("kyc-badge").className = "badge-warn";
-        $("kyc-badge").textContent = "LOCKED";
-        $("kyc-gate-msg").textContent = "Upload DL, RC, PAN & Aadhaar in KYC tab to unlock.";
-      }
-      $("kyc-summary").textContent = `Uploaded: DL=${docs.dl?"OK":"No"}, RC=${docs.rc?"OK":"No"}, PAN=${docs.pan?"OK":"No"}, Aadhaar=${docs.aadhaar?"OK":"No"}`;
-    }
-
-    onAuthStateChanged(auth, u => {
-      user=u;
-      if(!u) $("auth-modal").classList.remove("hidden");
-      else {
-        $("auth-modal").classList.add("hidden");
-        $("prof-email").textContent=u.email;
-        $("prof-name").textContent=u.email.split("@")[0];
-        showTab("duty");
-        setMapVisibility(false);
-        if(unsubKyc) unsubKyc();
-        unsubKyc = onSnapshot(doc(db,"captain_kyc",u.uid), s => applyKycState(s.data()), ()=>applyKycState(null));
-        if(unsubPerf) unsubPerf();
-        unsubPerf = onSnapshot(query(collection(db,"rides"),where("driverId","==",u.uid)), snap => {
-          let gross=0, comm=0, net=0, done=0, cancel=0, rSum=0, rCnt=0;
-          snap.forEach(s => {
-            const d=s.data();
-            if(d.status==="completed"){
-              const f=Number(d.fare||0);
-              const c=Number(d.commission ?? Math.round(f*COMM_RATE));
-              gross+=f; comm+=c; net+=(f-c); done++;
-              if(d.rating){ rSum+=Number(d.rating); rCnt++; }
-            } else if(d.status==="cancelled" || d.status==="rejected") {
-              cancel++;
-            }
-          });
-          $("p-gross").textContent=`₹${gross}`;
-          $("p-comm").textContent=`₹${comm}`;
-          $("p-net").textContent=`₹${net}`;
-          $("p-trips").textContent=String(done);
-          $("p-rating").textContent=rCnt?`${(rSum/rCnt).toFixed(1)} ★`:"5.0 ★";
-          const total=done+cancel;
-          const acc=total?Math.round((done/total)*100):100;
-          const can=total?Math.round((cancel/total)*100):0;
-          $("p-acceptance").textContent=`Acceptance Rate: ${acc}% • Rejection/Cancellation: ${can}%`;
-        }, ()=>{});
-      }
-    });
-
-    $("btn-submit-kyc").onclick = async () => {
-      try {
-        if(!user) return toast("Please login first.");
-        const dl=$("kyc-dl").files[0], rc=$("kyc-rc").files[0], pan=$("kyc-pan").files[0], aad=$("kyc-aadhaar").files[0];
-        if(!dl || !rc || !pan || !aad) return toast("Select all 4 documents: DL, RC, PAN & Aadhaar.");
-        $("btn-submit-kyc").disabled = true;
-        await setDoc(doc(db,"captain_kyc",user.uid),{
-          captainId:user.uid, email:user.email,
-          docs:{ dl:dl.name, rc:rc.name, pan:pan.name, aadhaar:aad.name },
-          status:"submitted_pending_admin", updatedAt:serverTimestamp()
-        },{merge:true});
-        await alertCaptain("KYC Submitted", "Documents uploaded. Pending verification.");
-      } catch(e) { toast(`KYC error: ${e.message}`); }
-      finally { $("btn-submit-kyc").disabled = false; }
-    };
-
-    $("btn-login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value);await alertCaptain("Captain Logged In","Ready for duty");}catch(e){toast(e.message);}};
-    $("btn-signup").onclick=async()=>{
-      try{
-        const c=await createUserWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value);
-        await setDoc(doc(db,"users",c.user.uid),{name:$("auth-name").value.trim()||"Captain",role:"captain",email:c.user.email,kycVerified:false,createdAt:serverTimestamp()});
-        await alertCaptain("Registered","Complete KYC to unlock rides");
-      }catch(e){toast(e.message);}
-    };
-    $("btn-logout").onclick=()=>signOut(auth);
-    $("btn-save-prof").onclick=async()=>{ if(!user)return; await setDoc(doc(db,"users",user.uid),{vehicle:$("prof-vehicle").value.trim()},{merge:true}); toast("Vehicle saved"); };
-
-    $("btn-gps").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{
-      const ll=[p.coords.latitude,p.coords.longitude];
-      initMapIfNeeded(ll);
-      map.setView(ll,16);
-      capMarker.setLatLng(ll);
-    });
-
-    function startLiveGpsTracking() {
-      if (watchId) return;
-      watchId = navigator.geolocation?.watchPosition(pos => {
-        const ll=[pos.coords.latitude,pos.coords.longitude];
-        initMapIfNeeded(ll);
-        map.setView(ll,16);
-        capMarker.setLatLng(ll);
-        setDoc(doc(db,"drivers_live",user.uid),{lat:ll[0],lng:ll[1],online:true,verified:true,updatedAt:serverTimestamp()},{merge:true});
-        if(activeTrip) updateDoc(doc(db,"rides",activeTrip.id),{driverLat:ll[0],driverLng:ll[1]});
-      }, ()=>{}, {enableHighAccuracy:true, maximumAge:1000, timeout:10000});
-    }
-
-    $("btn-duty").onclick=async()=>{
-      if(!kycVerified) return toast("KYC verification required before going online.");
-      online=!online;
-      $("btn-duty").textContent=online?"Go Offline":"Go Online";
-      $("duty-status").textContent=online?"Online • Listening for ride alerts":"Offline";
-      if(online){
-        await alertCaptain("Captain Online", "Listening for nearby ride requests.");
-        const 
+          <div class="stat"><strong id="p-gross">₹
