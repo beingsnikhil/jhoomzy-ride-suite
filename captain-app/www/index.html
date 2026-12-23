@@ -139,4 +139,226 @@
 
       <div id="view-perf" class="hidden">
         <div class="stats">
-          <div class="stat"><strong id="p-gross">₹
+          <div class="stat"><strong id="p-gross">₹0</strong><small>Gross Fare</small></div>
+          <div class="stat"><strong id="p-comm">₹0</strong><small>Commission (15%)</small></div>
+          <div class="stat"><strong id="p-net">₹0</strong><small>Net Earnings</small></div>
+        </div>
+        <div class="stats" style="grid-template-columns:1fr 1fr;">
+          <div class="stat"><strong id="p-trips">0</strong><small>Completed Trips</small></div>
+          <div class="stat"><strong id="p-rating">5.0 ★</strong><small>Avg Rating</small></div>
+        </div>
+        <div class="card" id="p-acceptance">Acceptance Rate: 100% • Rejection/Cancellation: 0%</div>
+      </div>
+
+      <div id="view-profile" class="hidden">
+        <div class="card">
+          <strong id="prof-name" style="font-size:16px;">Captain</strong>
+          <div id="prof-email" style="font-size:12px;color:var(--muted);margin-top:2px;">—</div>
+          <div style="margin-top:6px;"><span class="otp">CAPTAIN ACCOUNT</span></div>
+        </div>
+        <input id="prof-vehicle" class="inp" placeholder="Vehicle No. (e.g. MH 48 AZ 6617)" />
+        <button id="btn-save-prof" class="btn full" type="button" style="margin-bottom:8px;">Save Vehicle</button>
+        <button id="btn-logout" class="btn sec full" type="button" style="color:var(--danger);border-color:#f5caca;">Logout</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="firebase-config.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const toast = m => { const t=$("toast"); if(!t)return; t.textContent=m; t.classList.remove("hidden"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.add("hidden"),3200); };
+    let notifSeq = 100;
+    async function pushPhoneNotification(title, body) {
+      try { navigator.vibrate?.([180, 80, 180]); } catch {}
+      try {
+        const capLN = window.Capacitor?.Plugins?.LocalNotifications;
+        if (capLN) {
+          const perm = await capLN.checkPermissions?.();
+          if (perm?.display !== "granted") await capLN.requestPermissions?.();
+          await capLN.schedule({ notifications: [{ id: ++notifSeq, title, body, schedule: { at: new Date(Date.now() + 200) }, smallIcon: "ic_launcher" }] });
+          return;
+        }
+      } catch {}
+      if ("Notification" in window) {
+        if (Notification.permission === "default") { try { await Notification.requestPermission(); } catch {} }
+        if (Notification.permission === "granted") { try { new Notification(title, { body }); } catch {} }
+      }
+    }
+    async function alertCaptain(title, body) { toast(`${title}: ${body}`); await pushPhoneNotification(title, body); }
+
+    window.CAP_UI = {
+      map:null, capMarker:null,
+      initMapIfNeeded(ll=[19.3832,72.8311]){
+        if(this.map || !window.L) return;
+        this.map = L.map("map",{zoomControl:false}).setView(ll,15);
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19}).addTo(this.map);
+        this.capMarker = L.marker(ll).addTo(this.map);
+      },
+      setMapVisibility(show){
+        $("map-wrap").classList.toggle("hidden", !show);
+        $("sheet").classList.toggle("compact", !!show);
+        if(show){ this.initMapIfNeeded(); setTimeout(()=>this.map?.invalidateSize(),120); }
+      },
+      showTab(t){
+        ["duty","kyc","perf","profile"].forEach(x=>$(`view-${x}`).classList.toggle("hidden",x!==t));
+        ["tab-duty","tab-kyc","tab-perf","tab-profile"].forEach(id=>$(id).classList.toggle("active",id===`tab-${t}`));
+      }
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const ui = window.CAP_UI;
+      $("tab-duty").onclick=()=>ui.showTab("duty");
+      $("tab-kyc").onclick=()=>ui.showTab("kyc");
+      $("tab-perf").onclick=()=>ui.showTab("perf");
+      $("tab-profile").onclick=()=>ui.showTab("profile");
+      $("btn-sos").onclick=()=>window.location.href="tel:112";
+      $("btn-gps").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];ui.initMapIfNeeded(ll);ui.map?.setView(ll,16);ui.capMarker?.setLatLng(ll);});
+    });
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, updateDoc, onSnapshot, query, where, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    try {
+      const ui = window.CAP_UI;
+      const COMM_RATE = window.JHOOMZY_COMMISSION_RATE || 0.15;
+      const app = initializeApp(window.JHOOMZY_FIREBASE_CONFIG);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      let user=null, kycVerified=false, online=false, watchId=null, unsubKyc=null, unsubReqs=null, unsubPerf=null, activeTrip=null, seenIds=new Set();
+
+      function applyKycState(data){
+        const docs = data?.docs || {};
+        const hasAll = ["dl","rc","pan","aadhaar"].every(k => !!docs[k]);
+        const isApproved = hasAll && data?.status === "verified";
+        kycVerified = isApproved;
+        $("btn-duty").disabled = !isApproved;
+        if(isApproved){ $("kyc-badge").className="badge-ok"; $("kyc-badge").textContent="VERIFIED"; $("kyc-gate-msg").textContent="All 4 documents verified. You can accept rides."; }
+        else if(hasAll){ $("kyc-badge").className="badge-warn"; $("kyc-badge").textContent="UNDER REVIEW"; $("kyc-gate-msg").textContent="Docs uploaded. Verification required before accepting rides."; }
+        else{ $("kyc-badge").className="badge-warn"; $("kyc-badge").textContent="LOCKED"; $("kyc-gate-msg").textContent="Upload DL, RC, PAN & Aadhaar in KYC tab to unlock."; }
+        $("kyc-summary").textContent=`Uploaded: DL=${docs.dl?"OK":"No"}, RC=${docs.rc?"OK":"No"}, PAN=${docs.pan?"OK":"No"}, Aadhaar=${docs.aadhaar?"OK":"No"}`;
+      }
+
+      onAuthStateChanged(auth, u => {
+        user=u;
+        if(!u) $("auth-modal").classList.remove("hidden");
+        else {
+          $("auth-modal").classList.add("hidden");
+          $("prof-email").textContent=u.email; $("prof-name").textContent=u.email.split("@")[0];
+          ui.showTab("duty"); ui.setMapVisibility(false);
+          if(unsubKyc) unsubKyc();
+          unsubKyc = onSnapshot(doc(db,"captain_kyc",u.uid), s=>applyKycState(s.data()), ()=>applyKycState(null));
+          if(unsubPerf) unsubPerf();
+          unsubPerf = onSnapshot(query(collection(db,"rides"),where("driverId","==",u.uid)), snap => {
+            let gross=0,comm=0,net=0,done=0,cancel=0,rSum=0,rCnt=0;
+            snap.forEach(s=>{
+              const d=s.data();
+              if(d.status==="completed"){ const f=Number(d.fare||0),c=Number(d.commission??Math.round(f*COMM_RATE)); gross+=f;comm+=c;net+=(f-c);done++; if(d.rating){rSum+=Number(d.rating);rCnt++;} }
+              else if(d.status==="cancelled"||d.status==="rejected") cancel++;
+            });
+            $("p-gross").textContent=`₹${gross}`; $("p-comm").textContent=`₹${comm}`; $("p-net").textContent=`₹${net}`;
+            $("p-trips").textContent=String(done); $("p-rating").textContent=rCnt?`${(rSum/rCnt).toFixed(1)} ★`:"5.0 ★";
+            const total=done+cancel;
+            $("p-acceptance").textContent=`Acceptance Rate: ${total?Math.round((done/total)*100):100}% • Rejection/Cancellation: ${total?Math.round((cancel/total)*100):0}%`;
+          }, ()=>{});
+        }
+      });
+
+      $("btn-submit-kyc").onclick = async () => {
+        try{
+          if(!user) return toast("Please login first.");
+          const dl=$("kyc-dl").files[0],rc=$("kyc-rc").files[0],pan=$("kyc-pan").files[0],aad=$("kyc-aadhaar").files[0];
+          if(!dl||!rc||!pan||!aad) return toast("Select all 4 documents: DL, RC, PAN & Aadhaar.");
+          $("btn-submit-kyc").disabled=true;
+          await setDoc(doc(db,"captain_kyc",user.uid),{captainId:user.uid,email:user.email,docs:{dl:dl.name,rc:rc.name,pan:pan.name,aadhaar:aad.name},status:"submitted_pending_admin",updatedAt:serverTimestamp()},{merge:true});
+          await alertCaptain("KYC Submitted","Documents uploaded. Pending verification.");
+        }catch(e){toast(`KYC error: ${e.message}`);}
+        finally{$("btn-submit-kyc").disabled=false;}
+      };
+      $("btn-login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value);await alertCaptain("Captain Logged In","Ready for duty");}catch(e){toast(e.message);}};
+      $("btn-signup").onclick=async()=>{try{const c=await createUserWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value);await setDoc(doc(db,"users",c.user.uid),{name:$("auth-name").value.trim()||"Captain",role:"captain",email:c.user.email,kycVerified:false,createdAt:serverTimestamp()});await alertCaptain("Registered","Complete KYC to unlock rides");}catch(e){toast(e.message);}};
+      $("btn-logout").onclick=()=>signOut(auth);
+      $("btn-save-prof").onclick=async()=>{if(!user)return;await setDoc(doc(db,"users",user.uid),{vehicle:$("prof-vehicle").value.trim()},{merge:true});toast("Vehicle saved");};
+
+      function startLiveGpsTracking(){
+        if(watchId) return;
+        watchId=navigator.geolocation?.watchPosition(pos=>{
+          const ll=[pos.coords.latitude,pos.coords.longitude];
+          ui.initMapIfNeeded(ll); ui.map?.setView(ll,16); ui.capMarker?.setLatLng(ll);
+          setDoc(doc(db,"drivers_live",user.uid),{lat:ll[0],lng:ll[1],online:true,verified:true,updatedAt:serverTimestamp()},{merge:true});
+          if(activeTrip) updateDoc(doc(db,"rides",activeTrip.id),{driverLat:ll[0],driverLng:ll[1]});
+        },()=>{},{enableHighAccuracy:true,maximumAge:1000,timeout:10000});
+      }
+
+      $("btn-duty").onclick=async()=>{
+        if(!kycVerified) return toast("KYC verification required before going online.");
+        online=!online;
+        $("btn-duty").textContent=online?"Go Offline":"Go Online";
+        $("duty-status").textContent=online?"Online • Listening for ride alerts":"Offline";
+        if(online){
+          await alertCaptain("Captain Online","Listening for nearby ride requests.");
+          unsubReqs=onSnapshot(query(collection(db,"rides"),where("status","==","searching")), async snap=>{
+            const box=$("alerts"); box.innerHTML="";
+            for(const s of snap.docs){
+              const d=s.data();
+              if((d.rejectedBy||[]).includes(user.uid)) continue;
+              if(!seenIds.has(s.id)){seenIds.add(s.id);await alertCaptain("New Ride Request",`${d.vehicle} • ₹${d.fare} (${d.pickupName} → ${d.dropName})`);}
+              const card=document.createElement("div"); card.className="req";
+              card.innerHTML=`<strong>${d.vehicle} • ₹${d.fare}</strong><div style="font-size:12px;margin:4px 0">${d.pickupName} → ${d.dropName}</div><div style="display:flex;gap:8px"><button class="btn acc" type="button">Accept</button><button class="btn danger rej" type="button">Reject</button></div>`;
+              card.querySelector(".acc").onclick=async()=>{
+                activeTrip={id:s.id,...d};
+                await updateDoc(doc(db,"rides",s.id),{status:"accepted",driverId:user.uid,driverEmail:user.email});
+                $("trip-desc").textContent=`${d.pickupName} → ${d.dropName} (₹${d.fare})`;
+                $("otp-section").classList.remove("hidden"); $("btn-complete").classList.add("hidden"); $("active-trip").classList.remove("hidden");
+                ui.setMapVisibility(true); startLiveGpsTracking();
+                await alertCaptain("Ride Accepted","Map opened. Verify Rider OTP to start live ride.");
+              };
+              card.querySelector(".rej").onclick=async()=>{
+                await updateDoc(doc(db,"rides",s.id),{rejectedBy:arrayUnion(user.uid),status:"rejected"});
+                await alertCaptain("Ride Rejected","Skipped ride request.");
+              };
+              box.appendChild(card);
+            }
+          });
+        } else {
+          if(unsubReqs) unsubReqs();
+          if(watchId){navigator.geolocation?.clearWatch(watchId);watchId=null;}
+          ui.setMapVisibility(false); $("alerts").innerHTML="";
+        }
+      };
+
+      $("btn-start").onclick=async()=>{
+        if(!activeTrip)return;
+        if($("otp-inp").value.trim()!==String(activeTrip.otp)) return toast("Wrong OTP!");
+        await updateDoc(doc(db,"rides",activeTrip.id),{status:"ongoing"});
+        $("otp-section").classList.add("hidden"); $("btn-complete").classList.remove("hidden");
+        ui.setMapVisibility(true); startLiveGpsTracking();
+        await alertCaptain("Ride Started","OTP verified. Exact live GPS tracking active.");
+      };
+      $("btn-complete").onclick=async()=>{
+        if(!activeTrip)return;
+        const amt=Number(activeTrip.fare||0),comm=Math.round(amt*COMM_RATE),net=amt-comm;
+        await updateDoc(doc(db,"rides",activeTrip.id),{status:"completed",commission:comm,netEarning:net});
+        const gw=window.JHOOMZY_PAYMENT_GATEWAY||{upiId:"jhoomzy@upi",merchantName:"Jhoomzy Rides"};
+        const upiUrl=`upi://pay?pa=${gw.upiId}&pn=${encodeURIComponent(gw.merchantName)}&am=${amt}&cu=INR`;
+        $("collect-amt").textContent=`₹${amt}`; $("collect-split").textContent=`Commission (15%): ₹${comm} • Net Payout: ₹${net}`;
+        $("cap-qr-box").innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUrl)}" style="width:170px;height:170px;border-radius:12px;border:1px solid var(--border);" />`;
+        $("collect-modal").classList.remove("hidden");
+        await alertCaptain("Ride Completed",`Collect ₹${amt} (Net ₹${net} after 15% commission).`);
+      };
+      async function settle(method){
+        if(activeTrip){const amt=Number(activeTrip.fare||0),comm=Math.round(amt*COMM_RATE);await updateDoc(doc(db,"rides",activeTrip.id),{paymentCollected:method,commission:comm,netEarning:amt-comm,commissionSettled:true});}
+        $("collect-modal").classList.add("hidden"); $("active-trip").classList.add("hidden"); $("btn-complete").classList.add("hidden"); $("otp-section").classList.remove("hidden"); $("otp-inp").value="";
+        activeTrip=null; ui.setMapVisibility(false);
+        await alertCaptain("Settlement Done",`Collected via ${method}. 15% commission deducted.`);
+      }
+      $("btn-collect-upi").onclick=()=>settle("Online Gateway / UPI");
+      $("btn-collect-cash").onclick=()=>settle("Cash");
+    } catch (err) { toast(`Init error: ${err.message}`); }
+  </script>
+</body>
+</html>
