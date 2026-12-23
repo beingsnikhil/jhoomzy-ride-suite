@@ -1,1 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jhoomzy Captain</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root{--teal:#0F6B63;--yellow:#FFC424;--ink:#0B2524;--bg:#F3F7F6;--surface:#fff;--border:#DCE6E4;--muted:#5A706E;--danger:#D93838;--ok:#15803D}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
+    .hidden{display:none!important}
+    .app{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto;background:var(--surface)}
+    .hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border);background:#fff;z-index:500}
+    .brand{display:flex;align-items:center;gap:9px}
+    .brand img{width:34px;height:34px;border-radius:10px;object-fit:cover}
+    .brand strong{font-size:17px;display:block;line-height:1.1}
+    .brand small{font-size:10.5px;color:var(--teal);font-weight:700}
+    .tabs{display:flex;gap:5px;flex-wrap:wrap}
+    .tab-btn{border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:99px;padding:6px 9px;font-size:11px;font-weight:700;cursor:pointer}
+    .tab-btn.active{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
+    .map-wrap{position:relative;flex:1;min-height:34%}
+    #map{height:100%;width:100%}
+    .banner{position:absolute;top:10px;left:10px;right:10px;z-index:500;background:var(--ink);color:#fff;padding:10px 12px;border-radius:14px;display:flex;justify-content:space-between;align-items:center}
+    .otp{background:var(--yellow);color:var(--ink);padding:3px 8px;border-radius:7px;font-size:11px;font-weight:800}
+    .badge-ok{background:#DCFCE7;color:var(--ok);padding:3px 8px;border-radius:7px;font-size:11px;font-weight:800}
+    .badge-warn{background:#FEF3C7;color:#92400E;padding:3px 8px;border-radius:7px;font-size:11px;font-weight:800}
+    .fabs{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;z-index:500}
+    .fab{width:42px;height:42px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2);font-weight:800;font-size:11px;cursor:pointer}
+    .fab.sos{background:var(--danger);color:#fff}
+    .sheet{background:#fff;border-top-left-radius:22px;border-top-right-radius:22px;padding:12px 14px 16px;box-shadow:0 -10px 30px rgba(11,37,36,.14);max-height:66%;overflow-y:auto;z-index:600}
+    .loc-box{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:6px 12px;margin-bottom:8px}
+    .loc-box input{width:100%;border:0;background:transparent;padding:7px 0;font-size:14px;font-weight:600;outline:none}
+    .loc-box hr{border:0;border-top:1px solid var(--border)}
+    .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+    .chip{flex-shrink:0;border:1px solid var(--border);background:#fff;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer}
+    .rides{display:grid;gap:7px;margin-bottom:10px}
+    .ride{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1.5px solid var(--border);border-radius:12px;cursor:pointer}
+    .ride.active{border-color:var(--teal);background:#EDF7F6}
+    .footer{display:flex;gap:8px}
+    select{border:1px solid var(--border);border-radius:12px;padding:0 10px;background:var(--bg);font-weight:700;font-size:12px}
+    .btn{flex:1;height:44px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-weight:700;font-size:13.5px;cursor:pointer}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--border)}
+    .btn.danger{background:var(--danger)}
+    .full{width:100%}
+    .inp{width:100%;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:600;margin-bottom:8px;outline:none}
+    .card{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
+    .req{background:#EDF7F6;border:1.5px solid var(--teal);border-radius:14px;padding:12px;margin-bottom:8px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+    .stat{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center}
+    .stat strong{font-size:15px;display:block;color:var(--teal)}
+    .stat small{font-size:10px;color:var(--muted)}
+    .kyc-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+    .kyc-row:last-child{border-bottom:0}
+    .stars{display:flex;justify-content:center;gap:8px;margin:10px 0}
+    .star{font-size:24px;border:0;background:transparent;cursor:pointer;opacity:.35}
+    .star.on{opacity:1}
+    .modal{position:fixed;inset:0;background:rgba(11,37,36,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
+    .modal-card{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:20px;text-align:center;max-height:90dvh;overflow-y:auto}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:700;z-index:3000;max-width:92vw;text-align:center}
+</style>
+</head>
+<body>
+  <div id="auth-modal" class="modal hidden">
+    <div class="modal-card">
+      <img src="assets/icon.png" alt="Jhoomzy" style="width:54px;height:54px;border-radius:14px;margin:0 auto 8px;display:block;" />
+      <h2 style="margin-bottom:4px;">Jhoomzy Captain</h2>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Register or login, then complete KYC to unlock rides</p>
+      <input id="auth-name" class="inp" placeholder="Captain Name (for signup)" />
+      <input id="auth-email" class="inp" type="email" placeholder="Email (e.g. captain@jhoomzy.app)" />
+      <input id="auth-pass" class="inp" type="password" placeholder="Password (min 6 chars)" />
+      <button id="btn-login" class="btn full">Login</button>
+      <button id="btn-signup" class="btn sec full" style="margin-top:8px;">Register as Captain</button>
+    </div>
+  </div>
 
+  <div id="collect-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2 style="margin-bottom:4px;">Collect Fare &amp; Commission</h2>
+      <p id="collect-amt" style="font-size:22px;font-weight:800;color:var(--teal);margin:4px 0;">₹0</p>
+      <p id="collect-split" style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">Commission (15%): ₹0 • Net Payout: ₹0</p>
+      <div id="cap-qr-box" style="display:flex;justify-content:center;margin:8px 0;"></div>
+      <button id="btn-collect-upi" class="btn full" style="margin-bottom:8px;">UPI QR Verified (Auto-Deduct)</button>
+      <button id="btn-collect-cash" class="btn sec full">Collect via Cash (Auto-Deduct)</button>
+    </div>
+  </div>
+
+  <div class="app">
+    <header class="hdr">
+      <div class="brand">
+        <img src="assets/icon.png" alt="Jhoomzy" />
+        <div><strong>Jhoomzy</strong><small>Captain App</small></div>
+      </div>
+      <div class="tabs">
+        <button id="tab-duty" class="tab-btn active">Duty</button>
+        <button id="tab-kyc" class="tab-btn">KYC</button>
+        <button id="tab-perf" class="tab-btn">Performance</button>
+        <button id="tab-profile" class="tab-btn">Profile</button>
+      </div>
+    </header>
+
+    <div class="map-wrap">
+      <div id="map"></div>
+      <div class="fabs">
+        <button id="btn-gps" class="fab">GPS</button>
+        <button id="btn-sos" class="fab sos">SOS</button>
+      </div>
+    </div>
+
+    <section class="sheet">
+      <div id="view-duty">
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <strong>KYC Status</strong>
+            <div id="kyc-gate-msg" style="font-size:11.5px;color:var(--muted);">Upload DL, RC, PAN &amp; Aadhaar to unlock rides</div>
+          </div>
+          <span id="kyc-badge" class="badge-warn">PENDING</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <strong>Duty Console</strong>
+            <div id="duty-status" style="font-size:11.5px;color:var(--muted);">Offline</div>
+          </div>
+          <button id="btn-duty" class="btn" style="flex:none;padding:0 16px;height:38px;font-size:12.5px;" disabled>Go Online</button>
+        </div>
+        <div id="alerts"></div>
+        <div id="active-trip" class="req hidden">
+          <strong>Active Trip</strong>
+          <p id="trip-desc" style="font-size:12.5px;margin:4px 0;"></p>
+          <input id="otp-inp" class="inp" maxlength="4" placeholder="Enter Customer 4-digit OTP" />
+          <div style="display:flex;gap:8px;">
+            <button id="btn-start" class="btn">Verify OTP &amp; Start</button>
+            <button id="btn-complete" class="btn sec hidden">Complete Ride</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-kyc" class="hidden">
+        <div class="card">
+          <strong>Mandatory Captain Documents</strong>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:2px;">All 4 documents must be uploaded &amp; verified before accepting rides.</p>
+        </div>
+        <div class="kyc-row"><span>Driving Licence</span><input id="kyc-dl" type="file" accept="image/*,.pdf" style="max-width:170px;font-size:11px;" /></div>
+        <div class="kyc-row"><span>Vehicle RC</span><input id="kyc-rc" type="file" accept="image/*,.pdf" style="max-width:170px;font-size:11px;" /></div>
+        <div class="kyc-row"><span>PAN Card</span><input id="kyc-pan" type="file" accept="image/*,.pdf" style="max-width:170px;font-size:11px;" /></div>
+        <div class="kyc-row"><span>Aadhaar Card</span><input id="kyc-aadhaar" type="file" accept="image/*,.pdf" style="max-width:170px;font-size:11px;" /></div>
+        <button id="btn-submit-kyc" class="btn full" style="margin-top:10px;">Submit KYC Documents</button>
+        <div id="kyc-summary" style="font-size:11.5px;color:var(--muted);margin-top:8px;"></div>
+      </div>
+
+      <div id="view-perf" class="hidden">
+        <div class="stats">
+          <div class="stat"><strong id="p-gross">₹0</strong><small>Gross Fare</small></div>
+          <div class="stat"><strong id="p-comm">₹0</strong><small>Commission (15%)</small></div>
+          <div class="stat"><strong id="p-net">₹0</strong><small>Net Earnings</small></div>
+        </div>
+        <div class="stats" style="grid-template-columns:1fr 1fr;">
+          <div class="stat"><strong id="p-trips">0</strong><small>Completed Trips</small></div>
+          <div class="stat"><strong id="p-rating">5.0 ★</strong><small>Avg Rating</small></div>
+        </div>
+        <div class="card" id="p-acceptance">Acceptance Rate: 100% • Cancellation Rate: 0%</div>
+      </div>
+
+      <div id="view-profile" class="hidden">
+        <div class="card">
+          <strong id="prof-name" style="font-size:16px;">Captain</strong>
+          <div id="prof-email" style="font-size:12px;color:var(--muted);margin-top:2px;">—</div>
+          <div style="margin-top:6px;"><span class="otp">CAPTAIN ACCOUNT</span></div>
+        </div>
+        <input id="prof-vehicle" class="inp" placeholder="Vehicle No. (e.g. MH 48 AZ 6617)" />
+        <button id="btn-save-prof" class="btn full" style="margin-bottom:8px;">Save Vehicle</button>
+        <button id="btn-logout" class="btn sec full" style="color:var(--danger);border-color:#f5caca;">Logout</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="firebase-config.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, updateDoc, onSnapshot, query, where, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const $ = id => document.getElementById(id);
+    const toast = m => { const t=$("toast"); t.textContent=m; t.classList.remove("hidden"); setTimeout(()=>t.classList.add("hidden"),3200); };
+    const COMM_RATE = window.JHOOMZY_COMMISSION_RATE || 0.15;
+
+    function alertCaptain(title, body) {
+      toast(`${title}: ${body}`);
+      try { navigator.vibrate?.([220, 90, 220, 90, 220]); } catch {}
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification(title, { body }); } catch {}
+      }
+    }
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(()=>{});
+
+    const map = L.map("map",{zoomControl:false}).setView([19.3832,72.8311],14);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{"maxZoom":19}).addTo(map);
+    let capMarker=null;
+
+    const showTab = t => {
+      ["duty","kyc","perf","profile"].forEach(x=>$(`view-${x}`).classList.toggle("hidden",x!==t));
+      ["tab-duty","tab-kyc","tab-perf","tab-profile"].forEach(id=>$(id).classList.toggle("active",id===`tab-${t}`));
+    };
+    $("tab-duty").onclick=()=>showTab("duty");
+    $("tab-kyc").onclick=()=>showTab("kyc");
+    $("tab-perf").onclick=()=>showTab("perf");
+    $("tab-profile").onclick=()=>showTab("profile");
+    $("btn-sos").onclick=()=>window.location.href="tel:112";
+
+    const app = initializeApp(window.JHOOMZY_FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    let user=null, kycVerified=false, online=false, watchId=null, unsubKyc=null, unsubReqs=null, unsubPerf=null, activeTrip=null, seenIds=new Set();
+
+    function applyKycState(data) {
+      const docs = data?.docs || {};
+      const hasAll = ["dl","rc","pan","aadhaar"].every(k => !!docs[k]);
+      const isApproved = hasAll && data?.status === "verified";
+      kycVerified = isApproved;
+      $("btn-duty").disabled = !isApproved;
+      if (isApproved) {
+        $("kyc-badge").className = "badge-ok";
+        $("kyc-badge").textContent = "VERIFIED";
+        $("kyc-gate-msg").textContent = "All 4 documents verified. You can accept rides.";
+      } else if (hasAll) {
+        $("kyc-badge").className = "badge-warn";
+        $("kyc-badge").textContent = "UNDER REVIEW";
+        $("kyc-gate-msg").textContent = "Docs uploaded. Verification required before accepting rides.";
+      } else {
+        $("kyc-badge").className = "badge-warn";
+        $("kyc-badge").textContent = "LOCKED";
+        $("kyc-gate-msg").textContent = "Upload DL, RC, PAN & Aadhaar in KYC tab to unlock.";
+      }
+      $("kyc-summary").textContent = `Uploaded: DL=${docs.dl?"OK":"No"}, RC=${docs.rc?"OK":"No"}, PAN=${docs.pan?"OK":"No"}, Aadhaar=${docs.aadhaar?"OK":"No"}`;
+    }
+
+    onAuthStateChanged(auth, u => {
+      user=u;
+      if(!u) $("auth-modal").classList.remove("hidden");
+      else {
+        $("auth-modal").classList.add("hidden");
+        $("prof-email").textContent=u.email;
+        $("prof-name").textContent=u.email.split("@")[0];
+        showTab("profile");
+        if(unsubKyc) unsubKyc();
+        unsubKyc = onSnapshot(doc(db,"captain_kyc",u.uid), s => applyKycState(s.data()), ()=>applyKycState(null));
+        if(unsubPerf) unsubPerf();
+        unsubPerf = onSnapshot(query(collection(db,"rides"),where("driverId","==",u.uid)), snap => {
+          let gross=0, comm=0, net=0, done=0, cancel=0, rSum=0, rCnt=0;
+          snap.forEach(s => {
+            const d=s.data();
+            if(d.status==="completed"){
+              const f=Number(d.fare||0);
+              const c=Number(d.commission ?? Math.round(f*COMM_RATE));
+              gross+=f; comm+=c; net+=(f-c); done++;
+              if(d.rating){ rSum+=Number(d.rating); rCnt++; }
+            } else if(d.status==="cancelled" || d.status==="rejected") {
+              cancel++;
+            }
+          });
+          $("p-gross").textContent=`₹${gross}`;
+          $("p-comm").textContent=`₹${comm}`;
+          $("p-net").textContent=`₹${net}`;
+          $("p-trips").textContent=String(done);
+          $("p-rating").textContent=rCnt?`${(rSum/rCnt).toFixed(1)} ★`:"5.0 ★";
+          const total=done+cancel;
+          const acc=total?Math.round((done/total)*100):100;
+          const can=total?Math.round((cancel/total)*100):0;
+          $("p-acceptance").textContent=`Acceptance Rate: ${acc}% • Rejection/Cancellation: ${can}%`;
+        }, ()=>{});
+      }
+    });
+
+    $("btn-submit-kyc").onclick = async () => {
+      if(!user) return;
+      const dl=$("kyc-dl").files[0], rc=$("kyc-rc").files[0], pan=$("kyc-pan").files[0], aad=$("kyc-aadhaar").files[0];
+      if(!dl || !rc || !pan || !aad) return toast("Please select all 4 documents: DL, RC, PAN & Aadhaar.");
+      await setDoc(doc(db,"captain_kyc",user.uid),{
+        captainId:user.uid,
+        email:user.email,
+        docs:{ dl:dl.name, rc:rc.name, pan:pan.name, aadhaar:aad.name },
+        status:"submitted_pending_admin",
+        updatedAt:serverTimestamp()
+      },{merge:true});
+      toast("KYC uploaded! Rides stay locked until verified.");
+    };
+
+    $("btn-login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value);}catch(e){toast(e.message);}};
+    $("btn-signup").onclick=async()=>{
+      try{
+        const c=await createUserWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value);
+        await setDoc(doc(db,"users",c.user.uid),{name:$("auth-name").value.trim()||"Captain",role:"captain",email:c.user.email,kycVerified:false,createdAt:serverTimestamp()});
+      }catch(e){toast(e.message);}
+    };
+    $("btn-logout").onclick=()=>signOut(auth);
+    $("btn-save-prof").onclick=async()=>{ if(!user)return; await setDoc(doc(db,"users",user.uid),{vehicle:$("prof-vehicle").value.trim()},{merge:true}); toast("Vehicle saved"); };
+
+    $("btn-gps").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{
+      const ll=[p.coords.latitude,p.coords.longitude];
+      map.setView(ll,15);
+      if(!capMarker) capMarker=L.marker(ll).addTo(map); else capMarker.setLatLng(ll);
+    });
+
+    $("btn-duty").onclick=()=>{
+      if(!kycVerified) return toast("KYC verification required before going online.");
+      online=!online;
+      $("btn-duty").textContent=online?"Go Offline":"Go Online";
+      $("duty-status").textContent=online?"Online • Listening for ride alerts":"Offline";
+      if(online){
+        watchId=navigator.geolocation?.watchPosition(pos=>{
+          const ll=[pos.coords.latitude,pos.coords.longitude];
+          if(!capMarker) capMarker=L.marker(ll).addTo(map); else capMarker.setLatLng(ll);
+          setDoc(doc(db,"drivers_live",user.uid),{lat:ll[0],lng:ll[1],online:true,verified:true,updatedAt:serverTimestamp()},{merge:true});
+          if(activeTrip) updateDoc(doc(db,"rides",activeTrip.id),{driverLat:ll[0],driverLng:ll[1]});
+        });
+        const q=query(collection(db,"rides"),where("status","==","searching"));
+        unsubReqs=onSnapshot(q, snap=>{
+          const box=$("alerts"); box.innerHTML="";
+          snap.forEach(s=>{
+            const d=s.data();
+            if((d.rejectedBy||[]).includes(user.uid)) return;
+            if(!seenIds.has(s.id)){ seenIds.add(s.id); alertCaptain("New Ride Request", `${d.vehicle} • ₹${d.fare} (${d.pickupName} → ${d.dropName})`); }
+            const card=document.createElement("div");
+            card.className="req";
+            card.innerHTML=`<strong>${d.vehicle} • ₹${d.fare}</strong><div style="font-size:12px;margin:4px 0">${d.pickupName} → ${d.dropName}</div><div style="display:flex;gap:8px"><button class="btn acc">Accept</button><button class="btn danger rej">Reject</button></div>`;
+            card.querySelector(".acc").onclick=async()=>{
+              if(!kycVerified) return toast("KYC not verified.");
+              activeTrip={id:s.id,...d};
+              await updateDoc(doc(db,"rides",s.id),{status:"accepted",driverId:user.uid,driverEmail:user.email});
+              $("trip-desc").textContent=`${d.pickupName} → ${d.dropName} (₹${d.fare})`;
+              $("active-trip").classList.remove("hidden");
+              toast("Accepted! Verify OTP with customer.");
+            };
+            card.querySelector(".rej").onclick=async()=>{
+              await updateDoc(doc(db,"rides",s.id),{rejectedBy:arrayUnion(user.uid),status:"rejected"});
+              toast("Ride rejected");
+            };
+            box.appendChild(card);
+          });
+        });
+      }else{
+        if(unsubReqs) unsubReqs();
+        if(watchId) navigator.geolocation?.clearWatch(watchId);
+        $("alerts").innerHTML="";
+      }
+    };
+
+    $("btn-start").onclick=async()=>{
+      if(!activeTrip)return;
+      if($("otp-inp").value.trim()!==String(activeTrip.otp)) return toast("Wrong OTP!");
+      await updateDoc(doc(db,"rides",activeTrip.id),{status:"ongoing"});
+      $("btn-complete").classList.remove("hidden");
+      toast("Trip started!");
+    };
+    $("btn-complete").onclick=async()=>{
+      if(!activeTrip)return;
+      const amt=Number(activeTrip.fare||0);
+      const comm=Math.round(amt*COMM_RATE);
+      const net=amt-comm;
+      await updateDoc(doc(db,"rides",activeTrip.id),{status:"completed",commission:comm,netEarning:net});
+      const upiUrl=`upi://pay?pa=jhoomzy@upi&pn=Jhoomzy&am=${amt}&cu=INR`;
+      $("collect-amt").textContent=`₹${amt}`;
+      $("collect-split").textContent=`Commission (${Math.round(COMM_RATE*100)}%): ₹${comm} • Net Payout: ₹${net}`;
+      $("cap-qr-box").innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=${encodeURIComponent(upiUrl)}" style="width:180px;height:180px;border-radius:12px;border:1px solid var(--border);" />`;
+      $("collect-modal").classList.remove("hidden");
+    };
+    async function settle(method){
+      if(activeTrip){
+        const amt=Number(activeTrip.fare||0);
+        const comm=Math.round(amt*COMM_RATE);
+        await updateDoc(doc(db,"rides",activeTrip.id),{paymentCollected:method,commission:comm,netEarning:amt-comm,commissionSettled:true});
+      }
+      $("collect-modal").classList.add("hidden");
+      $("active-trip").classList.add("hidden");
+      $("btn-complete").classList.add("hidden");
+      $("otp-inp").value="";
+      activeTrip=null;
+      toast(`Settled via ${method} (commission auto-deducted)`);
+    }
+    $("btn-collect-upi").onclick=()=>settle("UPI QR");
+    $("btn-collect-cash").onclick=()=>settle("Cash");
+  </script>
+</body>
+</html>
