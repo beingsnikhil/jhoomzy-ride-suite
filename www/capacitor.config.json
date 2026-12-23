@@ -1,8 +1,0 @@
-{
-  "appId": "com.jhoomzy.rider",
-  "appName": "Jhoomzy Rider",
-  "webDir": "www",
-  "server": {
-    "androidScheme": "https"
-  }
-}
