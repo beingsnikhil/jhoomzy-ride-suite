@@ -2,11 +2,13 @@
   "appId": "com.jhoomzy.captain",
   "appName": "Jhoomzy Captain",
   "webDir": "www",
-  "server": { "androidScheme": "https" },
+  "server": {
+    "androidScheme": "https"
+  },
   "plugins": {
     "LocalNotifications": {
       "smallIcon": "ic_launcher",
-      "iconColor": "#0F6B63",
+      "iconColor": "#0F1E3A",
       "sound": "beep.wav"
     }
   }
