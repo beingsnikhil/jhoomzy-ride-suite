@@ -1,1 +1,8 @@
-
+{
+  "appId": "com.jhoomzy.captain",
+  "appName": "Jhoomzy Captain",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
