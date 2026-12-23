@@ -309,4 +309,101 @@
           $("prof-name").textContent = u.email.split("@")[0];
           ui.showSheet("view-ride");
           ui.setMapVisibility(false, null);
-          if (unsubHist)
+          if (unsubHist) unsubHist();
+          unsubHist = onSnapshot(query(collection(db,"rides"), where("riderId","==",u.uid), orderBy("createdAt","desc")), snap => {
+            const items=[];
+            snap.forEach(s=>{const d=s.data(); items.push(`<div class="card"><strong>${d.vehicle} • ₹${d.fare}</strong><div style="font-size:11.5px;color:var(--muted)">${d.pickupName} → ${d.dropName} • ${d.status.toUpperCase()} • ${d.paymentCollected||"Pending"}</div></div>`);});
+            $("history-list").innerHTML = items.join("") || "No rides yet.";
+          }, ()=>{});
+        }
+      });
+
+      $("btn-login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value);await notifyAll("Logged In","Welcome to Jhoomzy Rider");}catch(e){toast(e.message);}};
+      $("btn-signup").onclick=async()=>{
+        try{
+          const c=await createUserWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value);
+          await setDoc(doc(db,"users",c.user.uid),{name:$("auth-name").value.trim()||"Rider",role:"rider",email:c.user.email,createdAt:serverTimestamp()});
+          await notifyAll("Account Created","Jhoomzy Rider profile ready");
+        }catch(e){toast(e.message);}
+      };
+      $("btn-logout").onclick=()=>signOut(auth);
+      $("btn-save-prof").onclick=async()=>{ if(!user)return; await setDoc(doc(db,"users",user.uid),{emergencyPhone:$("prof-phone").value.trim()},{merge:true}); await notifyAll("Profile Saved","Emergency contact updated"); };
+      $("btn-send-ticket").onclick=async()=>{ if(!user)return; await addDoc(collection(db,"tickets"),{userId:user.uid,role:"rider",message:$("ticket-msg").value.trim(),createdAt:serverTimestamp()}); $("ticket-msg").value=""; $("support-modal").classList.add("hidden"); await notifyAll("Ticket Sent","Support team notified"); };
+
+      $("btn-gateway-pay").onclick = async () => {
+        const rideId = ui.activeRideId || ui.lastCompletedRideId;
+        const amt = Number($("pay-amount-lbl").textContent.replace("₹","") || 0);
+        const gw = window.JHOOMZY_PAYMENT_GATEWAY || {};
+        if (window.Razorpay && gw.keyId && !gw.keyId.includes("REPLACE_WITH_YOUR_KEY")) {
+          const rzp = new window.Razorpay({
+            key: gw.keyId, amount: amt * 100, currency: "INR",
+            name: gw.merchantName || "Jhoomzy", description: `Ride #${rideId || ""}`,
+            handler: async (resp) => {
+              if (rideId) await updateDoc(doc(db,"rides",rideId),{paymentStatus:"paid_online",paymentCollected:"Online Gateway",gatewayPaymentId:resp.razorpay_payment_id});
+              await notifyAll("Payment Successful", `₹${amt} paid via Gateway.`);
+            }
+          });
+          rzp.open();
+        } else {
+          window.location.href = $("btn-upi-intent").href;
+          if (rideId) await updateDoc(doc(db,"rides",rideId),{paymentStatus:"upi_initiated",paymentCollected:"UPI Intent"});
+          toast("Opened UPI/Gateway checkout");
+        }
+      };
+
+      $("btn-book").onclick=async()=>{
+        if(!user) return $("auth-modal").classList.remove("hidden");
+        const cur=ui.rides.find(r=>r.id===ui.selected), otp=String(Math.floor(1000+Math.random()*9000)), f=ui.fare(cur);
+        const rate=window.JHOOMZY_COMMISSION_RATE||0.15, commission=Math.round(f*rate);
+        const ref=await addDoc(collection(db,"rides"),{
+          riderId:user.uid, riderEmail:user.email, pickupName:$("pickup").value, dropName:$("drop").value,
+          pickupLat:ui.pickup[0], pickupLng:ui.pickup[1], dropLat:ui.drop[0], dropLng:ui.drop[1],
+          vehicle:cur.name, fare:f, commission, netEarning:f-commission, payment:$("pay-mode").value, otp, status:"searching",
+          driverId:null, driverEmail:null, rejectedBy:[], createdAt:serverTimestamp()
+        });
+        ui.activeRideId=ref.id; lastStatus="searching";
+        $("act-otp").textContent=otp; $("trip-otp").textContent=otp; $("trip-fare-lbl").textContent=`₹${f}`; $("act-fare").textContent=`₹${f}`;
+        ui.showSheet("view-active"); ui.setMapVisibility(false, "searching");
+        await notifyAll("Ride Booked", "Searching nearby verified Captains...");
+        if(unsubRide) unsubRide();
+        unsubRide=onSnapshot(doc(db,"rides",ref.id), async snap=>{
+          const d=snap.data(); if(!d)return;
+          $("act-fare").textContent=`₹${d.fare}`; $("trip-status").textContent=d.status.toUpperCase();
+          $("act-driver").textContent=d.driverEmail?`Captain: ${d.driverEmail}`:"Captain: —";
+          if(d.status==="accepted" || d.status==="ongoing"){
+            ui.setMapVisibility(true, d.status);
+            if(d.driverLat&&d.driverLng && ui.map){
+              if(!ui.drvMarker) ui.drvMarker=L.circleMarker([d.driverLat,d.driverLng],{radius:9,color:"#FFC424",fillColor:"#0B2524",fillOpacity:1}).addTo(ui.map);
+              else ui.drvMarker.setLatLng([d.driverLat,d.driverLng]);
+              if(d.status==="ongoing") ui.map.setView([d.driverLat,d.driverLng], 16);
+            }
+          } else ui.setMapVisibility(false, d.status);
+          if(d.status!==lastStatus){
+            lastStatus=d.status;
+            if(d.status==="accepted") await notifyAll("Captain Accepted!", `OTP verified. Live map active. Captain: ${d.driverEmail}`);
+            if(d.status==="rejected") await notifyAll("Captain Rejected", "Searching another Captain...");
+            if(d.status==="ongoing") await notifyAll("Ride Started", "Exact live GPS tracking started.");
+            if(d.status==="completed"){
+              ui.lastCompletedRideId=ref.id; ui.activeRideId=null; ui.setMapVisibility(false, "completed"); ui.showSheet("view-ride");
+              await notifyAll("Ride Completed", `Total fare ₹${d.fare}. Complete payment.`);
+              ui.openPaymentModal(d.fare, true);
+            }
+            if(d.status==="cancelled"){ ui.activeRideId=null; ui.setMapVisibility(false, "cancelled"); ui.showSheet("view-ride"); await notifyAll("Ride Cancelled","Trip was cancelled."); }
+          }
+        });
+      };
+      $("btn-cancel").onclick=()=>ui.activeRideId&&updateDoc(doc(db,"rides",ui.activeRideId),{status:"cancelled"});
+      $("btn-cash-done").onclick=async()=>{
+        const id=ui.activeRideId||ui.lastCompletedRideId;
+        if(id) await updateDoc(doc(db,"rides",id),{paymentCollected:"Cash",paymentStatus:"cash_confirmed"});
+        if(!$("rating-wrap").classList.contains("hidden")) return;
+        $("pay-modal").classList.add("hidden"); await notifyAll("Cash Confirmed","Cash payment recorded.");
+      };
+      $("btn-close-pay").onclick=async()=>{
+        if(ui.lastCompletedRideId) await updateDoc(doc(db,"rides",ui.lastCompletedRideId),{rating:ui.ratingVal});
+        $("pay-modal").classList.add("hidden"); await notifyAll("Thank You",`Rated ${ui.ratingVal}★`);
+      };
+    } catch (err) { toast(`Init error: ${err.message}`); }
+  </script>
+</body>
+</html>
