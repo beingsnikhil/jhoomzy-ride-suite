@@ -1,1 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jhoomzy Rider</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root{--teal:#0F6B63;--yellow:#FFC424;--ink:#0B2524;--bg:#F3F7F6;--surface:#fff;--border:#DCE6E4;--muted:#5A706E;--danger:#D93838;--ok:#15803D}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
+    .hidden{display:none!important}
+    .app{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto;background:var(--surface)}
+    .hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border);background:#fff;z-index:500}
+    .brand{display:flex;align-items:center;gap:9px}
+    .brand img{width:34px;height:34px;border-radius:10px;object-fit:cover}
+    .brand strong{font-size:17px;display:block;line-height:1.1}
+    .brand small{font-size:10.5px;color:var(--teal);font-weight:700}
+    .tabs{display:flex;gap:5px;flex-wrap:wrap}
+    .tab-btn{border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:99px;padding:6px 9px;font-size:11px;font-weight:700;cursor:pointer}
+    .tab-btn.active{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
+    .map-wrap{position:relative;flex:1;min-height:34%}
+    #map{height:100%;width:100%}
+    .banner{position:absolute;top:10px;left:10px;right:10px;z-index:500;background:var(--ink);color:#fff;padding:10px 12px;border-radius:14px;display:flex;justify-content:space-between;align-items:center}
+    .otp{background:var(--yellow);color:var(--ink);padding:3px 8px;border-radius:7px;font-size:11px;font-weight:800}
+    .badge-ok{background:#DCFCE7;color:var(--ok);padding:3px 8px;border-radius:7px;font-size:11px;font-weight:800}
+    .badge-warn{background:#FEF3C7;color:#92400E;padding:3px 8px;border-radius:7px;font-size:11px;font-weight:800}
+    .fabs{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;z-index:500}
+    .fab{width:42px;height:42px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2);font-weight:800;font-size:11px;cursor:pointer}
+    .fab.sos{background:var(--danger);color:#fff}
+    .sheet{background:#fff;border-top-left-radius:22px;border-top-right-radius:22px;padding:12px 14px 16px;box-shadow:0 -10px 30px rgba(11,37,36,.14);max-height:66%;overflow-y:auto;z-index:600}
+    .loc-box{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:6px 12px;margin-bottom:8px}
+    .loc-box input{width:100%;border:0;background:transparent;padding:7px 0;font-size:14px;font-weight:600;outline:none}
+    .loc-box hr{border:0;border-top:1px solid var(--border)}
+    .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+    .chip{flex-shrink:0;border:1px solid var(--border);background:#fff;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer}
+    .rides{display:grid;gap:7px;margin-bottom:10px}
+    .ride{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1.5px solid var(--border);border-radius:12px;cursor:pointer}
+    .ride.active{border-color:var(--teal);background:#EDF7F6}
+    .footer{display:flex;gap:8px}
+    select{border:1px solid var(--border);border-radius:12px;padding:0 10px;background:var(--bg);font-weight:700;font-size:12px}
+    .btn{flex:1;height:44px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-weight:700;font-size:13.5px;cursor:pointer}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--border)}
+    .btn.danger{background:var(--danger)}
+    .full{width:100%}
+    .inp{width:100%;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:600;margin-bottom:8px;outline:none}
+    .card{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
+    .req{background:#EDF7F6;border:1.5px solid var(--teal);border-radius:14px;padding:12px;margin-bottom:8px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+    .stat{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center}
+    .stat strong{font-size:15px;display:block;color:var(--teal)}
+    .stat small{font-size:10px;color:var(--muted)}
+    .kyc-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+    .kyc-row:last-child{border-bottom:0}
+    .stars{display:flex;justify-content:center;gap:8px;margin:10px 0}
+    .star{font-size:24px;border:0;background:transparent;cursor:pointer;opacity:.35}
+    .star.on{opacity:1}
+    .modal{position:fixed;inset:0;background:rgba(11,37,36,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
+    .modal-card{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:20px;text-align:center;max-height:90dvh;overflow-y:auto}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:700;z-index:3000;max-width:92vw;text-align:center}
+</style>
+</head>
+<body>
+  <div id="auth-modal" class="modal hidden">
+    <div class="modal-card">
+      <img src="assets/icon.png" alt="Jhoomzy" style="width:54px;height:54px;border-radius:14px;margin:0 auto 8px;display:block;" />
+      <h2 style="margin-bottom:4px;">Jhoomzy Rider</h2>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Login or create account to open your profile &amp; book rides</p>
+      <input id="auth-name" class="inp" placeholder="Full Name (for signup)" />
+      <input id="auth-email" class="inp" type="email" placeholder="Email (e.g. rider@jhoomzy.app)" />
+      <input id="auth-pass" class="inp" type="password" placeholder="Password (min 6 chars)" />
+      <button id="btn-login" class="btn full">Login</button>
+      <button id="btn-signup" class="btn sec full" style="margin-top:8px;">Create New Account</button>
+    </div>
+  </div>
 
+  <div id="pay-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2 style="margin-bottom:4px;">Ride Completed!</h2>
+      <p id="pay-amount-lbl" style="font-size:22px;font-weight:800;color:var(--teal);margin:6px 0;">₹0</p>
+      <div id="qr-box" style="display:flex;justify-content:center;margin:10px 0;"></div>
+      <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Scan UPI QR to pay or confirm Cash settlement</p>
+      <a id="btn-upi-intent" class="btn full" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:8px;">Pay via UPI App</a>
+      <button id="btn-cash-done" class="btn sec full" style="margin-bottom:8px;">Paid via Cash</button>
+      <div class="stars" id="stars-box">
+        <button class="star on" data-v="1">★</button>
+        <button class="star on" data-v="2">★</button>
+        <button class="star on" data-v="3">★</button>
+        <button class="star on" data-v="4">★</button>
+        <button class="star on" data-v="5">★</button>
+      </div>
+      <button id="btn-close-pay" class="btn sec full" style="border:0;">Submit Rating &amp; Close</button>
+    </div>
+  </div>
+
+  <div id="support-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2 style="margin-bottom:6px;">Support Ticket</h2>
+      <textarea id="ticket-msg" class="inp" rows="3" placeholder="Describe trip issue or complaint..."></textarea>
+      <button id="btn-send-ticket" class="btn full" style="margin-bottom:8px;">Submit Ticket</button>
+      <button id="btn-close-ticket" class="btn sec full">Close</button>
+    </div>
+  </div>
+
+  <div class="app">
+    <header class="hdr">
+      <div class="brand">
+        <img src="assets/icon.png" alt="Jhoomzy" />
+        <div><strong>Jhoomzy</strong><small>Customer App</small></div>
+      </div>
+      <div class="tabs">
+        <button id="tab-ride" class="tab-btn active">Ride</button>
+        <button id="tab-history" class="tab-btn">Trips</button>
+        <button id="tab-profile" class="tab-btn">Profile</button>
+      </div>
+    </header>
+
+    <div class="map-wrap">
+      <div id="map"></div>
+      <div id="trip-banner" class="banner hidden">
+        <div><span class="otp">OTP <span id="trip-otp">----</span></span> <strong id="trip-status" style="margin-left:6px;font-size:12.5px;">Searching</strong></div>
+        <strong id="trip-fare-lbl" style="font-size:12.5px;">₹0</strong>
+      </div>
+      <div class="fabs">
+        <button id="btn-gps" class="fab">GPS</button>
+        <button id="btn-sos" class="fab sos">SOS</button>
+      </div>
+    </div>
+
+    <section class="sheet">
+      <div id="view-ride">
+        <div class="loc-box">
+          <input id="pickup" value="Vasai Road Station (W)" />
+          <hr />
+          <input id="drop" value="Suncity, Vasai West" />
+        </div>
+        <div class="chips">
+          <button class="chip" data-lat="19.3735" data-lng="72.8152" data-n="Suncity, Vasai West">Suncity</button>
+          <button class="chip" data-lat="19.3879" data-lng="72.8384" data-n="Vasant Nagri">Vasant Nagri</button>
+          <button class="chip" data-lat="19.3621" data-lng="72.7966" data-n="Suruchi Beach">Suruchi Beach</button>
+          <button class="chip" data-lat="19.4178" data-lng="72.8189" data-n="Nallasopara">Nallasopara</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;">
+          <span>Choose Ride</span><span id="route-info" style="color:var(--teal);">2.9 km</span>
+        </div>
+        <div id="rides" class="rides"></div>
+        <div class="footer">
+          <select id="pay-mode"><option value="UPI">UPI QR</option><option value="Cash">Cash</option></select>
+          <button id="btn-book" class="btn">Book Jhoomzy Auto</button>
+        </div>
+      </div>
+
+      <div id="view-active" class="hidden">
+        <div class="card">
+          <strong id="act-title">Notifying nearby Captains...</strong>
+          <p id="act-sub" style="font-size:12px;color:var(--muted);margin-top:4px;">Waiting for Captain response.</p>
+          <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px;">
+            <span id="act-driver">Captain: —</span>
+            <strong id="act-fare">₹0</strong>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-open-qr" class="btn">UPI QR / Cash</button>
+          <button id="btn-cancel" class="btn danger">Cancel Ride</button>
+        </div>
+      </div>
+
+      <div id="view-history" class="hidden">
+        <strong style="display:block;margin-bottom:8px;">Recent Trips</strong>
+        <div id="history-list" style="font-size:12.5px;color:var(--muted);">No rides yet.</div>
+      </div>
+
+      <div id="view-profile" class="hidden">
+        <div class="card">
+          <strong id="prof-name" style="font-size:16px;">Rider</strong>
+          <div id="prof-email" style="font-size:12px;color:var(--muted);margin-top:2px;">—</div>
+          <div style="margin-top:6px;"><span class="otp">VERIFIED CUSTOMER</span></div>
+        </div>
+        <input id="prof-phone" class="inp" placeholder="Emergency Contact / Mobile (+91)" />
+        <button id="btn-save-prof" class="btn full" style="margin-bottom:8px;">Save Profile</button>
+        <button id="btn-support" class="btn sec full" style="margin-bottom:8px;">Raise Support Ticket</button>
+        <button id="btn-logout" class="btn sec full" style="color:var(--danger);border-color:#f5caca;">Logout</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="firebase-config.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, onSnapshot, query, where, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const $ = id => document.getElementById(id);
+    const toast = m => { const t=$("toast"); t.textContent=m; t.classList.remove("hidden"); setTimeout(()=>t.classList.add("hidden"),3200); };
+
+    function notifyUser(title, body) {
+      toast(`${title}: ${body}`);
+      try { navigator.vibrate?.([160, 80, 160]); } catch {}
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification(title, { body }); } catch {}
+      }
+    }
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(()=>{});
+
+    function renderQr(amount) {
+      const upiUrl = `upi://pay?pa=jhoomzy@upi&pn=Jhoomzy&am=${amount}&cu=INR`;
+      $("btn-upi-intent").href = upiUrl;
+      $("pay-amount-lbl").textContent = `₹${amount}`;
+      const imgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=${encodeURIComponent(upiUrl)}`;
+      $("qr-box").innerHTML = `<img src="${imgUrl}" alt="UPI QR" style="width:180px;height:180px;border-radius:12px;border:1px solid var(--border);" />`;
+    }
+
+    let pickup=[19.3832,72.8311], drop=[19.3735,72.8152], distKm=2.9, selected="auto", lastStatus=null, activeRideId=null, lastCompletedRideId=null, ratingVal=5, unsubRide=null, unsubHist=null, drvMarker=null;
+    const map = L.map("map",{zoomControl:false}).setView(pickup,14);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{"maxZoom":19}).addTo(map);
+    const pM=L.marker(pickup).addTo(map), dM=L.marker(drop).addTo(map), line=L.polyline([pickup,drop],{color:"#0F6B63",weight:5}).addTo(map);
+
+    const RIDES=[{id:"auto",name:"Jhoomzy Auto",base:25,per:13},{id:"bike",name:"Jhoomzy Bike",base:15,per:8},{id:"mini",name:"Jhoomzy Mini",base:45,per:16}];
+    const fare=r=>Math.round(r.base+r.per*distKm);
+    function renderRides(){
+      $("rides").innerHTML=RIDES.map(r=>`<div class="ride ${r.id===selected?"active":""}" data-id="${r.id}"><strong>${r.name}</strong><strong>₹${fare(r)}</strong></div>`).join("");
+      document.querySelectorAll(".ride").forEach(el=>el.onclick=()=>{selected=el.dataset.id;renderRides();});
+      const cur=RIDES.find(r=>r.id===selected);
+      $("btn-book").textContent=`Book ${cur.name} (₹${fare(cur)})`;
+    }
+    async function calcRoute(){
+      pM.setLatLng(pickup); dM.setLatLng(drop);
+      try{
+        const d=await(await fetch(`https://router.project-osrm.org/route/v1/driving/${pickup[1]},${pickup[0]};${drop[1]},${drop[0]}?overview=full&geometries=geojson`)).json();
+        if(d.routes?.[0]){
+          distKm=Math.max(1,+(d.routes[0].distance/1000).toFixed(1));
+          line.setLatLngs(d.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]));
+          $("route-info").textContent=`${distKm} km • ${Math.max(4,Math.round(d.routes[0].duration/60))} min`;
+          map.fitBounds(line.getBounds(),{padding:[35,35]});
+        }
+      }catch{line.setLatLngs([pickup,drop]);}
+      renderRides();
+    }
+    document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{drop=[+c.dataset.lat,+c.dataset.lng];$("drop").value=c.dataset.n;calcRoute();});
+    $("btn-gps").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{pickup=[p.coords.latitude,p.coords.longitude];$("pickup").value="Current GPS";calcRoute();},()=>toast("GPS permission needed"));
+    $("btn-sos").onclick=()=>window.location.href="tel:112";
+
+    const showSheet = v => {
+      ["view-ride","view-active","view-history","view-profile"].forEach(x=>$(x).classList.toggle("hidden",x!==v));
+      $("tab-ride").classList.toggle("active",v==="view-ride"||v==="view-active");
+      $("tab-history").classList.toggle("active",v==="view-history");
+      $("tab-profile").classList.toggle("active",v==="view-profile");
+    };
+    $("tab-ride").onclick=()=>showSheet(activeRideId?"view-active":"view-ride");
+    $("tab-profile").onclick=()=>showSheet("view-profile");
+    $("tab-history").onclick=()=>showSheet("view-history");
+
+    const app = initializeApp(window.JHOOMZY_FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    let user = null;
+
+    onAuthStateChanged(auth, u => {
+      user = u;
+      if (!u) {
+        $("auth-modal").classList.remove("hidden");
+      } else {
+        $("auth-modal").classList.add("hidden");
+        $("prof-email").textContent = u.email;
+        $("prof-name").textContent = u.email.split("@")[0];
+        showSheet("view-profile");
+        if (unsubHist) unsubHist();
+        const q = query(collection(db,"rides"), where("riderId","==",u.uid), orderBy("createdAt","desc"));
+        unsubHist = onSnapshot(q, snap => {
+          const items=[];
+          snap.forEach(s=>{const d=s.data(); items.push(`<div class="card"><strong>${d.vehicle} • ₹${d.fare}</strong><div style="font-size:11.5px;color:var(--muted)">${d.pickupName} → ${d.dropName} • ${d.status.toUpperCase()}</div></div>`);});
+          $("history-list").innerHTML = items.join("") || "No rides yet.";
+        }, ()=>{});
+      }
+    });
+
+    $("btn-login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value);}catch(e){toast(e.message);}};
+    $("btn-signup").onclick=async()=>{
+      try{
+        const c=await createUserWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value);
+        await setDoc(doc(db,"users",c.user.uid),{name:$("auth-name").value.trim()||"Rider",role:"rider",email:c.user.email,createdAt:serverTimestamp()});
+      }catch(e){toast(e.message);}
+    };
+    $("btn-logout").onclick=()=>signOut(auth);
+    $("btn-save-prof").onclick=async()=>{
+      if(!user)return;
+      await setDoc(doc(db,"users",user.uid),{emergencyPhone:$("prof-phone").value.trim()},{merge:true});
+      toast("Profile updated!");
+    };
+    $("btn-support").onclick=()=>$("support-modal").classList.remove("hidden");
+    $("btn-close-ticket").onclick=()=>$("support-modal").classList.add("hidden");
+    $("btn-send-ticket").onclick=async()=>{
+      if(!user)return;
+      await addDoc(collection(db,"tickets"),{userId:user.uid,role:"rider",message:$("ticket-msg").value.trim(),createdAt:serverTimestamp()});
+      $("ticket-msg").value=""; $("support-modal").classList.add("hidden"); toast("Ticket submitted");
+    };
+
+    $("btn-book").onclick=async()=>{
+      if(!user) return $("auth-modal").classList.remove("hidden");
+      const cur=RIDES.find(r=>r.id===selected), otp=String(Math.floor(1000+Math.random()*9000)), f=fare(cur);
+      const rate = window.JHOOMZY_COMMISSION_RATE || 0.15;
+      const commission = Math.round(f * rate);
+      const netEarning = f - commission;
+      const ref=await addDoc(collection(db,"rides"),{
+        riderId:user.uid, riderEmail:user.email, pickupName:$("pickup").value, dropName:$("drop").value,
+        pickupLat:pickup[0], pickupLng:pickup[1], dropLat:drop[0], dropLng:drop[1],
+        vehicle:cur.name, fare:f, commission, netEarning, payment:$("pay-mode").value, otp, status:"searching",
+        driverId:null, driverEmail:null, rejectedBy:[], createdAt:serverTimestamp()
+      });
+      activeRideId=ref.id; lastStatus="searching";
+      $("trip-otp").textContent=otp; $("trip-fare-lbl").textContent=`₹${f}`; $("trip-banner").classList.remove("hidden");
+      showSheet("view-active");
+      notifyUser("Ride Booked", "Notification sent to verified online Captains.");
+      if(unsubRide) unsubRide();
+      unsubRide=onSnapshot(doc(db,"rides",ref.id), snap=>{
+        const d=snap.data(); if(!d)return;
+        $("act-fare").textContent=`₹${d.fare}`;
+        $("trip-status").textContent=d.status.toUpperCase();
+        $("act-driver").textContent=d.driverEmail?`Captain: ${d.driverEmail}`:"Captain: —";
+        if(d.driverLat&&d.driverLng){
+          if(!drvMarker) drvMarker=L.circleMarker([d.driverLat,d.driverLng],{radius:9,color:"#FFC424",fillColor:"#0B2524",fillOpacity:1}).addTo(map);
+          else drvMarker.setLatLng([d.driverLat,d.driverLng]);
+        }
+        if(d.status!==lastStatus){
+          lastStatus=d.status;
+          if(d.status==="accepted") notifyUser("Captain Accepted!", `${d.driverEmail} is on the way. Share OTP ${d.otp}.`);
+          if(d.status==="rejected") notifyUser("Captain Rejected", "Searching another available Captain...");
+          if(d.status==="ongoing") notifyUser("Trip Started", "Live GPS tracking active.");
+          if(d.status==="completed"){
+            lastCompletedRideId=ref.id;
+            notifyUser("Ride Completed", `Total fare ₹${d.fare}. Choose UPI QR or Cash.`);
+            renderQr(d.fare);
+            $("pay-modal").classList.remove("hidden");
+            activeRideId=null; $("trip-banner").classList.add("hidden"); showSheet("view-ride");
+          }
+          if(d.status==="cancelled"){ activeRideId=null; $("trip-banner").classList.add("hidden"); showSheet("view-ride"); }
+        }
+      });
+    };
+    $("btn-cancel").onclick=()=>activeRideId&&updateDoc(doc(db,"rides",activeRideId),{status:"cancelled"});
+    $("btn-open-qr").onclick=()=>{ renderQr($("act-fare").textContent.replace("₹","")||"50"); $("pay-modal").classList.remove("hidden"); };
+    $("btn-cash-done").onclick=async()=>{ const id=activeRideId||lastCompletedRideId; if(id) await updateDoc(doc(db,"rides",id),{paymentCollected:"cash"}); $("pay-modal").classList.add("hidden"); toast("Cash payment recorded"); };
+    document.querySelectorAll(".star").forEach(st=>st.onclick=()=>{
+      ratingVal=+st.dataset.v;
+      document.querySelectorAll(".star").forEach(x=>x.classList.toggle("on",+x.dataset.v<=ratingVal));
+    });
+    $("btn-close-pay").onclick=async()=>{
+      if(lastCompletedRideId) await updateDoc(doc(db,"rides",lastCompletedRideId),{rating:ratingVal});
+      $("pay-modal").classList.add("hidden");
+      toast(`Rated ${ratingVal}★`);
+    };
+
+    calcRoute();
+  </script>
+</body>
+</html>
