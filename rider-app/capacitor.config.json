@@ -2,7 +2,12 @@
   "appId": "com.jhoomzy.rider",
   "appName": "Jhoomzy Rider",
   "webDir": "www",
-  "server": {
-    "androidScheme": "https"
+  "server": { "androidScheme": "https" },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_launcher",
+      "iconColor": "#0F6B63",
+      "sound": "beep.wav"
+    }
   }
 }
