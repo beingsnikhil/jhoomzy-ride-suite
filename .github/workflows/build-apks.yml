@@ -1,0 +1,113 @@
+name: Build Jhoomzy Rider & Captain APKs
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build-suite:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node, Java & Python Pillow
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      - run: python3 -m pip install --upgrade pip && pip install pillow
+
+      - name: Build Rider APK (com.jhoomzy.rider)
+        run: |
+          cd rider-app
+          npm install
+          npx cap add android
+          npx cap sync android
+          python3 - <<'EOF'
+          import os
+          mp = "android/app/src/main/AndroidManifest.xml"
+          if os.path.exists(mp):
+              xml = open(mp, "r", encoding="utf-8").read()
+              for p in [
+                  "android.permission.INTERNET",
+                  "android.permission.ACCESS_FINE_LOCATION",
+                  "android.permission.ACCESS_COARSE_LOCATION",
+                  "android.permission.POST_NOTIFICATIONS",
+                  "android.permission.VIBRATE",
+                  "android.permission.READ_MEDIA_IMAGES",
+                  "android.permission.READ_EXTERNAL_STORAGE"
+              ]:
+                  tag = f'<uses-permission android:name="{p}" />'
+                  if tag not in xml:
+                      xml = xml.replace("<application", tag + "\n    <application", 1)
+              open(mp, "w", encoding="utf-8").write(xml)
+          EOF
+          python3 - <<'EOF'
+          from PIL import Image
+          import os
+          src = Image.open("www/assets/icon.png").convert("RGBA")
+          sizes = {"mipmap-mdpi":48,"mipmap-hdpi":72,"mipmap-xhdpi":96,"mipmap-xxhdpi":144,"mipmap-xxxhdpi":192}
+          for folder, sz in sizes.items():
+              p = f"android/app/src/main/res/{folder}"
+              os.makedirs(p, exist_ok=True)
+              resized = src.resize((sz, sz), Image.Resampling.LANCZOS)
+              for fn in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
+                  resized.save(os.path.join(p, fn))
+          EOF
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Build Captain APK (com.jhoomzy.captain)
+        run: |
+          cd captain-app
+          npm install
+          npx cap add android
+          npx cap sync android
+          python3 - <<'EOF'
+          import os
+          mp = "android/app/src/main/AndroidManifest.xml"
+          if os.path.exists(mp):
+              xml = open(mp, "r", encoding="utf-8").read()
+              for p in [
+                  "android.permission.INTERNET",
+                  "android.permission.ACCESS_FINE_LOCATION",
+                  "android.permission.ACCESS_COARSE_LOCATION",
+                  "android.permission.POST_NOTIFICATIONS",
+                  "android.permission.VIBRATE",
+                  "android.permission.READ_MEDIA_IMAGES",
+                  "android.permission.READ_EXTERNAL_STORAGE"
+              ]:
+                  tag = f'<uses-permission android:name="{p}" />'
+                  if tag not in xml:
+                      xml = xml.replace("<application", tag + "\n    <application", 1)
+              open(mp, "w", encoding="utf-8").write(xml)
+          EOF
+          python3 - <<'EOF'
+          from PIL import Image
+          import os
+          src = Image.open("www/assets/icon.png").convert("RGBA")
+          sizes = {"mipmap-mdpi":48,"mipmap-hdpi":72,"mipmap-xhdpi":96,"mipmap-xxhdpi":144,"mipmap-xxxhdpi":192}
+          for folder, sz in sizes.items():
+              p = f"android/app/src/main/res/{folder}"
+              os.makedirs(p, exist_ok=True)
+              resized = src.resize((sz, sz), Image.Resampling.LANCZOS)
+              for fn in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
+                  resized.save(os.path.join(p, fn))
+          EOF
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Upload Rider APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: jhoomzy-rider-apk
+          path: rider-app/android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload Captain APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: jhoomzy-captain-apk
+          path: captain-app/android/app/build/outputs/apk/debug/app-debug.apk
