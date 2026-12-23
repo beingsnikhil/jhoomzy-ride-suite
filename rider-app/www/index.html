@@ -45,6 +45,7 @@
     .footer{display:flex;gap:8px}
     select{border:1px solid var(--border);border-radius:12px;padding:0 10px;background:var(--bg);font-weight:700;font-size:12px}
     .btn{flex:1;height:42px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
     .btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--border)}
     .btn.danger{background:var(--danger)}
     .full{width:100%}
@@ -57,6 +58,9 @@
     .modal{position:fixed;inset:0;background:rgba(11,37,36,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
     .modal-card{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:20px;text-align:center;max-height:90dvh;overflow-y:auto}
     .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:700;z-index:3000;max-width:92vw;text-align:center}
+    .phone-row{display:flex;gap:6px;margin-bottom:8px}
+    .phone-row .cc{width:76px;flex:none;margin-bottom:0;text-align:center}
+    .phone-row .inp{margin-bottom:0}
   </style>
 </head>
 <body>
@@ -64,13 +68,25 @@
     <div class="modal-card">
       <img src="assets/icon.png" alt="Jhoomzy" style="width:54px;height:54px;border-radius:14px;margin:0 auto 8px;display:block;" />
       <h2>Jhoomzy Rider</h2>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Login or create account — 1st ride 50% OFF</p>
-      <input id="auth-name" class="inp" placeholder="Full Name (for signup)" />
-      <input id="auth-email" class="inp" type="email" placeholder="Email" />
-      <input id="auth-pass" class="inp" type="password" placeholder="Password (min 6 chars)" />
-      <input id="auth-ref" class="inp" placeholder="Referral Code (Optional)" />
-      <button id="btn-login" class="btn full" type="button">Login</button>
-      <button id="btn-signup" class="btn sec full" type="button" style="margin-top:8px;">Create New Account</button>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Mobile OTP Login — 1st ride 50% OFF</p>
+
+      <div id="otp-step-phone">
+        <input id="auth-name" class="inp" placeholder="Full Name (optional)" />
+        <div class="phone-row">
+          <input id="auth-cc" class="inp cc" value="+91" maxlength="4" />
+          <input id="auth-phone" class="inp" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit Mobile Number" />
+        </div>
+        <input id="auth-ref" class="inp" placeholder="Referral Code (Optional)" />
+        <div id="recaptcha-container" style="display:flex;justify-content:center;margin:6px 0 10px;"></div>
+        <button id="btn-send-otp" class="btn full" type="button">Send OTP</button>
+      </div>
+
+      <div id="otp-step-code" class="hidden">
+        <p id="otp-sent-lbl" style="font-size:12px;color:var(--teal);font-weight:700;margin-bottom:8px;">OTP sent</p>
+        <input id="auth-otp" class="inp" type="tel" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" />
+        <button id="btn-verify-otp" class="btn full" type="button">Verify &amp; Login</button>
+        <button id="btn-change-phone" class="btn sec full" type="button" style="margin-top:8px;">Change Mobile Number</button>
+      </div>
     </div>
   </div>
 
@@ -375,6 +391,7 @@
       $("btn-close-pay-only").onclick=()=>$("pay-modal").classList.add("hidden");
       $("btn-open-pay-during").onclick=()=>ui.openPaymentModal(Number($("act-fare").textContent.replace("₹","")||0));
       $("btn-copy-ref").onclick=()=>{ navigator.clipboard?.writeText($("rider-ref-code").value); toast("Referral code copied!"); };
+      $("btn-change-phone").onclick=()=>{ $("otp-step-code").classList.add("hidden"); $("otp-step-phone").classList.remove("hidden"); };
       document.querySelectorAll(".star").forEach(stEl=>stEl.onclick=()=>{
         ui.ratingVal=+stEl.dataset.v;
         document.querySelectorAll(".star").forEach(x=>x.classList.toggle("on",+x.dataset.v<=ui.ratingVal));
@@ -385,7 +402,7 @@
   </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, onAuthStateChanged, RecaptchaVerifier, signInWithPhoneNumber, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, onSnapshot, query, where, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     try {
@@ -393,7 +410,14 @@
       const app = initializeApp(window.JHOOMZY_FIREBASE_CONFIG);
       const auth = getAuth(app);
       const db = getFirestore(app);
-      let user=null, unsubRide=null, unsubHist=null, autoTimer=null, countdownStarted=false;
+      let user=null, confirmationResult=null, recaptchaVerifier=null, unsubRide=null, unsubHist=null, autoTimer=null, countdownStarted=false;
+
+      function ensureRecaptcha() {
+        if (!recaptchaVerifier) {
+          recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
+        }
+        return recaptchaVerifier;
+      }
 
       function startAutoCompleteCountdown(rideId, fare){
         if (countdownStarted) return;
@@ -419,11 +443,14 @@
 
       onAuthStateChanged(auth, u => {
         user = u;
-        if (!u) $("auth-modal").classList.remove("hidden");
-        else {
+        if (!u) {
+          $("auth-modal").classList.remove("hidden");
+          $("otp-step-code").classList.add("hidden");
+          $("otp-step-phone").classList.remove("hidden");
+        } else {
           $("auth-modal").classList.add("hidden");
-          $("prof-email").textContent = u.email;
-          $("prof-name").textContent = u.email.split("@")[0];
+          $("prof-email").textContent = u.phoneNumber || u.email || "Verified Mobile";
+          $("prof-name").textContent = (u.phoneNumber || "Rider").slice(-10);
           $("rider-ref-code").value = "JHMZ-" + u.uid.slice(0,6).toUpperCase();
           ui.showSheet("view-ride");
           if (unsubHist) unsubHist();
@@ -441,14 +468,47 @@
         }
       });
 
-      $("btn-login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value);await notifyAll("Logged In","Welcome to Jhoomzy Rider");}catch(e){toast(e.message);}};
-      $("btn-signup").onclick=async()=>{
-        try{
-          const c=await createUserWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value);
-          await setDoc(doc(db,"users",c.user.uid),{name:$("auth-name").value.trim()||"Rider",role:"rider",email:c.user.email,referredBy:$("auth-ref").value.trim()||null,createdAt:serverTimestamp()});
-          await notifyAll("Account Created","50% OFF unlocked for your 1st ride!");
-        }catch(e){toast(e.message);}
+      $("btn-send-otp").onclick = async () => {
+        try {
+          const cc = ($("auth-cc").value || "+91").trim();
+          const digits = ($("auth-phone").value || "").replace(/\D/g, "");
+          if (digits.length !== 10) return toast("Enter valid 10-digit mobile number.");
+          const fullPhone = `${cc.startsWith("+") ? cc : "+" + cc}${digits}`;
+          $("btn-send-otp").disabled = true;
+          confirmationResult = await signInWithPhoneNumber(auth, fullPhone, ensureRecaptcha());
+          $("otp-sent-lbl").textContent = `OTP sent to ${fullPhone}`;
+          $("otp-step-phone").classList.add("hidden");
+          $("otp-step-code").classList.remove("hidden");
+          toast("OTP sent!");
+        } catch (e) {
+          recaptchaVerifier = null;
+          toast(e.message || "OTP send failed");
+        } finally {
+          $("btn-send-otp").disabled = false;
+        }
       };
+
+      $("btn-verify-otp").onclick = async () => {
+        try {
+          const code = ($("auth-otp").value || "").trim();
+          if (code.length < 4 || !confirmationResult) return toast("Enter valid OTP.");
+          $("btn-verify-otp").disabled = true;
+          const cred = await confirmationResult.confirm(code);
+          await setDoc(doc(db,"users",cred.user.uid),{
+            name: $("auth-name").value.trim() || "Rider",
+            role: "rider",
+            phone: cred.user.phoneNumber,
+            referredBy: $("auth-ref").value.trim() || null,
+            updatedAt: serverTimestamp()
+          },{ merge: true });
+          await notifyAll("Mobile Verified", "50% OFF unlocked for your 1st ride!");
+        } catch (e) {
+          toast(e.message || "Invalid OTP");
+        } finally {
+          $("btn-verify-otp").disabled = false;
+        }
+      };
+
       $("btn-logout").onclick=()=>signOut(auth);
       $("btn-save-prof").onclick=async()=>{ if(!user)return; await setDoc(doc(db,"users",user.uid),{emergencyPhone:$("prof-phone").value.trim()},{merge:true}); toast("Profile saved"); };
 
@@ -490,11 +550,11 @@
         const cgst = +(f * cfg.cgstRate).toFixed(2);
         const sgst = +(f * cfg.sgstRate).toFixed(2);
         const ref=await addDoc(collection(db,"rides"),{
-          riderId:user.uid, riderEmail:user.email, pickupName:$("pickup").value, dropName:$("drop").value,
+          riderId:user.uid, riderPhone:user.phoneNumber || "", pickupName:$("pickup").value, dropName:$("drop").value,
           pickupLat:ui.pickup[0], pickupLng:ui.pickup[1], dropLat:ui.drop[0], dropLng:ui.drop[1],
           vehicle:cur.name, fare:f, commission, cgst, sgst, netEarning:+(f-commission-cgst-sgst).toFixed(2),
           firstRideDiscountApplied: ui.isFirstRide, payment:$("pay-mode").value, paymentStatus:"pending", otp, status:"searching",
-          driverId:null, driverEmail:null, rejectedBy:[], createdAt:serverTimestamp()
+          driverId:null, driverPhone:null, rejectedBy:[], createdAt:serverTimestamp()
         });
         ui.activeRideId=ref.id; countdownStarted=false;
         $("act-otp").textContent=otp; $("trip-otp").textContent=otp; $("trip-fare-lbl").textContent=`₹${f}`; $("act-fare").textContent=`₹${f}`;
@@ -504,7 +564,7 @@
         unsubRide=onSnapshot(doc(db,"rides",ref.id), async snap=>{
           const d=snap.data(); if(!d)return;
           $("act-fare").textContent=`₹${d.fare}`; $("trip-status").textContent=d.status.toUpperCase();
-          $("act-driver").textContent=d.driverEmail?`Captain: ${d.driverEmail}`:"Captain: —";
+          $("act-driver").textContent=d.driverPhone?`Captain: ${d.driverPhone}`:"Captain: —";
           $("otp-box").classList.toggle("hidden", d.status !== "searching");
           if(d.driverLat&&d.driverLng && ui.map){
             if(!ui.drvMarker) ui.drvMarker=L.circleMarker([d.driverLat,d.driverLng],{radius:9,color:"#FFC424",fillColor:"#0B2524",fillOpacity:1}).addTo(ui.map);
