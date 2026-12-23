@@ -8,3 +8,9 @@ window.JHOOMZY_FIREBASE_CONFIG = {
 };
 window.JHOOMZY_CONFIG_READY = true;
 window.JHOOMZY_COMMISSION_RATE = 0.15;
+window.JHOOMZY_PAYMENT_GATEWAY = {
+  provider: "Razorpay / UPI Intent",
+  keyId: "rzp_live_REPLACE_WITH_YOUR_KEY",
+  upiId: "jhoomzy@upi",
+  merchantName: "Jhoomzy Rides"
+};
