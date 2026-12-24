@@ -35,7 +35,7 @@
     .loc-row input{flex:1;min-width:0;border:0;background:transparent;padding:7px 2px;font-size:13.5px;font-weight:600;outline:none}
     .loc-mini{border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:8px;padding:4px 7px;font-size:10.5px;font-weight:700;cursor:pointer;flex:none}
     .loc-box hr{border:0;border-top:1px solid var(--border)}
-    .search-results{position:relative;margin-top:6px;z-index:1500;background:#fff;border:1.5px solid var(--teal);border-radius:12px;box-shadow:0 10px 24px rgba(11,37,36,.18);max-height:190px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+    .search-results{position:relative;margin-top:6px;z-index:1500;background:#fff;border:1.5px solid var(--teal);border-radius:12px;box-shadow:0 10px 24px rgba(11,37,36,.18);max-height:210px;overflow-y:auto;-webkit-overflow-scrolling:touch}
     .search-item{padding:9px 12px;font-size:12px;line-height:1.35;border-bottom:1px solid var(--border);cursor:pointer;text-align:left}
     .search-item:last-child{border-bottom:0}
     .search-item small{display:block;color:var(--muted);font-size:10.5px}
@@ -116,7 +116,6 @@
     </div>
   </div>
 
-  <!-- Ride Completed -> 10s Payment QR Popup -->
   <div id="pay-modal" class="modal hidden">
     <div class="modal-card">
       <span class="badge-ok">RIDE COMPLETED</span>
@@ -179,13 +178,13 @@
         <div class="loc-wrap">
           <div class="loc-box">
             <div class="loc-row">
-              <input id="pickup" placeholder="Search pickup anywhere in Mumbai / India..." value="Vasai Road Station (W)" autocomplete="off" />
+              <input id="pickup" placeholder="Search pickup anywhere in Mumbai / MMR..." value="Vasai Road Station (W)" autocomplete="off" />
               <button id="btn-pickup-gps" class="loc-mini" type="button">GPS</button>
               <button id="btn-pickup-clr" class="loc-mini" type="button">×</button>
             </div>
             <hr />
             <div class="loc-row">
-              <input id="drop" placeholder="Search drop (Andheri, Bandra, Thane, Vasai...)" value="Andheri West, Mumbai" autocomplete="off" />
+              <input id="drop" placeholder="Search drop (apartment, road, station, area...)" value="Andheri West, Mumbai" autocomplete="off" />
               <button id="btn-drop-clr" class="loc-mini" type="button">×</button>
             </div>
           </div>
@@ -272,7 +271,6 @@
     const $ = id => document.getElementById(id);
     const toast = m => { const t=$("toast"); if(!t)return; t.textContent=m; t.classList.remove("hidden"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.add("hidden"),3200); };
 
-    // Notification sound generator (works without external mp3)
     function playNotificationSound(type = "alert") {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -358,60 +356,87 @@
       },
       async searchPlacesExact(rawQuery, which){
         const box = $("search-results");
-        const q = (rawQuery || "").trim();
-        if (q.length < 2) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+        const raw = (rawQuery || "").trim();
+        if (raw.length < 2) { box.classList.add("hidden"); box.innerHTML = ""; return; }
         this.searchAbort?.abort?.();
         const ctrl = new AbortController();
         this.searchAbort = ctrl;
 
+        const expanded = raw
+          .replace(/\bapa\b/gi, "apartment")
+          .replace(/\bapt\b/gi, "apartment")
+          .replace(/\brd\b/gi, "road")
+          .replace(/\bstn\b/gi, "station")
+          .replace(/\bsec\b/gi, "sector")
+          .replace(/\bopp\b/gi, "opposite");
+
+        const queries = Array.from(new Set([
+          raw,
+          expanded,
+          `${expanded} Vasai West`,
+          `${expanded} Mumbai`
+        ]));
+
         const results = [];
         const seen = new Set();
+        const baseLat = this.pickup?.[0] ?? 19.3832;
+        const baseLng = this.pickup?.[1] ?? 72.8311;
+
         const pushRes = (lat, lng, title, sub) => {
           if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+          const dist = haversineKm(baseLat, baseLng, lat, lng);
           const key = `${lat.toFixed(3)},${lng.toFixed(3)},${title.toLowerCase()}`;
           if (seen.has(key)) return;
           seen.add(key);
-          results.push({ lat, lng, title, sub });
+          results.push({ lat, lng, title, sub, dist });
         };
 
-        try {
-          const url1 = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&bbox=72.70,18.85,73.15,19.55&limit=8`;
-          const r1 = await fetch(url1, { signal: ctrl.signal });
-          if (r1.ok) {
-            const j1 = await r1.json();
-            for (const f of (j1.features || [])) {
-              const [lon, lat] = f.geometry?.coordinates || [];
-              const p = f.properties || {};
-              const sub = [p.district, p.city || p.county, p.state].filter(Boolean).join(", ");
-              pushRes(+lat, +lon, p.name || p.street || q, sub || "Mumbai, Maharashtra");
+        for (const q of queries.slice(0, 3)) {
+          try {
+            const r = await fetch(
+              `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&bbox=72.65,18.85,73.25,19.65&limit=6`,
+              { signal: ctrl.signal }
+            );
+            if (r.ok) {
+              const j = await r.json();
+              for (const f of (j.features || [])) {
+                const [lon, lat] = f.geometry?.coordinates || [];
+                const p = f.properties || {};
+                const sub = [p.street, p.district, p.city || p.county, p.state].filter(Boolean).join(", ");
+                pushRes(+lat, +lon, p.name || p.street || q, sub || "Mumbai MMR");
+              }
             }
-          }
-        } catch (err) { if (err?.name === "AbortError") return; }
+          } catch (err) { if (err?.name === "AbortError") return; }
+        }
 
         if (results.length < 4) {
           try {
-            const url2 = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&viewbox=72.70,19.55,73.15,18.85&bounded=0&limit=8&q=${encodeURIComponent(q)}`;
-            const r2 = await fetch(url2, { headers: { "Accept": "application/json" }, signal: ctrl.signal });
-            if (r2.ok) {
-              const list = await r2.json();
+            const r = await fetch(
+              `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&viewbox=72.65,19.65,73.25,18.85&bounded=0&limit=8&q=${encodeURIComponent(expanded)}`,
+              { headers: { "Accept": "application/json" }, signal: ctrl.signal }
+            );
+            if (r.ok) {
+              const list = await r.json();
               for (const it of (list || [])) {
                 const a = it.address || {};
                 const title = it.name || a.road || a.suburb || it.display_name.split(",")[0];
-                const sub = [a.suburb || a.neighbourhood, a.city || a.town || a.county, a.state].filter(Boolean).join(", ");
+                const sub = [a.road, a.suburb || a.neighbourhood, a.city || a.town || a.county, a.state].filter(Boolean).join(", ");
                 pushRes(+it.lat, +it.lon, title, sub || "India");
               }
             }
           } catch (err) { if (err?.name === "AbortError") return; }
         }
 
+        results.sort((a, b) => a.dist - b.dist);
+
         if (!results.length) {
-          box.innerHTML = `<div class="search-item" data-pin="1"><strong>Use current map pin for "${q}"</strong><small>Exact match nahi mila — tap karke pin set karein.</small></div>`;
+          box.innerHTML = `<div class="search-item" data-pin="1"><strong>Use map pin for "${raw}"</strong><small>Exact POI nahi mila — map tap karke pin set karein.</small></div>`;
           box.classList.remove("hidden");
           box.querySelector("[data-pin]")?.addEventListener("click", () => {
             const c = this.map?.getCenter();
             const ll = c ? [c.lat, c.lng] : (which === "pickup" ? this.pickup : this.drop);
-            if (which === "pickup") { this.pickup = ll; $("pickup").value = q; }
-            else { this.drop = ll; $("drop").value = q; }
+            if (which === "pickup") { this.pickup = ll; $("pickup").value = expanded; }
+            else { this.drop = ll; $("drop").value = expanded; }
             box.classList.add("hidden");
             this.calcRoute();
           });
@@ -419,9 +444,13 @@
         }
 
         box.innerHTML = results.slice(0, 8).map((it, idx) =>
-          `<div class="search-item" data-idx="${idx}"><strong>${it.title}</strong><small>${it.sub}</small></div>`
+          `<div class="search-item" data-idx="${idx}" style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+            <div style="min-width:0;"><strong>${it.title}</strong><small>${it.sub}</small></div>
+            <span style="flex:none;font-size:10.5px;font-weight:800;color:var(--teal);">${it.dist.toFixed(1)} km</span>
+          </div>`
         ).join("");
         box.classList.remove("hidden");
+
         box.querySelectorAll(".search-item").forEach(el => {
           el.addEventListener("click", () => {
             const pick = results[Number(el.dataset.idx)];
@@ -565,7 +594,6 @@
         },{ merge: true });
       }
 
-      // When Captain marks ride completed (swipe right), show "Ride Completed" + open payment QR after 10s
       function startPaymentQrCountdown(rideId, data){
         if (payPopupStarted) return;
         payPopupStarted = true;
@@ -728,7 +756,6 @@
           $("act-driver").textContent=d.driverPhone?`Captain: ${d.driverPhone}`:"Captain: —";
           $("otp-box").classList.toggle("hidden", d.status !== "searching" && d.status !== "accepted");
 
-          // Update Captain arrival ETA & distance
           if (d.driverLat && d.driverLng) {
             const distToPickup = haversineKm(d.driverLat, d.driverLng, d.pickupLat || ui.pickup[0], d.pickupLng || ui.pickup[1]);
             const mins = Math.max(1, Math.round(distToPickup * 2.5));
