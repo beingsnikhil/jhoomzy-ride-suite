@@ -54,10 +54,11 @@
     .inp{width:100%;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:8px;outline:none}
     .card{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
     .offer-card{background:linear-gradient(135deg,#0F6B63,#0B2524);color:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
+    .eta-pill{background:#EDF7F6;border:1px solid var(--teal);color:var(--teal);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800;margin-top:8px;display:flex;justify-content:space-between;align-items:center}
     .stars{display:flex;justify-content:center;gap:8px;margin:10px 0}
     .star{font-size:26px;border:0;background:transparent;cursor:pointer;opacity:.35}
     .star.on{opacity:1}
-    .modal{position:fixed;inset:0;background:rgba(11,37,36,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
+    .modal{position:fixed;inset:0;background:rgba(11,37,36,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
     .modal-card{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:20px;text-align:center;max-height:90dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
     .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:700;z-index:3000;max-width:92vw;text-align:center}
     .phone-row{display:flex;gap:6px;margin-bottom:8px}
@@ -115,15 +116,17 @@
     </div>
   </div>
 
+  <!-- Ride Completed -> 10s Payment QR Popup -->
   <div id="pay-modal" class="modal hidden">
     <div class="modal-card">
-      <h2 id="pay-title">Complete Payment</h2>
-      <p id="pay-amount-lbl" style="font-size:24px;font-weight:800;color:var(--teal);margin:6px 0;">₹0</p>
-      <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Ride will complete only after payment is verified.</p>
+      <span class="badge-ok">RIDE COMPLETED</span>
+      <h2 id="pay-title" style="margin-top:6px;">Pay Your Captain</h2>
+      <p id="pay-amount-lbl" style="font-size:26px;font-weight:800;color:var(--teal);margin:4px 0;">₹0</p>
+      <p id="pay-upi-lbl" style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">Scan Captain GPay / PhonePe QR below</p>
       <div id="qr-box" style="display:flex;justify-content:center;margin:10px 0;"></div>
-      <button id="btn-gateway-pay" class="btn full" type="button" style="margin-bottom:8px;">Pay Online (Razorpay / Gateway)</button>
-      <a id="btn-upi-intent" class="btn sec full" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:8px;">Open UPI App</a>
-      <button id="btn-cash-done" class="btn sec full" type="button" style="margin-bottom:8px;">Confirm Cash Payment</button>
+      <a id="btn-upi-intent" class="btn full" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:8px;">Open GPay / PhonePe / UPI</a>
+      <button id="btn-gateway-pay" class="btn sec full" type="button" style="margin-bottom:8px;">Pay Online (Razorpay / Gateway)</button>
+      <button id="btn-cash-done" class="btn sec full" type="button" style="margin-bottom:8px;">Paid Cash to Captain</button>
       <button id="btn-close-pay-only" class="btn sec full" type="button" style="border:0;">Close</button>
     </div>
   </div>
@@ -131,8 +134,8 @@
   <div id="complete-modal" class="modal hidden">
     <div class="modal-card">
       <span class="badge-ok">PAYMENT VERIFIED</span>
-      <h2 style="margin:8px 0 4px;">Ride Completed!</h2>
-      <p id="comp-summary" style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Thank you for riding with Jhoomzy.</p>
+      <h2 style="margin:8px 0 4px;">Thank You!</h2>
+      <p id="comp-summary" style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Ride &amp; payment complete.</p>
       <p style="font-size:12px;font-weight:700;">Rate your Captain</p>
       <div class="stars" id="stars-box">
         <button class="star on" type="button" data-v="1">★</button>
@@ -176,32 +179,33 @@
         <div class="loc-wrap">
           <div class="loc-box">
             <div class="loc-row">
-              <input id="pickup" placeholder="Search pickup apartment, road, station..." value="Vasai Road Station (W)" autocomplete="off" />
+              <input id="pickup" placeholder="Search pickup anywhere in Mumbai / India..." value="Vasai Road Station (W)" autocomplete="off" />
               <button id="btn-pickup-gps" class="loc-mini" type="button">GPS</button>
               <button id="btn-pickup-clr" class="loc-mini" type="button">×</button>
             </div>
             <hr />
             <div class="loc-row">
-              <input id="drop" placeholder="Search drop location (all areas)..." value="Suncity, Vasai West" autocomplete="off" />
+              <input id="drop" placeholder="Search drop (Andheri, Bandra, Thane, Vasai...)" value="Andheri West, Mumbai" autocomplete="off" />
               <button id="btn-drop-clr" class="loc-mini" type="button">×</button>
             </div>
           </div>
           <div id="search-results" class="search-results hidden"></div>
         </div>
         <div class="chips">
-          <button class="chip" type="button" data-lat="19.3735" data-lng="72.8152" data-n="Suncity, Vasai West">Suncity</button>
-          <button class="chip" type="button" data-lat="19.3879" data-lng="72.8384" data-n="Vasant Nagri">Vasant Nagri</button>
-          <button class="chip" type="button" data-lat="19.3621" data-lng="72.7966" data-n="Suruchi Beach">Suruchi Beach</button>
-          <button class="chip" type="button" data-lat="19.4178" data-lng="72.8189" data-n="Nallasopara">Nallasopara</button>
-          <button class="chip" type="button" data-lat="19.4559" data-lng="72.8114" data-n="Virar West">Virar West</button>
+          <button class="chip" type="button" data-lat="19.1197" data-lng="72.8464" data-n="Andheri West">Andheri</button>
+          <button class="chip" type="button" data-lat="19.0544" data-lng="72.8402" data-n="Bandra West">Bandra</button>
+          <button class="chip" type="button" data-lat="19.0178" data-lng="72.8478" data-n="Dadar">Dadar</button>
+          <button class="chip" type="button" data-lat="19.2288" data-lng="72.8541" data-n="Borivali West">Borivali</button>
+          <button class="chip" type="button" data-lat="19.2183" data-lng="72.9781" data-n="Thane West">Thane</button>
+          <button class="chip" type="button" data-lat="19.3735" data-lng="72.8152" data-n="Suncity, Vasai West">Vasai</button>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;">
           <span id="discount-badge" class="badge-ok">1st Ride 50% OFF applied</span>
-          <span id="route-info" style="color:var(--teal);">2.9 km</span>
+          <span id="route-info" style="color:var(--teal);">— km</span>
         </div>
         <div id="rides" class="rides"></div>
         <div class="footer">
-          <select id="pay-mode"><option value="Online">Online Gateway</option><option value="Cash">Cash</option></select>
+          <select id="pay-mode"><option value="UPI / QR">UPI / QR</option><option value="Online">Online Gateway</option><option value="Cash">Cash</option></select>
           <button id="btn-book" class="btn" type="button">Book Jhoomzy Auto</button>
         </div>
       </div>
@@ -209,16 +213,20 @@
       <div id="view-active" class="hidden">
         <div class="card">
           <strong id="act-title">Searching for Captain...</strong>
-          <p id="act-sub" style="font-size:12px;color:var(--muted);margin-top:4px;">Tap anywhere on map to adjust pickup/drop before acceptance.</p>
+          <p id="act-sub" style="font-size:12px;color:var(--muted);margin-top:4px;">We will show Captain arrival time &amp; distance here.</p>
+          <div id="eta-box" class="eta-pill">
+            <span id="eta-dist">Searching nearby...</span>
+            <span id="eta-time">—</span>
+          </div>
           <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px;">
             <span id="act-driver">Captain: —</span>
             <strong id="act-fare">₹0</strong>
           </div>
           <div id="otp-box" style="margin-top:8px;font-size:12.5px;font-weight:700;color:var(--teal);">Share OTP with Captain: <span id="act-otp">----</span></div>
-          <div id="countdown-box" class="hidden" style="margin-top:8px;font-size:12px;color:var(--ok);font-weight:700;">Payment verified! Completing ride in <span id="comp-sec">10</span>s...</div>
+          <div id="countdown-box" class="hidden" style="margin-top:8px;font-size:12px;color:var(--ok);font-weight:700;">Ride completed! Opening payment QR in <span id="comp-sec">10</span>s...</div>
         </div>
         <div style="display:flex;gap:8px;">
-          <button id="btn-open-pay-during" class="btn" type="button">Pay Online / Cash</button>
+          <button id="btn-open-pay-during" class="btn" type="button">Open Payment QR</button>
           <button id="btn-cancel" class="btn danger" type="button">Cancel Ride</button>
         </div>
       </div>
@@ -263,15 +271,38 @@
   <script>
     const $ = id => document.getElementById(id);
     const toast = m => { const t=$("toast"); if(!t)return; t.textContent=m; t.classList.remove("hidden"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.add("hidden"),3200); };
+
+    // Notification sound generator (works without external mp3)
+    function playNotificationSound(type = "alert") {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = type === "success" ? [523, 659, 784] : [660, 880];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.25);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.26);
+        });
+      } catch {}
+    }
+
     let notifSeq = 100;
-    async function pushPhoneNotification(title, body) {
+    async function pushPhoneNotification(title, body, soundType = "alert") {
+      playNotificationSound(soundType);
       try { navigator.vibrate?.([180, 80, 180]); } catch {}
       try {
         const capLN = window.Capacitor?.Plugins?.LocalNotifications;
         if (capLN) {
           const perm = await capLN.checkPermissions?.();
           if (perm?.display !== "granted") await capLN.requestPermissions?.();
-          await capLN.schedule({ notifications: [{ id: ++notifSeq, title, body, schedule: { at: new Date(Date.now() + 200) }, smallIcon: "ic_launcher" }] });
+          await capLN.schedule({ notifications: [{ id: ++notifSeq, title, body, schedule: { at: new Date(Date.now() + 150) }, smallIcon: "ic_launcher" }] });
           return;
         }
       } catch {}
@@ -280,11 +311,18 @@
         if (Notification.permission === "granted") { try { new Notification(title, { body }); } catch {} }
       }
     }
-    async function notifyAll(title, body) { toast(`${title}: ${body}`); await pushPhoneNotification(title, body); }
+    async function notifyAll(title, body, soundType = "alert") { toast(`${title}: ${body}`); await pushPhoneNotification(title, body, soundType); }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371, toR = d => d * Math.PI / 180;
+      const dLat = toR(lat2 - lat1), dLon = toR(lon2 - lon1);
+      const a = Math.sin(dLat/2)**2 + Math.cos(toR(lat1))*Math.cos(toR(lat2))*Math.sin(dLon/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
 
     window.RIDER_UI = {
-      pickup:[19.3832,72.8311], drop:[19.3735,72.8152], distKm:2.9, selected:"auto",
-      isFirstRide:true, activeRideId:null, lastCompletedRideId:null, ratingVal:5,
+      pickup:[19.3832,72.8311], drop:[19.1197,72.8464], distKm:2.9, selected:"auto",
+      isFirstRide:true, activeRideId:null, lastCompletedRideId:null, lastRideData:null, ratingVal:5,
       map:null, pM:null, dM:null, line:null, drvMarker:null, activeInput:"drop", searchAbort:null,
       rides:[{id:"auto",name:"Jhoomzy Auto",base:25,per:13},{id:"bike",name:"Jhoomzy Bike",base:15,per:8},{id:"mini",name:"Jhoomzy Mini",base:45,per:16}],
       baseFare(r){ return Math.round(r.base + r.per * this.distKm); },
@@ -306,7 +344,7 @@
       },
       initMap(){
         if(this.map || !window.L) return;
-        this.map = L.map("map",{zoomControl:false}).setView(this.pickup,14);
+        this.map = L.map("map",{zoomControl:false}).setView(this.pickup,12);
         L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19}).addTo(this.map);
         this.pM=L.marker(this.pickup,{draggable:true}).addTo(this.map).on("dragend",e=>{const p=e.target.getLatLng();this.pickup=[p.lat,p.lng];$("pickup").value=`Pin (${p.lat.toFixed(4)}, ${p.lng.toFixed(4)})`;this.calcRoute();});
         this.dM=L.marker(this.drop,{draggable:true}).addTo(this.map).on("dragend",e=>{const p=e.target.getLatLng();this.drop=[p.lat,p.lng];$("drop").value=`Pin (${p.lat.toFixed(4)}, ${p.lng.toFixed(4)})`;this.calcRoute();});
@@ -325,7 +363,7 @@
         this.searchAbort?.abort?.();
         const ctrl = new AbortController();
         this.searchAbort = ctrl;
-        const biasedQ = /vasai|virar|palghar|mumbai|thane|india/i.test(q) ? q : `${q}, Vasai Virar, Maharashtra, India`;
+
         const results = [];
         const seen = new Set();
         const pushRes = (lat, lng, title, sub) => {
@@ -337,25 +375,30 @@
         };
 
         try {
-          const r1 = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(biasedQ)}&lat=19.3832&lon=72.8311&limit=6`, { signal: ctrl.signal });
+          const url1 = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&bbox=72.70,18.85,73.15,19.55&limit=8`;
+          const r1 = await fetch(url1, { signal: ctrl.signal });
           if (r1.ok) {
             const j1 = await r1.json();
             for (const f of (j1.features || [])) {
               const [lon, lat] = f.geometry?.coordinates || [];
               const p = f.properties || {};
-              pushRes(+lat, +lon, p.name || p.street || q, [p.district, p.city || p.county, p.state].filter(Boolean).join(", "));
+              const sub = [p.district, p.city || p.county, p.state].filter(Boolean).join(", ");
+              pushRes(+lat, +lon, p.name || p.street || q, sub || "Mumbai, Maharashtra");
             }
           }
         } catch (err) { if (err?.name === "AbortError") return; }
 
-        if (results.length < 3) {
+        if (results.length < 4) {
           try {
-            const r2 = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=6&q=${encodeURIComponent(biasedQ)}`, { headers: { "Accept": "application/json" }, signal: ctrl.signal });
+            const url2 = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&viewbox=72.70,19.55,73.15,18.85&bounded=0&limit=8&q=${encodeURIComponent(q)}`;
+            const r2 = await fetch(url2, { headers: { "Accept": "application/json" }, signal: ctrl.signal });
             if (r2.ok) {
               const list = await r2.json();
               for (const it of (list || [])) {
                 const a = it.address || {};
-                pushRes(+it.lat, +it.lon, it.name || a.road || a.suburb || it.display_name.split(",")[0], [a.suburb, a.city || a.town || a.county, a.state].filter(Boolean).join(", "));
+                const title = it.name || a.road || a.suburb || it.display_name.split(",")[0];
+                const sub = [a.suburb || a.neighbourhood, a.city || a.town || a.county, a.state].filter(Boolean).join(", ");
+                pushRes(+it.lat, +it.lon, title, sub || "India");
               }
             }
           } catch (err) { if (err?.name === "AbortError") return; }
@@ -375,9 +418,11 @@
           return;
         }
 
-        box.innerHTML = results.slice(0,6).map((it,idx)=>`<div class="search-item" data-idx="${idx}"><strong>${it.title}</strong><small>${it.sub || "India"}</small></div>`).join("");
+        box.innerHTML = results.slice(0, 8).map((it, idx) =>
+          `<div class="search-item" data-idx="${idx}"><strong>${it.title}</strong><small>${it.sub}</small></div>`
+        ).join("");
         box.classList.remove("hidden");
-        box.querySelectorAll(".search-item").forEach(el=>{
+        box.querySelectorAll(".search-item").forEach(el => {
           el.addEventListener("click", () => {
             const pick = results[Number(el.dataset.idx)];
             if (!pick) return;
@@ -402,12 +447,19 @@
         $("sheet").scrollTop = 0;
         if(showMap && this.map) setTimeout(()=>this.map.invalidateSize(), 120);
       },
-      openPaymentModal(amount){
+      openPaymentModal(amount, rideData = null){
         const gw = window.JHOOMZY_PAYMENT_GATEWAY || { upiId:"jhoomzy@upi", merchantName:"Jhoomzy Rides" };
-        const upiUrl = `upi://pay?pa=${gw.upiId}&pn=${encodeURIComponent(gw.merchantName)}&am=${amount}&cu=INR`;
+        const upiId = rideData?.driverUpiId || gw.upiId;
+        const capName = rideData?.driverName || rideData?.driverPhone || gw.merchantName;
+        const qrImg = rideData?.driverQrDataUrl || "";
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(capName)}&am=${amount}&cu=INR`;
+
         $("pay-amount-lbl").textContent = `₹${amount}`;
+        $("pay-upi-lbl").textContent = `Paying ${capName} (${upiId})`;
         $("btn-upi-intent").href = upiUrl;
-        $("qr-box").innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUrl)}" style="width:170px;height:170px;border-radius:12px;border:1px solid var(--border);" />`;
+        $("qr-box").innerHTML = qrImg
+          ? `<img src="${qrImg}" style="width:190px;height:190px;object-fit:contain;border-radius:12px;border:1.5px solid var(--teal);" />`
+          : `<img src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=${encodeURIComponent(upiUrl)}" style="width:185px;height:185px;border-radius:12px;border:1px solid var(--border);" />`;
         $("pay-modal").classList.remove("hidden");
       },
       async calcRoute(){
@@ -452,7 +504,7 @@
       $("drop").oninput=e=>{ ui.activeInput="drop"; clearTimeout(st); st=setTimeout(()=>ui.searchPlacesExact(e.target.value,"drop"),220); };
       document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{ $("search-results").classList.add("hidden"); ui.drop=[+c.dataset.lat,+c.dataset.lng];$("drop").value=c.dataset.n;ui.calcRoute();});
       $("btn-close-pay-only").onclick=()=>$("pay-modal").classList.add("hidden");
-      $("btn-open-pay-during").onclick=()=>ui.openPaymentModal(Number($("act-fare").textContent.replace("₹","")||0));
+      $("btn-open-pay-during").onclick=()=>ui.openPaymentModal(Number($("act-fare").textContent.replace("₹","")||0), ui.lastRideData);
       $("btn-copy-ref").onclick=()=>{ navigator.clipboard?.writeText($("rider-ref-code").value); toast("Referral code copied!"); };
       $("btn-change-phone").onclick=()=>{ $("otp-step-code").classList.add("hidden"); $("otp-step-phone").classList.remove("hidden"); };
 
@@ -487,7 +539,7 @@
       const auth = getAuth(app);
       const db = getFirestore(app);
       const googleProvider = new GoogleAuthProvider();
-      let user=null, confirmationResult=null, recaptchaVerifier=null, unsubRide=null, unsubHist=null, autoTimer=null, countdownStarted=false;
+      let user=null, confirmationResult=null, recaptchaVerifier=null, unsubRide=null, unsubHist=null, payPopupTimer=null, payPopupStarted=false;
 
       function resetRecaptcha() {
         try { recaptchaVerifier?.clear?.(); } catch {}
@@ -513,24 +565,22 @@
         },{ merge: true });
       }
 
-      function startAutoCompleteCountdown(rideId, fare){
-        if (countdownStarted) return;
-        countdownStarted = true;
+      // When Captain marks ride completed (swipe right), show "Ride Completed" + open payment QR after 10s
+      function startPaymentQrCountdown(rideId, data){
+        if (payPopupStarted) return;
+        payPopupStarted = true;
         $("countdown-box").classList.remove("hidden");
         let sec = 10;
         $("comp-sec").textContent = String(sec);
-        autoTimer = setInterval(async () => {
+        notifyAll("Ride Completed", "Opening Captain payment QR in 10 seconds...", "success");
+        payPopupTimer = setInterval(() => {
           sec--;
           $("comp-sec").textContent = String(Math.max(0, sec));
           if (sec <= 0) {
-            clearInterval(autoTimer);
+            clearInterval(payPopupTimer);
             $("countdown-box").classList.add("hidden");
-            await updateDoc(doc(db,"rides",rideId),{status:"completed",autoCompletedAt:serverTimestamp()});
             ui.lastCompletedRideId = rideId;
-            ui.activeRideId = null;
-            $("comp-summary").textContent = `Paid ₹${fare}. Thank you for riding with Jhoomzy!`;
-            $("complete-modal").classList.remove("hidden");
-            await notifyAll("Ride Completed", `₹${fare} verified. Please share your feedback.`);
+            ui.openPaymentModal(data.fare, data);
           }
         }, 1000);
       }
@@ -566,7 +616,7 @@
         try {
           const cred = await signInWithPopup(auth, googleProvider);
           await saveUserProfile(cred.user, "rider");
-          await notifyAll("Google Login Success", "50% OFF unlocked for your 1st ride!");
+          await notifyAll("Google Login Success", "50% OFF unlocked for your 1st ride!", "success");
         } catch (e) {
           toast(e?.message || "Google popup failed in WebView. Please use Email login.");
         }
@@ -583,7 +633,7 @@
         try {
           const cred = await createUserWithEmailAndPassword(auth, $("auth-email").value.trim(), $("auth-pass").value);
           await saveUserProfile(cred.user, "rider");
-          await notifyAll("Account Created", "50% OFF unlocked for your 1st ride!");
+          await notifyAll("Account Created", "50% OFF unlocked for your 1st ride!", "success");
         } catch (e) { toast(e.message || "Signup failed"); }
       };
 
@@ -601,9 +651,7 @@
           toast("OTP sent!");
         } catch (e) {
           resetRecaptcha();
-          toast(e?.code === "auth/billing-not-enabled"
-            ? "Phone OTP needs billing. Use Email login."
-            : (e.message || "OTP send failed"));
+          toast(e?.code === "auth/billing-not-enabled" ? "Phone OTP needs billing. Use Email login." : (e.message || "OTP send failed"));
         } finally {
           $("btn-send-otp").disabled = false;
         }
@@ -616,7 +664,7 @@
           $("btn-verify-otp").disabled = true;
           const cred = await confirmationResult.confirm(code);
           await saveUserProfile(cred.user, "rider");
-          await notifyAll("Mobile Verified", "50% OFF unlocked for your 1st ride!");
+          await notifyAll("Mobile Verified", "50% OFF unlocked for your 1st ride!", "success");
         } catch (e) { toast(e.message || "Invalid OTP"); }
         finally { $("btn-verify-otp").disabled = false; }
       };
@@ -624,34 +672,31 @@
       $("btn-logout").onclick=()=>signOut(auth);
       $("btn-save-prof").onclick=async()=>{ if(!user)return; await setDoc(doc(db,"users",user.uid),{emergencyPhone:$("prof-phone").value.trim()},{merge:true}); toast("Profile saved"); };
 
-      $("btn-gateway-pay").onclick = async () => {
+      async function finalizePaid(method, extra = {}) {
         const rideId = ui.activeRideId || ui.lastCompletedRideId;
+        if (rideId) await updateDoc(doc(db,"rides",rideId),{paymentStatus:"paid",paymentCollected:method,...extra});
+        $("pay-modal").classList.add("hidden");
+        $("comp-summary").textContent = `Paid ₹${ui.lastRideData?.fare || 0} via ${method}.`;
+        $("complete-modal").classList.remove("hidden");
+        await notifyAll("Payment Verified", `Thanks for riding with Jhoomzy!`, "success");
+      }
+
+      $("btn-gateway-pay").onclick = async () => {
         const amt = Number($("pay-amount-lbl").textContent.replace("₹","") || 0);
         const gw = window.JHOOMZY_PAYMENT_GATEWAY || {};
         if (window.Razorpay && gw.keyId && !gw.keyId.includes("REPLACE_WITH_YOUR_KEY")) {
           const rzp = new window.Razorpay({
             key: gw.keyId, amount: amt * 100, currency: "INR",
-            name: gw.merchantName || "Jhoomzy", description: `Ride #${rideId || ""}`,
-            handler: async (resp) => {
-              if (rideId) await updateDoc(doc(db,"rides",rideId),{paymentStatus:"paid",paymentCollected:"Online Gateway",gatewayPaymentId:resp.razorpay_payment_id});
-              $("pay-modal").classList.add("hidden");
-              await notifyAll("Payment Success", `₹${amt} received. Completing ride in 10s.`);
-            }
+            name: gw.merchantName || "Jhoomzy", description: `Ride #${ui.activeRideId || ui.lastCompletedRideId || ""}`,
+            handler: async (resp) => await finalizePaid("Online Gateway", { gatewayPaymentId: resp.razorpay_payment_id })
           });
           rzp.open();
         } else {
-          if (rideId) await updateDoc(doc(db,"rides",rideId),{paymentStatus:"paid",paymentCollected:"UPI Intent"});
-          $("pay-modal").classList.add("hidden");
-          await notifyAll("Payment Success", `UPI payment confirmed. Completing ride in 10s.`);
+          await finalizePaid("UPI Intent / QR");
         }
       };
 
-      $("btn-cash-done").onclick = async () => {
-        const rideId = ui.activeRideId || ui.lastCompletedRideId;
-        if (rideId) await updateDoc(doc(db,"rides",rideId),{paymentStatus:"paid",paymentCollected:"Cash"});
-        $("pay-modal").classList.add("hidden");
-        await notifyAll("Cash Payment Verified", "Completing ride in 10 seconds.");
-      };
+      $("btn-cash-done").onclick = () => finalizePaid("Cash");
 
       $("btn-book").onclick=async()=>{
         if(!user) return $("auth-modal").classList.remove("hidden");
@@ -666,25 +711,42 @@
           pickupLat:ui.pickup[0], pickupLng:ui.pickup[1], dropLat:ui.drop[0], dropLng:ui.drop[1],
           vehicle:cur.name, fare:f, commission, cgst, sgst, netEarning:+(f-commission-cgst-sgst).toFixed(2),
           firstRideDiscountApplied: ui.isFirstRide, payment:$("pay-mode").value, paymentStatus:"pending", otp, status:"searching",
-          driverId:null, driverPhone:null, rejectedBy:[], createdAt:serverTimestamp()
+          driverId:null, driverPhone:null, driverUpiId:null, driverQrDataUrl:null, rejectedBy:[], createdAt:serverTimestamp()
         });
-        ui.activeRideId=ref.id; countdownStarted=false;
+        ui.activeRideId=ref.id; payPopupStarted=false;
         $("act-otp").textContent=otp; $("trip-otp").textContent=otp; $("trip-fare-lbl").textContent=`₹${f}`; $("act-fare").textContent=`₹${f}`;
+        $("eta-dist").textContent = "Finding closest Captain...";
+        $("eta-time").textContent = "~3-8 mins";
         ui.showSheet("view-active"); $("trip-banner").classList.remove("hidden");
         await notifyAll("Ride Booked", "Searching nearby verified Captains...");
+
         if(unsubRide) unsubRide();
         unsubRide=onSnapshot(doc(db,"rides",ref.id), async snap=>{
           const d=snap.data(); if(!d)return;
+          ui.lastRideData = d;
           $("act-fare").textContent=`₹${d.fare}`; $("trip-status").textContent=d.status.toUpperCase();
           $("act-driver").textContent=d.driverPhone?`Captain: ${d.driverPhone}`:"Captain: —";
-          $("otp-box").classList.toggle("hidden", d.status !== "searching");
-          if(d.driverLat&&d.driverLng && ui.map){
-            if(!ui.drvMarker) ui.drvMarker=L.circleMarker([d.driverLat,d.driverLng],{radius:9,color:"#FFC424",fillColor:"#0B2524",fillOpacity:1}).addTo(ui.map);
-            else ui.drvMarker.setLatLng([d.driverLat,d.driverLng]);
-            if(d.status==="ongoing") ui.map.setView([d.driverLat,d.driverLng], 16);
+          $("otp-box").classList.toggle("hidden", d.status !== "searching" && d.status !== "accepted");
+
+          // Update Captain arrival ETA & distance
+          if (d.driverLat && d.driverLng) {
+            const distToPickup = haversineKm(d.driverLat, d.driverLng, d.pickupLat || ui.pickup[0], d.pickupLng || ui.pickup[1]);
+            const mins = Math.max(1, Math.round(distToPickup * 2.5));
+            $("eta-dist").textContent = `${distToPickup.toFixed(1)} km away`;
+            $("eta-time").textContent = d.status === "ongoing" ? "On trip" : `in ~${mins} min${mins>1?"s":""}`;
+            if (ui.map) {
+              if(!ui.drvMarker) ui.drvMarker=L.circleMarker([d.driverLat,d.driverLng],{radius:9,color:"#FFC424",fillColor:"#0B2524",fillOpacity:1}).addTo(ui.map);
+              else ui.drvMarker.setLatLng([d.driverLat,d.driverLng]);
+              if(d.status==="ongoing") ui.map.setView([d.driverLat,d.driverLng], 16);
+            }
+          } else if (d.status === "accepted") {
+            $("eta-dist").textContent = "Captain accepted";
+            $("eta-time").textContent = "Arriving shortly";
           }
-          if(d.paymentStatus==="paid" && d.status!=="completed" && d.status!=="cancelled"){
-            startAutoCompleteCountdown(ref.id, d.fare);
+
+          if (d.status === "completed" && d.paymentStatus !== "paid") {
+            $("act-title").textContent = "Ride Completed!";
+            startPaymentQrCountdown(ref.id, d);
           }
           if(d.status==="cancelled"){ ui.activeRideId=null; $("trip-banner").classList.add("hidden"); ui.showSheet("view-ride"); }
         });
@@ -695,8 +757,9 @@
         if(ui.lastCompletedRideId) await updateDoc(doc(db,"rides",ui.lastCompletedRideId),{rating:ui.ratingVal});
         $("complete-modal").classList.add("hidden");
         $("trip-banner").classList.add("hidden");
+        ui.activeRideId = null;
         ui.showSheet("view-ride");
-        await notifyAll("Feedback Saved",`Thanks for rating ${ui.ratingVal}★`);
+        await notifyAll("Feedback Saved",`Thanks for rating ${ui.ratingVal}★`, "success");
       };
     } catch (err) { toast(`Init error: ${err.message}`); }
   </script>
