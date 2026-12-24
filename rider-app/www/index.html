@@ -6,70 +6,83 @@
   <title>Jhoomzy Rider</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    :root{--teal:#0F6B63;--navy:#0F1E3A;--yellow:#FFC424;--ink:#0B2524;--bg:#F3F7F6;--surface:#fff;--border:#DCE6E4;--muted:#5A706E;--danger:#D93838;--ok:#15803D}
+    :root{--teal:#0F6B63;--navy:#0F1E3A;--yellow:#FFC424;--green:#16A34A;--ink:#0B2524;--bg:#F4F6F8;--surface:#fff;--border:#E2E8F0;--muted:#64748B;--danger:#D93838;--ok:#15803D}
     *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
     html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
     .hidden{display:none!important}
-    .app{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto;background:var(--surface);overflow:hidden}
+    .app{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto;background:var(--surface);overflow:hidden;position:relative}
+
     .welcome-splash{position:fixed;inset:0;background:linear-gradient(155deg,#0B2524,#0F6B63 65%,#134E4A);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:5000;transition:opacity .45s ease}
     .welcome-splash.fade{opacity:0;pointer-events:none}
-    .hdr{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--border);background:#fff;z-index:500}
-    .brand{display:flex;align-items:center;gap:8px}
-    .brand img{width:34px;height:34px;border-radius:10px;object-fit:cover}
-    .brand strong{font-size:16px;display:block;line-height:1.1}
-    .brand small{font-size:10px;color:var(--teal);font-weight:700}
-    .tabs{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-    .tab-btn{border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:99px;padding:5px 8px;font-size:10.5px;font-weight:700;cursor:pointer}
-    .tab-btn.active{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
-    .map-wrap{position:relative;flex:0 0 35dvh;min-height:195px;max-height:42dvh}
+
+    .map-wrap{position:relative;flex:0 0 33dvh;min-height:185px;max-height:42dvh}
     #map{height:100%;width:100%}
+    .pickup-pill{position:absolute;top:50%;left:50%;transform:translate(-50%,-135%);z-index:500;background:var(--green);color:#fff;padding:8px 16px;border-radius:99px;font-size:12.5px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.22);white-space:nowrap}
     .banner{position:absolute;top:10px;left:10px;right:10px;z-index:500;background:var(--ink);color:#fff;padding:10px 12px;border-radius:14px;display:flex;justify-content:space-between;align-items:center}
     .otp{background:var(--yellow);color:var(--ink);padding:3px 8px;border-radius:7px;font-size:11px;font-weight:800}
     .badge-ok{background:#DCFCE7;color:var(--ok);padding:3px 8px;border-radius:7px;font-size:10.5px;font-weight:800}
     .fabs{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;z-index:500}
-    .fab{width:42px;height:42px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2);font-weight:800;font-size:11px;cursor:pointer}
+    .fab{width:40px;height:40px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2);font-weight:800;font-size:11px;cursor:pointer}
     .fab.sos{background:var(--danger);color:#fff}
-    .sheet{flex:1 1 auto;min-height:0;background:#fff;border-top-left-radius:22px;border-top-right-radius:22px;padding:12px 14px 28px;box-shadow:0 -10px 30px rgba(11,37,36,.14);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;z-index:600}
-    .sheet.full-page{border-radius:0;box-shadow:none}
-    .greet-strip{background:linear-gradient(135deg,#EDF7F6,#FFF8E1);border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
-    .loc-wrap{position:relative;margin-bottom:8px}
-    .loc-box{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:6px 10px}
-    .loc-row{display:flex;align-items:center;gap:6px}
-    .loc-row input{flex:1;min-width:0;border:0;background:transparent;padding:7px 2px;font-size:13.5px;font-weight:600;outline:none}
-    .loc-mini{border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:8px;padding:4px 7px;font-size:10.5px;font-weight:700;cursor:pointer;flex:none}
-    .loc-box hr{border:0;border-top:1px solid var(--border)}
-    .search-results{position:relative;margin-top:6px;z-index:1500;background:#fff;border:1.5px solid var(--teal);border-radius:12px;box-shadow:0 10px 24px rgba(11,37,36,.18);max-height:200px;overflow-y:auto;-webkit-overflow-scrolling:touch}
-    .search-item{padding:9px 12px;font-size:12px;line-height:1.35;border-bottom:1px solid var(--border);cursor:pointer;text-align:left}
+
+    .sheet{flex:1 1 auto;min-height:0;background:#fff;border-top-left-radius:22px;border-top-right-radius:22px;padding:12px 14px 86px;box-shadow:0 -10px 28px rgba(15,23,42,.12);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;z-index:600}
+    .sheet.full-page{border-radius:0;box-shadow:none;padding-top:14px}
+
+    .search-box{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:10px 12px;box-shadow:0 4px 14px rgba(15,23,42,.06);margin-bottom:10px}
+    .search-box.focus{border-color:var(--navy)}
+    .search-box input{flex:1;min-width:0;border:0;background:transparent;font-size:14px;font-weight:600;outline:none}
+    .loc-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:10px 12px;margin-bottom:10px}
+    .loc-row{display:flex;align-items:center;gap:8px}
+    .loc-row input{flex:1;min-width:0;border:0;background:transparent;padding:6px 2px;font-size:13px;font-weight:600;outline:none}
+    .loc-card hr{border:0;border-top:1px dashed var(--border);margin:6px 0}
+    .search-results{background:#fff;border:1.5px solid var(--teal);border-radius:12px;margin-bottom:10px;max-height:200px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+    .search-item{padding:9px 12px;font-size:12px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center}
     .search-item:last-child{border-bottom:0}
     .search-item small{display:block;color:var(--muted);font-size:10.5px}
+
+    .rec-row{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px dashed var(--border);cursor:pointer}
+    .rec-row strong{display:block;font-size:13.5px}
+    .rec-row small{color:var(--muted);font-size:11.5px}
+    .heart{border:0;background:transparent;font-size:18px;color:#94A3B8;cursor:pointer}
+    .heart.on{color:var(--danger)}
+
     .chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px}
-    .chip{flex-shrink:0;border:1px solid var(--border);background:#fff;border-radius:99px;padding:5px 11px;font-size:11.5px;font-weight:600;cursor:pointer}
+    .chip{flex-shrink:0;border:1px solid var(--border);background:#fff;border-radius:99px;padding:6px 12px;font-size:11.5px;font-weight:700;cursor:pointer}
     .chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
-    .rides{display:grid;gap:7px;margin-bottom:8px}
+
+    .rides{display:grid;gap:7px;margin-bottom:10px}
     .ride{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1.5px solid var(--border);border-radius:12px;cursor:pointer}
     .ride.active{border-color:var(--teal);background:#EDF7F6}
-    .footer{display:flex;gap:8px;padding-bottom:6px}
-    select{border:1px solid var(--border);border-radius:12px;padding:0 10px;background:var(--bg);font-weight:700;font-size:12px}
-    .btn{flex:1;height:42px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .card{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
+    .news-card{background:linear-gradient(135deg,#0F1E3A,#0F6B63);color:#fff;border-radius:16px;padding:12px;margin-bottom:10px}
+    .eta-pill{background:#EDF7F6;border:1px solid var(--teal);color:var(--teal);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:800;margin-top:8px;display:flex;justify-content:space-between}
+    .veh-pill{background:#FFF8E1;border:1px solid #FDE68A;color:#78350F;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800;margin-top:6px;display:flex;justify-content:space-between}
+
+    .btn{flex:1;height:44px;border:0;border-radius:99px;background:var(--teal);color:#fff;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+    .btn.yellow{background:var(--yellow);color:var(--ink)}
     .btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--border)}
     .btn.danger{background:var(--danger)}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
     .full{width:100%}
-    .inp{width:100%;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:8px;outline:none}
-    .card{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
-    .offer-card{background:linear-gradient(135deg,#0F6B63,#0B2524);color:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
-    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
-    .stat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center}
-    .stat strong{font-size:14px;display:block;color:var(--teal)}
-    .stat small{font-size:10px;color:var(--muted)}
-    .eta-pill{background:#EDF7F6;border:1px solid var(--teal);color:var(--teal);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:800;margin-top:8px;display:flex;justify-content:space-between;align-items:center}
-    .veh-pill{background:#FFF8E1;border:1px solid #FDE68A;color:#78350F;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800;margin-top:6px;display:flex;justify-content:space-between;align-items:center}
+    .inp{width:100%;border:1px solid var(--border);background:#fff;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:8px;outline:none}
+
+    .prof-hero{background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+    .menu-row{display:flex;justify-content:space-between;align-items:center;padding:13px 4px;border-bottom:1px solid var(--border);cursor:pointer;background:#fff}
+    .menu-row strong{display:block;font-size:14px}
+    .menu-row small{color:var(--muted);font-size:11.5px}
+
+    /* 5-Tab Bottom Dock (Rapido Rider style) */
+    .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--border);padding:6px 4px 10px;z-index:1200}
+    .dock-btn{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:700;color:var(--muted);cursor:pointer;position:relative}
+    .dock-btn.active{color:var(--ink);font-weight:900}
+    .dock-tag{position:absolute;top:-4px;right:8px;background:var(--danger);color:#fff;font-size:8px;font-weight:800;padding:1px 5px;border-radius:99px}
+
     .stars{display:flex;justify-content:center;gap:8px;margin:10px 0}
     .star{font-size:26px;border:0;background:transparent;cursor:pointer;opacity:.35}
     .star.on{opacity:1}
-    .modal{position:fixed;inset:0;background:rgba(11,37,36,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
+    .modal{position:fixed;inset:0;background:rgba(11,37,36,.8);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2500}
     .modal-card{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:20px;text-align:center;max-height:90dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
-    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:700;z-index:3000;max-width:92vw;text-align:center}
+    .toast{position:fixed;bottom:74px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:700;z-index:3000;max-width:92vw;text-align:center}
     .phone-row{display:flex;gap:6px;margin-bottom:8px}
     .phone-row .cc{width:76px;flex:none;margin-bottom:0;text-align:center}
     .phone-row .inp{margin-bottom:0}
@@ -82,15 +95,16 @@
   <div id="welcome-splash" class="welcome-splash">
     <img src="assets/icon.png" alt="Jhoomzy" style="width:82px;height:82px;border-radius:22px;box-shadow:0 12px 30px rgba(0,0,0,.3);margin-bottom:14px;" />
     <h1 style="font-size:26px;margin-bottom:6px;">Welcome to Jhoomzy</h1>
-    <p id="splash-greeting" style="font-size:14px;opacity:.92;margin-bottom:18px;">Safe, fast &amp; fair rides across Mumbai MMR.</p>
-    <button id="btn-enter-app" class="btn" type="button" style="flex:none;padding:0 28px;background:var(--yellow);color:var(--ink);">Let's Ride →</button>
+    <p id="splash-greeting" style="font-size:14px;opacity:.92;margin-bottom:18px;">MMR rides, parcels &amp; live local news.</p>
+    <button id="btn-enter-app" class="btn yellow" type="button" style="flex:none;padding:0 28px;">Let's Ride →</button>
   </div>
 
+  <!-- Auth Modal -->
   <div id="auth-modal" class="modal hidden">
     <div class="modal-card">
       <img src="assets/icon.png" alt="Jhoomzy" style="width:54px;height:54px;border-radius:14px;margin:0 auto 8px;display:block;" />
       <h2>Jhoomzy Rider</h2>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">1st ride 50% OFF • Email Login Recommended</p>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">1st ride 50% OFF • Native Google &amp; Email Login</p>
       <div class="auth-switch">
         <button id="mode-email" class="active" type="button">Email</button>
         <button id="mode-google" type="button">Google</button>
@@ -106,7 +120,6 @@
       </div>
       <div id="auth-google-box" class="hidden">
         <button id="btn-google" class="btn full" type="button">Continue with Google</button>
-        <p style="font-size:11px;color:var(--muted);margin-top:8px;">Use Email/OTP if WebView popup closes.</p>
       </div>
       <div id="auth-otp-box" class="hidden">
         <div id="otp-step-phone">
@@ -127,27 +140,41 @@
     </div>
   </div>
 
+  <!-- Multi-Order / Parcel Promo Popup -->
+  <div id="multi-modal" class="modal hidden">
+    <div class="modal-card" style="text-align:left;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="badge-ok">MULTI ORDERING</span>
+        <button id="btn-close-multi" class="fab" type="button" style="width:32px;height:32px;">✕</button>
+      </div>
+      <h2 style="margin:8px 0 4px;">Send multiple parcels, one after another</h2>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Track active deliveries across Vasai, Virar, Mira-Bhayandar &amp; Mumbai.</p>
+      <button id="btn-try-multi" class="btn yellow full" type="button">Try it now</button>
+    </div>
+  </div>
+
+  <!-- Payment QR Modal -->
   <div id="pay-modal" class="modal hidden">
     <div class="modal-card">
       <span class="badge-ok">RIDE COMPLETED</span>
-      <h2 id="pay-title" style="margin-top:6px;">Pay Your Captain</h2>
+      <h2 style="margin-top:6px;">Pay Your Captain</h2>
       <p id="pay-amount-lbl" style="font-size:26px;font-weight:800;color:var(--teal);margin:4px 0;">₹0</p>
       <p id="pay-upi-lbl" style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">Scan Captain GPay / PhonePe QR below</p>
       <div id="qr-box" style="display:flex;justify-content:center;margin:10px 0;"></div>
-      <input id="pay-utr" class="inp" placeholder="Optional UTR / Ref No. (for payment proof)" />
+      <input id="pay-utr" class="inp" placeholder="Optional UTR / Ref No." />
       <a id="btn-upi-intent" class="btn full" style="margin-bottom:8px;">Open GPay / PhonePe / UPI</a>
-      <button id="btn-gateway-pay" class="btn sec full" type="button" style="margin-bottom:8px;">Pay Online (Razorpay / Gateway)</button>
+      <button id="btn-gateway-pay" class="btn sec full" type="button" style="margin-bottom:8px;">Pay Online (Razorpay)</button>
       <button id="btn-cash-done" class="btn sec full" type="button" style="margin-bottom:8px;">Paid Cash to Captain</button>
       <button id="btn-close-pay-only" class="btn sec full" type="button" style="border:0;">Close</button>
     </div>
   </div>
 
+  <!-- Receipt & Rating Modal -->
   <div id="complete-modal" class="modal hidden">
     <div class="modal-card">
       <span class="badge-ok">PAYMENT VERIFIED</span>
       <h2 style="margin:8px 0 4px;">Ride Receipt</h2>
       <div id="invoice-box" class="card" style="text-align:left;font-size:12px;margin:8px 0;"></div>
-      <p style="font-size:12px;font-weight:700;">Rate your Captain</p>
       <div class="stars" id="stars-box">
         <button class="star on" type="button" data-v="1">★</button>
         <button class="star on" type="button" data-v="2">★</button>
@@ -159,30 +186,10 @@
     </div>
   </div>
 
-  <div id="legal-modal" class="modal hidden">
-    <div class="modal-card" style="text-align:left;">
-      <h2 id="legal-title" style="margin-bottom:8px;">Terms &amp; Conditions</h2>
-      <div id="legal-body" style="font-size:12px;line-height:1.5;color:var(--muted);margin-bottom:12px;"></div>
-      <button id="btn-close-legal" class="btn full" type="button">Close</button>
-    </div>
-  </div>
-
   <div class="app">
-    <header class="hdr">
-      <div class="brand">
-        <img src="assets/icon.png" alt="Jhoomzy" />
-        <div><strong>Jhoomzy</strong><small>RIDE</small></div>
-      </div>
-      <div class="tabs">
-        <button id="tab-ride" class="tab-btn active" type="button">Ride</button>
-        <button id="tab-offers" class="tab-btn" type="button">Offers</button>
-        <button id="tab-history" class="tab-btn" type="button">History</button>
-        <button id="tab-profile" class="tab-btn" type="button">Profile</button>
-      </div>
-    </header>
-
     <div id="map-wrap" class="map-wrap">
       <div id="map"></div>
+      <div id="pickup-pill" class="pickup-pill">Pickup Point</div>
       <div id="trip-banner" class="banner hidden">
         <div><span class="otp">OTP <span id="trip-otp">----</span></span> <strong id="trip-status" style="margin-left:6px;font-size:12px;">Accepted</strong></div>
         <strong id="trip-fare-lbl" style="font-size:12px;">₹0</strong>
@@ -194,139 +201,141 @@
     </div>
 
     <section id="sheet" class="sheet">
+      <!-- RIDE TAB -->
       <div id="view-ride">
-        <div class="greet-strip">
-          <strong id="home-greet-txt">Have a great ride!</strong>
-          <span class="badge-ok">MMR LIVE</span>
-        </div>
-
-        <div class="loc-wrap">
-          <div class="loc-box">
-            <div class="loc-row">
-              <input id="pickup" placeholder="Search pickup anywhere in Mumbai / MMR..." value="Vasai Road Station (W)" autocomplete="off" />
-              <button id="btn-pickup-gps" class="loc-mini" type="button">GPS</button>
-              <button id="btn-pickup-clr" class="loc-mini" type="button">×</button>
-            </div>
-            <hr />
-            <div class="loc-row">
-              <input id="drop" placeholder="Search drop (apartment, road, station, area...)" value="Andheri West, Mumbai" autocomplete="off" />
-              <button id="btn-drop-clr" class="loc-mini" type="button">×</button>
-            </div>
+        <div class="loc-card">
+          <div class="loc-row">
+            <span style="color:var(--green);font-weight:900;">●</span>
+            <input id="pickup" value="Wing-E, JAYRAJ NAGAR, Vasai West" placeholder="Pickup location..." autocomplete="off" />
+            <button id="btn-pickup-gps" class="chip" type="button" style="padding:4px 8px;">GPS</button>
           </div>
-          <div id="search-results" class="search-results hidden"></div>
+          <hr />
+          <div class="loc-row">
+            <span style="color:#EA580C;font-weight:900;">▾</span>
+            <input id="drop" placeholder="Drop location (apartment, road, station...)" autocomplete="off" />
+            <button id="btn-add-stop" class="chip" type="button" style="padding:4px 8px;">+ Return</button>
+          </div>
         </div>
 
-        <div class="chips">
-          <button class="chip" type="button" data-lat="19.1197" data-lng="72.8464" data-n="Andheri West">Andheri</button>
-          <button class="chip" type="button" data-lat="19.0544" data-lng="72.8402" data-n="Bandra West">Bandra</button>
-          <button class="chip" type="button" data-lat="19.0178" data-lng="72.8478" data-n="Dadar">Dadar</button>
-          <button class="chip" type="button" data-lat="19.2288" data-lng="72.8541" data-n="Borivali West">Borivali</button>
-          <button class="chip" type="button" data-lat="19.2183" data-lng="72.9781" data-n="Thane West">Thane</button>
-          <button class="chip" type="button" data-lat="19.3735" data-lng="72.8152" data-n="Suncity, Vasai West">Vasai</button>
+        <div id="search-results" class="search-results hidden"></div>
+
+        <div id="recent-list">
+          <div class="rec-row" data-lat="19.2288" data-lng="72.8541" data-n="Borivali West"><div><strong>Borivali West</strong><small>Mumbai, Maharashtra, India</small></div><button class="heart" type="button">♡</button></div>
+          <div class="rec-row" data-lat="19.2969" data-lng="72.8546" data-n="Salasar Nagar No. 2 & 2A"><div><strong>Salasar Nagar No. 2 &amp; 2A</strong><small>Bhayandar East, Mira-Bhayandar</small></div><button class="heart" type="button">♡</button></div>
+          <div class="rec-row" data-lat="19.4716" data-lng="72.8535" data-n="Jivdani Mandir Mahadwaar"><div><strong>Jivdani Mandir Mahadwaar</strong><small>Virar East, Vasai-Virar</small></div><button class="heart" type="button">♡</button></div>
+          <div class="rec-row" data-lat="19.3832" data-lng="72.8152" data-n="Sagar Apartment, Om Nagar"><div><strong>Sagar Apartment</strong><small>Om Nagar Rd, Vasai West</small></div><button class="heart" type="button">♡</button></div>
         </div>
 
-        <div class="chips">
-          <button id="opt-return" class="chip" type="button">Return Trip (+40%)</button>
-          <button id="opt-rain" class="chip" type="button">Peak / Rain (+15%)</button>
-          <button id="opt-parcel" class="chip" type="button">Parcel Mode</button>
-          <button id="btn-save-home" class="chip" type="button">Save Pickup as Home</button>
-        </div>
-
-        <input id="extra-note" class="inp" placeholder="Optional: Gate no., quick stop, or train-time target" />
-
-        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;">
-          <span id="discount-badge" class="badge-ok">1st Ride 50% OFF applied</span>
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin:8px 0 6px;">
+          <span id="discount-badge" class="badge-ok">1st Ride 50% OFF</span>
           <span id="route-info" style="color:var(--teal);">— km</span>
         </div>
         <div id="rides" class="rides"></div>
-        <div class="footer">
-          <select id="pay-mode"><option value="UPI / QR">UPI / QR</option><option value="Online">Online Gateway</option><option value="Cash">Cash</option></select>
-          <button id="btn-book" class="btn" type="button">Book Jhoomzy Auto</button>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <select id="pay-mode" class="inp" style="width:120px;margin:0;"><option value="UPI / QR">UPI / QR</option><option value="Online">Razorpay</option><option value="Cash">Cash</option></select>
+          <button id="btn-book" class="btn yellow" type="button">Book Jhoomzy Auto</button>
+        </div>
+
+        <!-- Satya Drishti Bharat News Integration -->
+        <div class="news-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:12.5px;">सत्य दृष्टि भारत न्यूज़ • MMR Bulletin</strong>
+            <button id="btn-news-audio" class="chip" type="button" style="padding:3px 9px;font-size:10.5px;">🔇 Mute</button>
+          </div>
+          <div id="news-ticker-txt" style="font-size:12px;margin-top:6px;opacity:.95;">Vasai–Virar, Borivali &amp; Western Line live traffic advisories inside your ride.</div>
         </div>
       </div>
 
+      <!-- ACTIVE RIDE VIEW -->
       <div id="view-active" class="hidden">
         <div class="card">
           <strong id="act-title">Searching for Captain...</strong>
-          <p id="act-sub" style="font-size:12px;color:var(--muted);margin-top:4px;">Live Captain location, ETA &amp; vehicle details appear here.</p>
-          <div id="eta-box" class="eta-pill">
-            <span id="eta-dist">Searching nearby...</span>
-            <span id="eta-time">—</span>
-          </div>
-          <div id="veh-box" class="veh-pill hidden">
-            <span id="veh-name">Vehicle: —</span>
-            <span id="veh-number">—</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px;">
-            <span id="act-driver">Captain: —</span>
-            <strong id="act-fare">₹0</strong>
-          </div>
-          <div id="otp-box" style="margin-top:8px;font-size:12.5px;font-weight:700;color:var(--teal);">Share OTP with Captain: <span id="act-otp">----</span></div>
-          <div id="countdown-box" class="hidden" style="margin-top:8px;font-size:12px;color:var(--ok);font-weight:700;">Ride completed! Opening payment QR in <span id="comp-sec">10</span>s...</div>
+          <div id="eta-box" class="eta-pill"><span id="eta-dist">Searching nearby...</span><span id="eta-time">—</span></div>
+          <div id="veh-box" class="veh-pill hidden"><span id="veh-name">Vehicle: —</span><span id="veh-number">—</span></div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px;"><span id="act-driver">Captain: —</span><strong id="act-fare">₹0</strong></div>
+          <div id="otp-box" style="margin-top:8px;font-size:12.5px;font-weight:700;color:var(--teal);">Share OTP: <span id="act-otp">----</span></div>
+          <div id="countdown-box" class="hidden" style="margin-top:8px;font-size:12px;color:var(--ok);font-weight:700;">Opening QR in <span id="comp-sec">10</span>s...</div>
         </div>
-
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <div style="font-size:12px;"><strong>In-Ride Audio / News Ticker</strong><div style="color:var(--muted);font-size:11px;">Muted by default (opt-in)</div></div>
-          <button id="btn-news-toggle" class="btn sec" type="button" style="flex:none;height:34px;padding:0 12px;font-size:11.5px;">Unmute</button>
-        </div>
-
         <div style="display:flex;gap:8px;margin-bottom:8px;">
           <button id="btn-share-trip" class="btn sec" type="button">Share Live Trip</button>
           <button id="btn-dispute" class="btn sec" type="button">Report Issue</button>
         </div>
         <div style="display:flex;gap:8px;">
-          <button id="btn-open-pay-during" class="btn" type="button">Open Payment QR</button>
-          <button id="btn-cancel" class="btn danger" type="button">Cancel Ride</button>
+          <button id="btn-open-pay-during" class="btn" type="button">Open QR</button>
+          <button id="btn-cancel" class="btn danger" type="button">Cancel</button>
         </div>
       </div>
 
-      <div id="view-offers" class="hidden">
-        <div class="offer-card">
-          <strong style="font-size:16px;">First Ride: 50% OFF</strong>
-          <p style="font-size:12px;opacity:.9;margin-top:4px;">Auto-applied on your very first completed Jhoomzy booking.</p>
+      <!-- OWNLY / NEWS & COMMUNITY TAB -->
+      <div id="view-ownly" class="hidden">
+        <div class="news-card">
+          <strong style="font-size:16px;">सत्य दृष्टि भारत न्यूज़ • Local Desk</strong>
+          <p style="font-size:12px;opacity:.9;margin-top:4px;">खबर वही, जो सच के करीब हो — Vasai-Virar &amp; Mumbai updates.</p>
         </div>
         <div class="card">
-          <strong>Refer &amp; Earn ₹50 per Friend</strong>
-          <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
-            <input id="rider-ref-code" class="inp" style="margin:0;" readonly value="JHMZ-RIDER" />
-            <button id="btn-copy-ref" class="btn" type="button" style="flex:none;padding:0 14px;">Copy</button>
+          <strong>Submit Local Tip / Ground Report</strong>
+          <input id="news-tip-area" class="inp" style="margin-top:6px;" placeholder="Area (e.g. Vasai West, Suncity, Andheri)" />
+          <input id="news-tip-text" class="inp" placeholder="Headline / traffic / civic update..." />
+          <button id="btn-send-news-tip" class="btn full" type="button">Submit for Editorial Review</button>
+        </div>
+        <div class="card"><strong>Latest MMR Feeds</strong><div id="news-feed-list" style="font-size:12px;color:var(--muted);margin-top:6px;">• Western Line &amp; NH48 commute watch<br>• Vasai-Virar civic &amp; weather alerts</div></div>
+      </div>
+
+      <!-- PARCEL TAB -->
+      <div id="view-parcel" class="hidden">
+        <div class="card" style="background:#EFF6FF;border-color:#BFDBFE;">
+          <strong style="font-size:16px;">Send Anything. Anytime. Anywhere.</strong>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">Pickup: 100 Feet Rd, Vasai West • <span id="parcel-sender-lbl">Nikhil Radheshyam Sharma</span></div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button id="btn-parcel-switch" class="btn sec" type="button" style="height:36px;font-size:12px;">⇅ Switch</button>
+            <button id="btn-parcel-multi" class="btn yellow" type="button" style="height:36px;font-size:12px;">Multi Ordering</button>
           </div>
         </div>
-        <div class="card">
-          <strong>Saved Places</strong>
-          <div id="saved-places-list" style="font-size:12px;color:var(--muted);margin-top:6px;">No saved Home preset yet.</div>
+        <div class="search-box focus"><span>🔍</span><input id="parcel-drop" placeholder="Search drop address for parcel..." /></div>
+        <button id="btn-book-parcel" class="btn full" type="button">Book Jhoomzy Parcel</button>
+        <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;">Avoid prohibited items • By continuing you agree to T&amp;Cs.</p>
+      </div>
+
+      <!-- TRAVEL TAB -->
+      <div id="view-travel" class="hidden">
+        <div class="card"><strong>Outstation &amp; Intercity</strong><p style="font-size:12px;color:var(--muted);margin-top:4px;">Mumbai ↔ Pune, Nashik, Surat, Ujjain round-trip estimates.</p></div>
+        <div class="chips">
+          <button class="chip" type="button">Mumbai → Pune</button>
+          <button class="chip" type="button">Vasai → Nashik</button>
+          <button class="chip" type="button">Mumbai → Shirdi</button>
         </div>
       </div>
 
-      <div id="view-history" class="hidden">
-        <strong style="display:block;margin-bottom:8px;">Order &amp; Trip History</strong>
-        <div id="history-list" style="font-size:12.5px;color:var(--muted);">No rides yet.</div>
-      </div>
-
+      <!-- PROFILE TAB -->
       <div id="view-profile" class="hidden">
-        <div class="offer-card">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <div style="width:48px;height:48px;border-radius:50%;background:var(--yellow);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;" id="prof-avatar">R</div>
-            <div>
-              <strong id="prof-name" style="font-size:17px;">Rider</strong>
-              <div id="prof-email" style="font-size:12px;opacity:.9;">—</div>
-            </div>
-          </div>
+        <div class="prof-hero">
+          <div><strong id="prof-name" style="font-size:16px;">NIKHIL RADHESHYAM SHARMA</strong><div id="prof-email" style="font-size:12px;color:var(--muted);">7021628772</div></div>
+          <span class="otp">★ 4.61</span>
         </div>
-        <div class="stats">
-          <div class="stat"><strong id="p-total-rides">0</strong><small>Total Rides</small></div>
-          <div class="stat"><strong id="p-total-spent">₹0</strong><small>Total Spent</small></div>
-          <div class="stat"><strong id="p-badge">NEW</strong><small>Member Tier</small></div>
+        <div class="menu-row" id="pm-help"><div><strong>Help</strong><small>Support &amp; disputes</small></div><span>›</span></div>
+        <div class="menu-row" id="pm-parcel"><div><strong>Parcel - Send Items</strong><small>Quick delivery</small></div><span>›</span></div>
+        <div class="menu-row" id="pm-pay"><div><strong>Payment</strong><small>UPI / QR / Razorpay</small></div><span>›</span></div>
+        <div class="menu-row" id="pm-rides"><div><strong>My Rides</strong><small id="pm-rides-sub">0 completed trips</small></div><span>›</span></div>
+        <div class="menu-row" id="pm-safety"><div><strong>Safety</strong><small>SOS 112 &amp; live share</small></div><span>›</span></div>
+        <div class="menu-row" id="pm-refer"><div><strong>Refer and Earn</strong><small>Get ₹50 • <span id="rider-ref-code">JHMZ-RIDER</span></small></div><span>›</span></div>
+        <div class="menu-row" id="pm-news"><div><strong>Satya Drishti News Desk</strong><small>Submit local reports</small></div><span>›</span></div>
+        <div class="menu-row" id="pm-rewards"><div><strong>My Rewards &amp; Power Pass</strong><small>Coins, passes &amp; offers</small></div><span>›</span></div>
+        <div class="menu-row" id="pm-notif"><div><strong>Notifications &amp; Claims</strong><small>Alerts &amp; trip claims</small></div><span>›</span></div>
+        <div class="card" style="margin-top:10px;">
+          <input id="prof-phone" class="inp" placeholder="Emergency Contact (+91)" />
+          <button id="btn-save-prof" class="btn full" type="button" style="margin-bottom:8px;">Save Profile</button>
+          <button id="btn-logout" class="btn sec full" type="button" style="color:var(--danger);border-color:#f5caca;">Logout</button>
         </div>
-        <input id="prof-phone" class="inp" placeholder="Emergency Contact / Mobile (+91)" />
-        <button id="btn-save-prof" class="btn full" type="button" style="margin-bottom:8px;">Save Profile</button>
-        <div style="display:flex;gap:8px;margin-bottom:8px;">
-          <button id="btn-terms" class="btn sec" type="button">Terms &amp; Cond.</button>
-          <button id="btn-privacy" class="btn sec" type="button">Privacy Policy</button>
-        </div>
-        <button id="btn-logout" class="btn sec full" type="button" style="color:var(--danger);border-color:#f5caca;">Logout</button>
       </div>
     </section>
+
+    <nav class="dock">
+      <button id="dock-ride" class="dock-btn active" type="button"><span>➤</span>Ride</button>
+      <button id="dock-ownly" class="dock-btn" type="button"><span class="dock-tag">NEW</span><span>📰</span>News</button>
+      <button id="dock-parcel" class="dock-btn" type="button"><span>📦</span>Parcel</button>
+      <button id="dock-travel" class="dock-btn" type="button"><span>🧳</span>Travel</button>
+      <button id="dock-profile" class="dock-btn" type="button"><span>👤</span>Profile</button>
+    </nav>
   </div>
 
   <div id="toast" class="toast hidden"></div>
@@ -338,332 +347,195 @@
     const $ = id => document.getElementById(id);
     const toast = m => { const t=$("toast"); if(!t)return; t.textContent=m; t.classList.remove("hidden"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.add("hidden"),3200); };
 
-    function getGreeting() {
-      const h = new Date().getHours();
-      if (h < 12) return "Good Morning! Ready for a smooth ride?";
-      if (h < 17) return "Good Afternoon! Where are we heading?";
-      return "Good Evening! Travel safe with Jhoomzy.";
-    }
-
-    function playNotificationSound(type = "alert") {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const notes = type === "success" ? [523, 659, 784] : [660, 880];
-        notes.forEach((freq, i) => {
-          const osc = ctx.createOscillator(), gain = ctx.createGain();
-          osc.type = "sine"; osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.25);
-          osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.14); osc.stop(ctx.currentTime + i * 0.14 + 0.26);
-        });
-      } catch {}
-    }
-
-    let notifSeq = 100;
-    async function pushPhoneNotification(title, body, soundType = "alert") {
-      playNotificationSound(soundType);
-      try { navigator.vibrate?.([180, 80, 180]); } catch {}
-      try {
-        const capLN = window.Capacitor?.Plugins?.LocalNotifications;
-        if (capLN) {
-          const perm = await capLN.checkPermissions?.();
-          if (perm?.display !== "granted") await capLN.requestPermissions?.();
-          await capLN.schedule({ notifications: [{ id: ++notifSeq, title, body, schedule: { at: new Date(Date.now() + 150) }, smallIcon: "ic_launcher" }] });
-          return;
-        }
-      } catch {}
-      if ("Notification" in window && Notification.permission === "granted") { try { new Notification(title, { body }); } catch {} }
-    }
-    async function notifyAll(title, body, soundType = "alert") { toast(`${title}: ${body}`); await pushPhoneNotification(title, body, soundType); }
-
-    function haversineKm(lat1, lon1, lat2, lon2) {
-      const R = 6371, toR = d => d * Math.PI / 180;
-      const dLat = toR(lat2 - lat1), dLon = toR(lon2 - lon1);
-      const a = Math.sin(dLat/2)**2 + Math.cos(toR(lat1))*Math.cos(toR(lat2))*Math.sin(dLon/2)**2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-    }
+    function haversineKm(lat1,lon1,lat2,lon2){ const R=6371,toR=d=>d*Math.PI/180,dLat=toR(lat2-lat1),dLon=toR(lon2-lon1),a=Math.sin(dLat/2)**2+Math.cos(toR(lat1))*Math.cos(toR(lat2))*Math.sin(dLon/2)**2; return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)); }
 
     window.RIDER_UI = {
-      pickup:[19.3832,72.8311], drop:[19.1197,72.8464], distKm:2.9, selected:"auto",
-      isReturn:false, isRain:false, isParcel:false, autoFollow:true,
-      isFirstRide:true, activeRideId:null, lastCompletedRideId:null, lastRideData:null, ratingVal:5,
-      map:null, pM:null, dM:null, line:null, drvMarker:null, drvLine:null, activeInput:"drop", searchAbort:null,
+      pickup:[19.3832,72.8311], drop:[19.2288,72.8541], distKm:18.5, selected:"auto",
+      isReturn:false, isFirstRide:true, activeRideId:null, lastCompletedRideId:null, lastRideData:null, ratingVal:5, autoFollow:true,
+      map:null, pM:null, dM:null, line:null, drvMarker:null, drvLine:null, searchAbort:null,
       rides:[{id:"auto",name:"Jhoomzy Auto",base:25,per:13},{id:"bike",name:"Jhoomzy Bike",base:15,per:8},{id:"mini",name:"Jhoomzy Mini",base:45,per:16}],
-      baseFare(r){ let amt = r.base + r.per * this.distKm; if (this.isParcel) amt *= 0.9; if (this.isReturn) amt *= 1.4; if (this.isRain) amt *= 1.15; return Math.round(amt); },
-      finalFare(r){
-        const raw = this.baseFare(r); if (!this.isFirstRide) return raw;
-        const disc = Math.min(75, Math.round(raw * (window.JHOOMZY_TAX_AND_COMMISSION?.riderFirstRideDiscount || 0.50)));
-        return Math.max(10, raw - disc);
-      },
+      baseFare(r){ let a=r.base+r.per*this.distKm; if(this.isReturn)a*=1.4; return Math.round(a); },
+      finalFare(r){ const raw=this.baseFare(r); if(!this.isFirstRide)return raw; return Math.max(10,raw-Math.min(75,Math.round(raw*0.5))); },
       renderRides(){
-        $("discount-badge").classList.toggle("hidden", !this.isFirstRide);
-        $("rides").innerHTML=this.rides.map(r=>{
-          const bf=this.baseFare(r), ff=this.finalFare(r), lbl = this.isParcel?`${r.name} (Parcel)`:r.name;
-          return `<div class="ride ${r.id===this.selected?"active":""}" data-id="${r.id}"><strong>${lbl}</strong><span>${this.isFirstRide?`<s style="color:var(--muted);font-size:11px;margin-right:4px">₹${bf}</s>`:""}<strong>₹${ff}</strong></span></div>`;
-        }).join("");
+        $("discount-badge").classList.toggle("hidden",!this.isFirstRide);
+        $("rides").innerHTML=this.rides.map(r=>`<div class="ride ${r.id===this.selected?"active":""}" data-id="${r.id}"><strong>${r.name}</strong><span>${this.isFirstRide?`<s style="color:var(--muted);font-size:11px;margin-right:4px">₹${this.baseFare(r)}</s>`:""}<strong>₹${this.finalFare(r)}</strong></span></div>`).join("");
         document.querySelectorAll(".ride").forEach(el=>el.onclick=()=>{this.selected=el.dataset.id;this.renderRides();});
         const cur=this.rides.find(r=>r.id===this.selected);
-        $("btn-book").textContent=`Book ${this.isParcel?"Parcel":cur.name} (₹${this.finalFare(cur)})`;
+        $("btn-book").textContent=`Book ${cur.name} (₹${this.finalFare(cur)})`;
       },
-      renderSavedHome(){
-        try {
-          const h = JSON.parse(localStorage.getItem("jhoomzy_home") || "null");
-          $("saved-places-list").innerHTML = h ? `<button id="btn-use-home" class="btn sec full" type="button" style="height:36px;font-size:12px;">Use Home: ${h.name}</button>` : `No saved Home preset yet.`;
-          $("btn-use-home")?.addEventListener("click", () => { this.pickup=[h.lat,h.lng]; $("pickup").value=h.name; this.showSheet("view-ride"); this.calcRoute(); });
-        } catch {}
-      },
-      initMap(){
-        if(this.map || !window.L) return;
-        this.map = L.map("map",{zoomControl:false}).setView(this.pickup,12);
-        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19}).addTo(this.map);
-        this.map.on("dragstart zoomstart", () => { this.autoFollow = false; });
-        this.pM=L.marker(this.pickup,{draggable:true}).addTo(this.map).on("dragend",e=>{const p=e.target.getLatLng();this.pickup=[p.lat,p.lng];$("pickup").value=`Pin (${p.lat.toFixed(4)}, ${p.lng.toFixed(4)})`;this.calcRoute();});
-        this.dM=L.marker(this.drop,{draggable:true}).addTo(this.map).on("dragend",e=>{const p=e.target.getLatLng();this.drop=[p.lat,p.lng];$("drop").value=`Pin (${p.lat.toFixed(4)}, ${p.lng.toFixed(4)})`;this.calcRoute();});
-        this.line=L.polyline([this.pickup,this.drop],{color:"#0F6B63",weight:5}).addTo(this.map);
-        this.drvLine=L.polyline([],{color:"#FFC424",weight:4,dashArray:"8,8"}).addTo(this.map);
-        this.map.on("click", e => {
-          if(this.activeRideId) return;
-          if(this.activeInput==="pickup"){ this.pickup=[e.latlng.lat,e.latlng.lng]; $("pickup").value=`Pinned (${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)})`; }
-          else { this.drop=[e.latlng.lat,e.latlng.lng]; $("drop").value=`Pinned (${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)})`; }
-          this.calcRoute();
-        });
-      },
-      async searchPlacesExact(rawQuery, which){
-        const box = $("search-results"), raw = (rawQuery||"").trim();
-        if (raw.length < 2) { box.classList.add("hidden"); box.innerHTML = ""; return; }
-        this.searchAbort?.abort?.(); const ctrl = new AbortController(); this.searchAbort = ctrl;
-        const expanded = raw.replace(/\bapa\b/gi,"apartment").replace(/\bapt\b/gi,"apartment").replace(/\brd\b/gi,"road").replace(/\bstn\b/gi,"station").replace(/\bsec\b/gi,"sector").replace(/\bopp\b/gi,"opposite");
-        const results = [], seen = new Set(), baseLat = this.pickup?.[0]??19.3832, baseLng = this.pickup?.[1]??72.8311;
-        const pushRes = (lat,lng,title,sub)=>{
-          if(!Number.isFinite(lat)||!Number.isFinite(lng))return;
-          const dist=haversineKm(baseLat,baseLng,lat,lng), key=`${lat.toFixed(3)},${lng.toFixed(3)},${title.toLowerCase()}`;
-          if(seen.has(key))return; seen.add(key); results.push({lat,lng,title,sub,dist});
-        };
-        for (const q of Array.from(new Set([raw,expanded,`${expanded} Vasai West`,`${expanded} Mumbai`])).slice(0,3)) {
-          try {
-            const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&bbox=72.65,18.85,73.25,19.65&limit=6`,{signal:ctrl.signal});
-            if(r.ok){ for(const f of ((await r.json()).features||[])){ const [lon,lat]=f.geometry?.coordinates||[], p=f.properties||{}; pushRes(+lat,+lon,p.name||p.street||q,[p.street,p.district,p.city||p.county,p.state].filter(Boolean).join(", ")||"Mumbai MMR"); } }
-          } catch (err) { if(err?.name==="AbortError") return; }
-        }
-        if(results.length<4){
-          try {
-            const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&viewbox=72.65,19.65,73.25,18.85&bounded=0&limit=8&q=${encodeURIComponent(expanded)}`,{headers:{"Accept":"application/json"},signal:ctrl.signal});
-            if(r.ok){ for(const it of (await r.json()||[])){ const a=it.address||{}; pushRes(+it.lat,+it.lon,it.name||a.road||a.suburb||it.display_name.split(",")[0],[a.road,a.suburb||a.neighbourhood,a.city||a.town||a.county,a.state].filter(Boolean).join(", ")||"India"); } }
-          } catch (err) { if(err?.name==="AbortError") return; }
-        }
-        results.sort((a,b)=>a.dist-b.dist);
-        if(!results.length){
-          box.innerHTML=`<div class="search-item" data-pin="1"><strong>Use map pin for "${raw}"</strong><small>Exact POI nahi mila — map tap karke pin set karein.</small></div>`;
-          box.classList.remove("hidden");
-          box.querySelector("[data-pin]")?.addEventListener("click",()=>{ const c=this.map?.getCenter(), ll=c?[c.lat,c.lng]:(which==="pickup"?this.pickup:this.drop); if(which==="pickup"){this.pickup=ll;$("pickup").value=expanded;}else{this.drop=ll;$("drop").value=expanded;} box.classList.add("hidden"); this.calcRoute(); });
-          return;
-        }
-        box.innerHTML=results.slice(0,8).map((it,idx)=>`<div class="search-item" data-idx="${idx}" style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><div style="min-width:0;"><strong>${it.title}</strong><small>${it.sub}</small></div><span style="flex:none;font-size:10.5px;font-weight:800;color:var(--teal);">${it.dist.toFixed(1)} km</span></div>`).join("");
-        box.classList.remove("hidden");
-        box.querySelectorAll(".search-item").forEach(el=>el.addEventListener("click",()=>{ const pick=results[Number(el.dataset.idx)]; if(!pick)return; const ll=[pick.lat,pick.lng]; if(which==="pickup"){this.pickup=ll;$("pickup").value=pick.title;}else{this.drop=ll;$("drop").value=pick.title;} box.classList.add("hidden"); this.autoFollow=true; this.map?.setView(ll,16); this.calcRoute(); }));
-      },
-      showSheet(v){
-        ["view-ride","view-active","view-offers","view-history","view-profile"].forEach(x=>$(x).classList.toggle("hidden",x!==v));
-        $("tab-ride").classList.toggle("active",v==="view-ride"||v==="view-active");
-        $("tab-offers").classList.toggle("active",v==="view-offers");
-        $("tab-history").classList.toggle("active",v==="view-history");
-        $("tab-profile").classList.toggle("active",v==="view-profile");
-        const showMap=(v==="view-ride"||v==="view-active");
+      showTab(t){
+        ["ride","active","ownly","parcel","travel","profile"].forEach(x=>$(`view-${x}`).classList.toggle("hidden",x!==t));
+        ["dock-ride","dock-ownly","dock-parcel","dock-travel","dock-profile"].forEach(id=>$(id).classList.toggle("active",id===`dock-${t}`||(t==="active"&&id==="dock-ride")));
+        const showMap=(t==="ride"||t==="active");
         $("map-wrap").classList.toggle("hidden",!showMap); $("sheet").classList.toggle("full-page",!showMap); $("sheet").scrollTop=0;
         if(showMap && this.map) setTimeout(()=>this.map.invalidateSize(),120);
       },
-      openPaymentModal(amount, rideData=null){
-        const gw=window.JHOOMZY_PAYMENT_GATEWAY||{upiId:"jhoomzy@upi",merchantName:"Jhoomzy Rides"};
-        const upiId=rideData?.driverUpiId||gw.upiId, capName=rideData?.driverName||rideData?.driverPhone||gw.merchantName, qrImg=rideData?.driverQrDataUrl||"";
-        const upiUrl=`upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(capName)}&am=${amount}&cu=INR`;
-        $("pay-amount-lbl").textContent=`₹${amount}`; $("pay-upi-lbl").textContent=`Paying ${capName} (${upiId})`; $("pay-utr").value=""; $("btn-upi-intent").href=upiUrl;
-        $("qr-box").innerHTML=qrImg?`<img src="${qrImg}" style="width:185px;height:185px;object-fit:contain;border-radius:12px;border:1.5px solid var(--teal);" />`:`<img src="https://api.qrserver.com/v1/create-qr-code/?size=185x185&data=${encodeURIComponent(upiUrl)}" style="width:180px;height:180px;border-radius:12px;border:1px solid var(--border);" />`;
-        $("pay-modal").classList.remove("hidden");
+      initMap(){
+        if(this.map||!window.L)return;
+        this.map=L.map("map",{zoomControl:false}).setView(this.pickup,13);
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19}).addTo(this.map);
+        this.map.on("dragstart zoomstart",()=>{this.autoFollow=false;});
+        this.pM=L.marker(this.pickup).addTo(this.map); this.dM=L.marker(this.drop).addTo(this.map);
+        this.line=L.polyline([this.pickup,this.drop],{color:"#0F6B63",weight:5}).addTo(this.map);
+        this.drvLine=L.polyline([],{color:"#FFC424",weight:4,dashArray:"8,8"}).addTo(this.map);
+      },
+      async searchPlaces(q){
+        const box=$("search-results"), raw=(q||"").trim();
+        if(raw.length<2){box.classList.add("hidden");return;}
+        this.searchAbort?.abort?.(); const ctrl=new AbortController(); this.searchAbort=ctrl;
+        const exp=raw.replace(/\bapa\b/gi,"apartment").replace(/\brd\b/gi,"road").replace(/\bstn\b/gi,"station");
+        const out=[], seen=new Set();
+        for(const s of [raw,`${exp} Vasai West`,`${exp} Mumbai`]){
+          try{const r=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(s)}&bbox=72.65,18.85,73.25,19.65&limit=5`,{signal:ctrl.signal});
+            if(r.ok){for(const f of ((await r.json()).features||[])){const [lon,lat]=f.geometry?.coordinates||[],p=f.properties||{};const k=`${(+lat).toFixed(3)},${(+lon).toFixed(3)}`;if(!seen.has(k)){seen.add(k);out.push({lat:+lat,lng:+lon,title:p.name||p.street||raw,sub:[p.district,p.city||p.county].filter(Boolean).join(", ")||"MMR",dist:haversineKm(this.pickup[0],this.pickup[1],+lat,+lon)});}}}
+          }catch(e){if(e?.name==="AbortError")return;}
+        }
+        out.sort((a,b)=>a.dist-b.dist);
+        box.innerHTML=out.slice(0,7).map((it,i)=>`<div class="search-item" data-i="${i}"><div><strong>${it.title}</strong><small>${it.sub}</small></div><strong>${it.dist.toFixed(1)} km</strong></div>`).join("") || `<div class="search-item">No match — tap map to pin.</div>`;
+        box.classList.remove("hidden");
+        box.querySelectorAll("[data-i]").forEach(el=>el.onclick=()=>{const p=out[+el.dataset.i];if(!p)return;this.drop=[p.lat,p.lng];$("drop").value=p.title;box.classList.add("hidden");this.autoFollow=true;this.calcRoute();});
       },
       async calcRoute(){
-        try{
-          const d=await(await fetch(`https://router.project-osrm.org/route/v1/driving/${this.pickup[1]},${this.pickup[0]};${this.drop[1]},${this.drop[0]}?overview=full&geometries=geojson`)).json();
-          if(d.routes?.[0]){
-            this.distKm=Math.max(1,+(d.routes[0].distance/1000).toFixed(1));
-            $("route-info").textContent=`${this.distKm} km • ${Math.max(4,Math.round(d.routes[0].duration/60))} min`;
-            if(this.map && this.line){ this.pM.setLatLng(this.pickup); this.dM.setLatLng(this.drop); this.line.setLatLngs(d.routes[0].geometry.coordinates.map(c=>[c[1],c[0]])); if(this.autoFollow) this.map.fitBounds(this.line.getBounds(),{padding:[35,35]}); }
-          }
-        }catch{}
+        try{const d=await(await fetch(`https://router.project-osrm.org/route/v1/driving/${this.pickup[1]},${this.pickup[0]};${this.drop[1]},${this.drop[0]}?overview=full&geometries=geojson`)).json();
+          if(d.routes?.[0]){this.distKm=Math.max(1,+(d.routes[0].distance/1000).toFixed(1));$("route-info").textContent=`${this.distKm} km • ${Math.max(4,Math.round(d.routes[0].duration/60))} min`;this.pM?.setLatLng(this.pickup);this.dM?.setLatLng(this.drop);this.line?.setLatLngs(d.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]));if(this.autoFollow)this.map?.fitBounds(this.line.getBounds(),{padding:[30,30]});}}catch{}
         this.renderRides();
+      },
+      openPaymentModal(amount,d=null){
+        const gw=window.JHOOMZY_PAYMENT_GATEWAY||{upiId:"jhoomzy@upi",merchantName:"Jhoomzy Rides"};
+        const upiId=d?.driverUpiId||gw.upiId, capName=d?.driverName||gw.merchantName, qr=d?.driverQrDataUrl||"";
+        const upiUrl=`upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(capName)}&am=${amount}&cu=INR`;
+        $("pay-amount-lbl").textContent=`₹${amount}`; $("pay-upi-lbl").textContent=`Paying ${capName} (${upiId})`; $("btn-upi-intent").href=upiUrl;
+        $("qr-box").innerHTML=qr?`<img src="${qr}" style="width:185px;height:185px;object-fit:contain;border-radius:12px;" />`:`<img src="https://api.qrserver.com/v1/create-qr-code/?size=185x185&data=${encodeURIComponent(upiUrl)}" style="width:180px;height:180px;border-radius:12px;" />`;
+        $("pay-modal").classList.remove("hidden");
       }
     };
 
     document.addEventListener("DOMContentLoaded", () => {
       const ui = window.RIDER_UI;
-      $("splash-greeting").textContent = getGreeting();
-      $("home-greet-txt").textContent = getGreeting();
       $("btn-enter-app").onclick = () => { $("welcome-splash").classList.add("fade"); setTimeout(()=>$("welcome-splash").classList.add("hidden"),450); };
-      setTimeout(() => { $("welcome-splash").classList.add("fade"); setTimeout(()=>$("welcome-splash").classList.add("hidden"),450); }, 2800);
+      setTimeout(() => { $("welcome-splash").classList.add("fade"); setTimeout(()=>$("welcome-splash").classList.add("hidden"),450); }, 2200);
+      ui.initMap(); ui.renderRides(); ui.calcRoute();
 
-      ui.initMap(); ui.renderSavedHome();
-      $("tab-ride").onclick=()=>ui.showSheet(ui.activeRideId?"view-active":"view-ride");
-      $("tab-offers").onclick=()=>{ ui.renderSavedHome(); ui.showSheet("view-offers"); };
-      $("tab-history").onclick=()=>ui.showSheet("view-history");
-      $("tab-profile").onclick=()=>ui.showSheet("view-profile");
+      $("dock-ride").onclick=()=>ui.showTab(ui.activeRideId?"active":"ride");
+      $("dock-ownly").onclick=()=>ui.showTab("ownly");
+      $("dock-parcel").onclick=()=>ui.showTab("parcel");
+      $("dock-travel").onclick=()=>ui.showTab("travel");
+      $("dock-profile").onclick=()=>ui.showTab("profile");
+
+      $("btn-close-multi").onclick=()=>$("multi-modal").classList.add("hidden");
+      $("btn-parcel-multi").onclick=()=>$("multi-modal").classList.remove("hidden");
+      $("btn-try-multi").onclick=()=>$("multi-modal").classList.add("hidden");
+      $("btn-parcel-switch").onclick=()=>toast("Pickup & Drop switched!");
+      $("btn-book-parcel").onclick=()=>{ $("drop").value=$("parcel-drop").value||"Vasai Station Road"; ui.showTab("ride"); $("btn-book").click(); };
+
+      $("pm-help").onclick=()=>toast("Support: 24x7 Jhoomzy Help Desk");
+      $("pm-parcel").onclick=()=>ui.showTab("parcel");
+      $("pm-pay").onclick=()=>ui.openPaymentModal(Number($("act-fare").textContent.replace("₹","")||99),ui.lastRideData);
+      $("pm-rides").onclick=()=>ui.showTab("ride");
+      $("pm-safety").onclick=()=>window.location.href="tel:112";
+      $("pm-refer").onclick=()=>{navigator.clipboard?.writeText($("rider-ref-code").value);toast("Referral code copied!");};
+      $("pm-news").onclick=()=>ui.showTab("ownly");
+      $("pm-rewards").onclick=()=>toast("1st Ride 50% OFF active!");
+      $("pm-notif").onclick=()=>toast("All notifications up to date.");
+
+      let dt; $("drop").oninput=e=>{clearTimeout(dt);dt=setTimeout(()=>ui.searchPlaces(e.target.value),220);};
+      document.querySelectorAll(".rec-row").forEach(row=>{
+        row.onclick=()=>{ui.drop=[+row.dataset.lat,+row.dataset.lng];$("drop").value=row.dataset.n;ui.autoFollow=true;ui.calcRoute();};
+        row.querySelector(".heart").onclick=ev=>{ev.stopPropagation();ev.target.classList.toggle("on");ev.target.textContent=ev.target.classList.contains("on")?"♥":"♡";};
+      });
+      $("btn-add-stop").onclick=e=>{ui.isReturn=!ui.isReturn;e.target.classList.toggle("on",ui.isReturn);ui.renderRides();toast(ui.isReturn?"Return Trip (+40%) ON":"Single trip");};
+      $("btn-pickup-gps").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{ui.pickup=[p.coords.latitude,p.coords.longitude];$("pickup").value=`GPS (${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)})`;ui.autoFollow=true;ui.calcRoute();});
+      $("btn-gps").onclick=()=>$("btn-pickup-gps").click();
       $("btn-sos").onclick=()=>window.location.href="tel:112";
-      const useGpsPickup=()=>navigator.geolocation?.getCurrentPosition(p=>{ ui.autoFollow=true; ui.pickup=[p.coords.latitude,p.coords.longitude]; $("pickup").value=`GPS (${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)})`; $("search-results").classList.add("hidden"); ui.calcRoute(); },()=>toast("GPS permission needed"),{enableHighAccuracy:true,timeout:8000});
-      $("btn-gps").onclick=useGpsPickup; $("btn-pickup-gps").onclick=useGpsPickup;
-      $("btn-pickup-clr").onclick=()=>{ $("pickup").value=""; $("pickup").focus(); ui.activeInput="pickup"; $("search-results").classList.add("hidden"); };
-      $("btn-drop-clr").onclick=()=>{ $("drop").value=""; $("drop").focus(); ui.activeInput="drop"; $("search-results").classList.add("hidden"); };
-      $("pickup").onfocus=()=>ui.activeInput="pickup"; $("drop").onfocus=()=>ui.activeInput="drop";
-      let st;
-      $("pickup").oninput=e=>{ ui.activeInput="pickup"; clearTimeout(st); st=setTimeout(()=>ui.searchPlacesExact(e.target.value,"pickup"),220); };
-      $("drop").oninput=e=>{ ui.activeInput="drop"; clearTimeout(st); st=setTimeout(()=>ui.searchPlacesExact(e.target.value,"drop"),220); };
-      document.querySelectorAll(".chip[data-lat]").forEach(c=>c.onclick=()=>{ $("search-results").classList.add("hidden"); ui.autoFollow=true; ui.drop=[+c.dataset.lat,+c.dataset.lng];$("drop").value=c.dataset.n;ui.calcRoute();});
-      $("opt-return").onclick=e=>{ ui.isReturn=!ui.isReturn; e.target.classList.toggle("on",ui.isReturn); ui.renderRides(); };
-      $("opt-rain").onclick=e=>{ ui.isRain=!ui.isRain; e.target.classList.toggle("on",ui.isRain); ui.renderRides(); };
-      $("opt-parcel").onclick=e=>{ ui.isParcel=!ui.isParcel; e.target.classList.toggle("on",ui.isParcel); ui.renderRides(); };
-      $("btn-save-home").onclick=()=>{ localStorage.setItem("jhoomzy_home",JSON.stringify({name:$("pickup").value,lat:ui.pickup[0],lng:ui.pickup[1]})); toast("Home pickup saved!"); ui.renderSavedHome(); };
-      $("btn-news-toggle").onclick=e=>{ const m=e.target.textContent==="Unmute"; e.target.textContent=m?"Mute":"Unmute"; toast(m?"In-ride news ticker enabled":"Muted"); };
-      $("btn-share-trip").onclick=()=>{ const d=ui.lastRideData||{}, txt=`Jhoomzy Live Ride: ${d.pickupName||""} → ${d.dropName||""} | Vehicle: ${d.driverVehicleName||d.vehicle||""} (${d.driverVehicleNumber||"—"}) | Fare: ₹${d.fare||0}`; if(navigator.share) navigator.share({title:"Jhoomzy Live Trip",text:txt}).catch(()=>{}); else { navigator.clipboard?.writeText(txt); toast("Trip details copied!"); } };
-      $("btn-terms").onclick=()=>{ $("legal-title").textContent="Terms & Conditions"; $("legal-body").innerHTML="1. Fares are calculated based on distance, vehicle type, return/peak modifiers, and applicable taxes.<br>2. Always verify the Captain's vehicle number and share the 4-digit OTP only after boarding.<br>3. Disputes or extra-charge reports must be raised using the in-app Report Issue button with the Ride ID.<br>4. Cancellation policies apply once a Captain is assigned."; $("legal-modal").classList.remove("hidden"); };
-      $("btn-privacy").onclick=()=>{ $("legal-title").textContent="Privacy Policy"; $("legal-body").innerHTML="1. Location data is used solely for pickup/drop matching, routing, and live ride safety.<br>2. Payment proof/UTR references and trip histories are stored securely in Firebase.<br>3. We do not sell personal contact details to third parties.<br>4. You can request account deletion anytime via support."; $("legal-modal").classList.remove("hidden"); };
-      $("btn-close-legal").onclick=()=>$("legal-modal").classList.add("hidden");
+      $("btn-news-audio").onclick=e=>{const m=e.target.textContent.includes("Mute");e.target.textContent=m?"🔊 Live":"🔇 Mute";toast(m?"News audio enabled":"News muted");};
       $("btn-close-pay-only").onclick=()=>$("pay-modal").classList.add("hidden");
       $("btn-open-pay-during").onclick=()=>ui.openPaymentModal(Number($("act-fare").textContent.replace("₹","")||0),ui.lastRideData);
-      $("btn-copy-ref").onclick=()=>{ navigator.clipboard?.writeText($("rider-ref-code").value); toast("Referral code copied!"); };
-      $("btn-change-phone").onclick=()=>{ $("otp-step-code").classList.add("hidden"); $("otp-step-phone").classList.remove("hidden"); };
-      const setAuthMode=m=>{ $("mode-email").classList.toggle("active",m==="email"); $("mode-google").classList.toggle("active",m==="google"); $("mode-otp").classList.toggle("active",m==="otp"); $("auth-email-box").classList.toggle("hidden",m!=="email"); $("auth-google-box").classList.toggle("hidden",m!=="google"); $("auth-otp-box").classList.toggle("hidden",m!=="otp"); };
+      $("btn-share-trip").onclick=()=>{const d=ui.lastRideData||{},txt=`Jhoomzy Ride: ${d.pickupName||""} → ${d.dropName||""} • ₹${d.fare||0}`;if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard?.writeText(txt);toast("Trip copied!");}};
+      const setAuthMode=m=>{["email","google","otp"].forEach(x=>$(`mode-${x}`).classList.toggle("active",x===m));$("auth-email-box").classList.toggle("hidden",m!=="email");$("auth-google-box").classList.toggle("hidden",m!=="google");$("auth-otp-box").classList.toggle("hidden",m!=="otp");};
       $("mode-email").onclick=()=>setAuthMode("email"); $("mode-google").onclick=()=>setAuthMode("google"); $("mode-otp").onclick=()=>setAuthMode("otp");
-      document.querySelectorAll(".star").forEach(stEl=>stEl.onclick=()=>{ ui.ratingVal=+stEl.dataset.v; document.querySelectorAll(".star").forEach(x=>x.classList.toggle("on",+x.dataset.v<=ui.ratingVal)); });
-      ui.renderRides(); ui.calcRoute();
+      document.querySelectorAll(".star").forEach(s=>s.onclick=()=>{ui.ratingVal=+s.dataset.v;document.querySelectorAll(".star").forEach(x=>x.classList.toggle("on",+x.dataset.v<=ui.ratingVal));});
     });
   </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, RecaptchaVerifier, signInWithPhoneNumber, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithCredential, signInWithEmailAndPassword, createUserWithEmailAndPassword, RecaptchaVerifier, signInWithPhoneNumber, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, onSnapshot, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     try {
-      const ui = window.RIDER_UI, app = initializeApp(window.JHOOMZY_FIREBASE_CONFIG), auth = getAuth(app), db = getFirestore(app), googleProvider = new GoogleAuthProvider();
-      let user=null, confirmationResult=null, recaptchaVerifier=null, unsubRide=null, unsubHist=null, payPopupTimer=null, payPopupStarted=false;
+      const ui=window.RIDER_UI, app=initializeApp(window.JHOOMZY_FIREBASE_CONFIG), auth=getAuth(app), db=getFirestore(app), googleProvider=new GoogleAuthProvider();
+      let user=null, confirmationResult=null, recaptchaVerifier=null, unsubRide=null, unsubHist=null, payTimer=null, payStarted=false;
 
-      function resetRecaptcha(){ try{recaptchaVerifier?.clear?.();}catch{} recaptchaVerifier=null; const el=$("recaptcha-container"); if(el) el.innerHTML=""; }
-      function ensureRecaptcha(){ resetRecaptcha(); recaptchaVerifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"invisible"}); return recaptchaVerifier; }
-      async function saveUserProfile(u, role="rider"){ await setDoc(doc(db,"users",u.uid),{ name:$("auth-name").value.trim()||u.displayName||"Rider", role, email:u.email||"", phone:u.phoneNumber||"", referredBy:$("auth-ref").value.trim()||null, updatedAt:serverTimestamp() },{merge:true}); }
-      function startPaymentQrCountdown(rideId, data){
-        if(payPopupStarted)return; payPopupStarted=true;
-        $("countdown-box").classList.remove("hidden"); let sec=10; $("comp-sec").textContent=String(sec);
-        notifyAll("Ride Completed","Opening Captain payment QR in 10 seconds...","success");
-        payPopupTimer=setInterval(()=>{ sec--; $("comp-sec").textContent=String(Math.max(0,sec)); if(sec<=0){ clearInterval(payPopupTimer); $("countdown-box").classList.add("hidden"); ui.lastCompletedRideId=rideId; ui.openPaymentModal(data.fare,data); } },1000);
-      }
+      function resetRecaptcha(){try{recaptchaVerifier?.clear?.();}catch{}recaptchaVerifier=null;$("recaptcha-container").innerHTML="";}
+      function ensureRecaptcha(){resetRecaptcha();recaptchaVerifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"invisible"});return recaptchaVerifier;}
+      async function saveUserProfile(u){await setDoc(doc(db,"users",u.uid),{name:$("auth-name").value.trim()||u.displayName||"Rider",role:"rider",email:u.email||"",phone:u.phoneNumber||"",updatedAt:serverTimestamp()},{merge:true});}
 
       onAuthStateChanged(auth, u => {
-        user = u;
-        if (!u) { $("auth-modal").classList.remove("hidden"); $("otp-step-code").classList.add("hidden"); $("otp-step-phone").classList.remove("hidden"); }
-        else {
+        user=u;
+        if(!u){$("auth-modal").classList.remove("hidden");}
+        else{
           $("auth-modal").classList.add("hidden");
-          const nm = u.displayName || (u.phoneNumber || u.email || "Rider").split("@")[0];
-          $("prof-name").textContent = nm; $("prof-avatar").textContent = (nm[0]||"R").toUpperCase();
-          $("prof-email").textContent = u.email || u.phoneNumber || "Verified Account";
-          $("rider-ref-code").value = "JHMZ-" + u.uid.slice(0,6).toUpperCase();
-          ui.showSheet("view-ride");
-          if (unsubHist) unsubHist();
-          // Query without orderBy to avoid composite-index silent failure; sort client-side
-          unsubHist = onSnapshot(query(collection(db,"rides"), where("riderId","==",u.uid)), snap => {
-            const rows = snap.docs.map(s=>({ id:s.id, ...s.data() }));
-            rows.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-            const items=[]; let completedCount=0, totalSpent=0;
-            rows.forEach(d=>{
-              if(d.status==="completed"){ completedCount++; totalSpent += Number(d.fare||0); }
-              items.push(`<div class="card"><strong>${d.vehicle||"Ride"} • ₹${d.fare||0}</strong><div style="font-size:11.5px;color:var(--muted)">${d.pickupName||""} → ${d.dropName||""} • ${(d.status||"").toUpperCase()} • ${d.paymentStatus||"pending"}</div></div>`);
-            });
-            ui.isFirstRide = completedCount === 0; ui.renderRides();
-            $("p-total-rides").textContent = String(completedCount);
-            $("p-total-spent").textContent = `₹${totalSpent}`;
-            $("p-badge").textContent = completedCount >= 10 ? "GOLD" : (completedCount >= 3 ? "SILVER" : "NEW");
-            $("history-list").innerHTML = items.join("") || "No rides yet.";
-          }, ()=>{});
+          const nm=(u.displayName||u.email||u.phoneNumber||"Rider").split("@")[0].toUpperCase();
+          $("prof-name").textContent=nm; $("prof-email").textContent=u.email||u.phoneNumber||"Verified";
+          $("rider-ref-code").value="JHMZ-"+u.uid.slice(0,6).toUpperCase();
+          if(unsubHist)unsubHist();
+          unsubHist=onSnapshot(query(collection(db,"rides"),where("riderId","==",u.uid)),snap=>{
+            let done=0; snap.forEach(s=>{if(s.data().status==="completed")done++;});
+            ui.isFirstRide=done===0; ui.renderRides(); $("pm-rides-sub").textContent=`${done} completed trips`;
+          },()=>{});
         }
       });
 
-      $("btn-google").onclick=async()=>{ try{ const c=await signInWithPopup(auth,googleProvider); await saveUserProfile(c.user); }catch(e){ toast(e?.message||"Use Email login."); } };
-      $("btn-email-login").onclick=async()=>{ try{ const c=await signInWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value); await saveUserProfile(c.user); }catch(e){ toast(e.message||"Login failed"); } };
-      $("btn-email-signup").onclick=async()=>{ try{ const c=await createUserWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value); await saveUserProfile(c.user); }catch(e){ toast(e.message||"Signup failed"); } };
-      $("btn-send-otp").onclick=async()=>{
-        try{ const cc=($("auth-cc").value||"+91").trim(), digits=($("auth-phone").value||"").replace(/\D/g,""); if(digits.length!==10)return toast("Enter valid 10-digit number.");
-          const fullPhone=`${cc.startsWith("+")?cc:"+"+cc}${digits}`; $("btn-send-otp").disabled=true;
-          confirmationResult=await signInWithPhoneNumber(auth,fullPhone,ensureRecaptcha());
-          $("otp-sent-lbl").textContent=`OTP sent to ${fullPhone}`; $("otp-step-phone").classList.add("hidden"); $("otp-step-code").classList.remove("hidden"); toast("OTP sent!");
-        }catch(e){ resetRecaptcha(); toast(e?.code==="auth/billing-not-enabled"?"Phone OTP needs billing. Use Email login.":(e.message||"OTP failed")); }finally{ $("btn-send-otp").disabled=false; }
+      $("btn-google").onclick=async()=>{
+        try{const g=window.Capacitor?.Plugins?.GoogleAuth;if(g){g.initialize?.();const gu=await g.signIn();const c=await signInWithCredential(auth,GoogleAuthProvider.credential(gu?.authentication?.idToken));await saveUserProfile(c.user);}else{const c=await signInWithPopup(auth,googleProvider);await saveUserProfile(c.user);}}
+        catch(e){toast(e?.message||"Google login failed. Use Email.");}
       };
-      $("btn-verify-otp").onclick=async()=>{ try{ const code=($("auth-otp").value||"").trim(); if(code.length<4||!confirmationResult)return toast("Enter valid OTP."); $("btn-verify-otp").disabled=true; const c=await confirmationResult.confirm(code); await saveUserProfile(c.user); }catch(e){ toast(e.message||"Invalid OTP"); }finally{ $("btn-verify-otp").disabled=false; } };
+      $("btn-email-login").onclick=async()=>{try{const c=await signInWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value);await saveUserProfile(c.user);}catch(e){toast(e.message);}};
+      $("btn-email-signup").onclick=async()=>{try{const c=await createUserWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value);await saveUserProfile(c.user);}catch(e){toast(e.message);}};
+      $("btn-send-otp").onclick=async()=>{try{const cc=($("auth-cc").value||"+91").trim(),d=($("auth-phone").value||"").replace(/\D/g,"");if(d.length!==10)return toast("Enter 10-digit mobile.");confirmationResult=await signInWithPhoneNumber(auth,`${cc.startsWith("+")?cc:"+"+cc}${d}`,ensureRecaptcha());$("otp-step-phone").classList.add("hidden");$("otp-step-code").classList.remove("hidden");}catch(e){resetRecaptcha();toast(e.message);}};
+      $("btn-verify-otp").onclick=async()=>{try{const c=await confirmationResult.confirm($("auth-otp").value.trim());await saveUserProfile(c.user);}catch(e){toast(e.message);}};
       $("btn-logout").onclick=()=>signOut(auth);
-      $("btn-save-prof").onclick=async()=>{ if(!user)return; await setDoc(doc(db,"users",user.uid),{emergencyPhone:$("prof-phone").value.trim()},{merge:true}); toast("Profile saved!"); };
-      $("btn-dispute").onclick=async()=>{ if(!user||!ui.activeRideId)return toast("No active ride."); await addDoc(collection(db,"support_tickets"),{rideId:ui.activeRideId,riderId:user.uid,issue:"Rider reported trip issue",createdAt:serverTimestamp()}); toast("Support ticket created!"); };
+      $("btn-save-prof").onclick=async()=>{if(!user)return;await setDoc(doc(db,"users",user.uid),{emergencyPhone:$("prof-phone").value.trim()},{merge:true});toast("Profile saved!");};
+      $("btn-send-news-tip").onclick=async()=>{if(!user)return toast("Login first.");await addDoc(collection(db,"news_tips"),{riderId:user.uid,area:$("news-tip-area").value.trim(),headline:$("news-tip-text").value.trim(),status:"pending_review",createdAt:serverTimestamp()});$("news-tip-text").value="";toast("News tip submitted for review!");};
+      $("btn-dispute").onclick=async()=>{if(!user||!ui.activeRideId)return;await addDoc(collection(db,"support_tickets"),{rideId:ui.activeRideId,riderId:user.uid,issue:"Rider reported trip issue",createdAt:serverTimestamp()});toast("Ticket raised!");};
 
-      async function finalizePaid(method, extra={}){
-        const rideId=ui.activeRideId||ui.lastCompletedRideId, utr=$("pay-utr").value.trim(), d=ui.lastRideData||{};
-        if(rideId) await updateDoc(doc(db,"rides",rideId),{paymentStatus:"paid",paymentCollected:method,paymentUtr:utr||null,...extra});
+      async function finalizePaid(method,extra={}){
+        const id=ui.activeRideId||ui.lastCompletedRideId, utr=$("pay-utr").value.trim(), d=ui.lastRideData||{};
+        if(id)await updateDoc(doc(db,"rides",id),{paymentStatus:"paid",paymentCollected:method,paymentUtr:utr||null,...extra});
         $("pay-modal").classList.add("hidden");
-        $("invoice-box").innerHTML=`<div><strong>Route:</strong> ${d.pickupName||""} → ${d.dropName||""}</div><div><strong>Vehicle:</strong> ${d.driverVehicleName||d.vehicle||""} (${d.driverVehicleNumber||"—"})</div><div><strong>Fare Paid:</strong> ₹${d.fare||0} via ${method}</div><div><strong>GST:</strong> ₹${((d.cgst||0)+(d.sgst||0)).toFixed(2)}</div>${utr?`<div><strong>UTR Ref:</strong> ${utr}</div>`:""}`;
+        $("invoice-box").innerHTML=`<div><strong>Route:</strong> ${d.pickupName||""} → ${d.dropName||""}</div><div><strong>Vehicle:</strong> ${d.driverVehicleName||d.vehicle||""} (${d.driverVehicleNumber||"—"})</div><div><strong>Paid:</strong> ₹${d.fare||0} (${method})</div>`;
         $("complete-modal").classList.remove("hidden");
-        await notifyAll("Payment Verified","Receipt ready!","success");
       }
+      $("btn-cash-done").onclick=()=>finalizePaid("Cash");
       $("btn-gateway-pay").onclick=async()=>{
         const amt=Number($("pay-amount-lbl").textContent.replace("₹","")||0), gw=window.JHOOMZY_PAYMENT_GATEWAY||{};
-        if(window.Razorpay&&gw.keyId&&!gw.keyId.includes("REPLACE_WITH_YOUR_KEY")){
-          new window.Razorpay({key:gw.keyId,amount:amt*100,currency:"INR",name:gw.merchantName||"Jhoomzy",description:`Ride #${ui.activeRideId||ui.lastCompletedRideId||""}`,handler:async resp=>await finalizePaid("Online Gateway",{gatewayPaymentId:resp.razorpay_payment_id})}).open();
-        } else await finalizePaid("UPI Intent / QR");
+        if(window.Razorpay&&gw.keyId&&!gw.keyId.includes("REPLACE_WITH_YOUR_KEY")){new window.Razorpay({key:gw.keyId,amount:amt*100,currency:"INR",name:"Jhoomzy",handler:async r=>finalizePaid("Razorpay",{gatewayPaymentId:r.razorpay_payment_id})}).open();}
+        else await finalizePaid("UPI Intent / QR");
       };
-      $("btn-cash-done").onclick=()=>finalizePaid("Cash");
 
       $("btn-book").onclick=async()=>{
         if(!user)return $("auth-modal").classList.remove("hidden");
-        $("search-results").classList.add("hidden");
         const cur=ui.rides.find(r=>r.id===ui.selected), otp=String(Math.floor(1000+Math.random()*9000)), f=ui.finalFare(cur);
-        const cfg=window.JHOOMZY_TAX_AND_COMMISSION||{commissionRate:0.15,cgstRate:0.025,sgstRate:0.025};
-        const commission=Math.round(f*cfg.commissionRate), cgst=+(f*cfg.cgstRate).toFixed(2), sgst=+(f*cfg.sgstRate).toFixed(2);
-        const ref=await addDoc(collection(db,"rides"),{
-          riderId:user.uid, riderPhone:user.phoneNumber||user.email||"", pickupName:$("pickup").value, dropName:$("drop").value,
-          pickupLat:ui.pickup[0], pickupLng:ui.pickup[1], dropLat:ui.drop[0], dropLng:ui.drop[1],
-          vehicle:ui.isParcel?`${cur.name} (Parcel)`:cur.name, extraNote:$("extra-note").value.trim(),
-          returnTrip:ui.isReturn, peakSurge:ui.isRain, parcelMode:ui.isParcel,
-          fare:f, commission, cgst, sgst, netEarning:+(f-commission-cgst-sgst).toFixed(2),
-          firstRideDiscountApplied:ui.isFirstRide, payment:$("pay-mode").value, paymentStatus:"pending", otp, status:"searching",
-          driverId:null, driverPhone:null, driverName:null, driverVehicleName:null, driverVehicleNumber:null, driverUpiId:null, driverQrDataUrl:null, rejectedBy:[], createdAt:serverTimestamp()
-        });
-        ui.activeRideId=ref.id; ui.autoFollow=true; payPopupStarted=false;
+        const ref=await addDoc(collection(db,"rides"),{riderId:user.uid,pickupName:$("pickup").value,dropName:$("drop").value||"Mumbai MMR",pickupLat:ui.pickup[0],pickupLng:ui.pickup[1],dropLat:ui.drop[0],dropLng:ui.drop[1],vehicle:cur.name,fare:f,payment:$("pay-mode").value,paymentStatus:"pending",otp,status:"searching",rejectedBy:[],createdAt:serverTimestamp()});
+        ui.activeRideId=ref.id; ui.autoFollow=true; payStarted=false;
         $("act-otp").textContent=otp; $("trip-otp").textContent=otp; $("trip-fare-lbl").textContent=`₹${f}`; $("act-fare").textContent=`₹${f}`;
-        $("eta-dist").textContent="Finding closest Captain..."; $("eta-time").textContent="~3-8 mins"; $("veh-box").classList.add("hidden");
-        ui.showSheet("view-active"); $("trip-banner").classList.remove("hidden");
-        await notifyAll("Ride Booked","Searching nearby verified Captains...");
-
-        if(unsubRide) unsubRide();
-        unsubRide=onSnapshot(doc(db,"rides",ref.id), async snap=>{
-          const d=snap.data(); if(!d)return; ui.lastRideData=d;
-          $("act-fare").textContent=`₹${d.fare}`; $("trip-status").textContent=d.status.toUpperCase();
-          $("act-driver").textContent=d.driverName?`Captain: ${d.driverName} (${d.driverPhone||""})`:(d.driverPhone?`Captain: ${d.driverPhone}`:"Captain: —");
-          $("otp-box").classList.toggle("hidden",d.status!=="searching"&&d.status!=="accepted");
-          if(d.driverVehicleName||d.driverVehicleNumber){ $("veh-name").textContent=`Vehicle: ${d.driverVehicleName||d.vehicle}`; $("veh-number").textContent=d.driverVehicleNumber||"—"; $("veh-box").classList.remove("hidden"); }
+        ui.showTab("active"); $("trip-banner").classList.remove("hidden");
+        if(unsubRide)unsubRide();
+        unsubRide=onSnapshot(doc(db,"rides",ref.id),snap=>{
+          const d=snap.data();if(!d)return;ui.lastRideData=d;$("trip-status").textContent=d.status.toUpperCase();
+          $("act-driver").textContent=d.driverName?`Captain: ${d.driverName}`:"Captain: —";
+          if(d.driverVehicleName||d.driverVehicleNumber){$("veh-name").textContent=`Vehicle: ${d.driverVehicleName||d.vehicle}`;$("veh-number").textContent=d.driverVehicleNumber||"—";$("veh-box").classList.remove("hidden");}
           if(d.driverLat&&d.driverLng){
-            const tLat=d.status==="ongoing"?(d.dropLat||ui.drop[0]):(d.pickupLat||ui.pickup[0]);
-            const tLng=d.status==="ongoing"?(d.dropLng||ui.drop[1]):(d.pickupLng||ui.pickup[1]);
-            const distKm=haversineKm(d.driverLat,d.driverLng,tLat,tLng), mins=Math.max(1,Math.round(distKm*2.5));
-            $("eta-dist").textContent=d.status==="ongoing"?`${distKm.toFixed(1)} km to drop`:`${distKm.toFixed(1)} km away`;
-            $("eta-time").textContent=d.status==="ongoing"?`Drop in ~${mins} min`:`Arriving in ~${mins} min`;
-            if(ui.map){
-              if(!ui.drvMarker) ui.drvMarker=L.circleMarker([d.driverLat,d.driverLng],{radius:9,color:"#FFC424",fillColor:"#0B2524",fillOpacity:1}).addTo(ui.map);
-              else ui.drvMarker.setLatLng([d.driverLat,d.driverLng]);
-              ui.drvLine?.setLatLngs([[d.driverLat,d.driverLng],[tLat,tLng]]);
-              if(ui.autoFollow) ui.map.setView([d.driverLat,d.driverLng],15);
-            }
-          } else if(d.status==="accepted"){ $("act-title").textContent="Captain is on the way!"; $("eta-dist").textContent="Captain accepted"; $("eta-time").textContent="Arriving shortly"; }
-          if(d.status==="ongoing") $("act-title").textContent="On the way to destination";
-          if(d.status==="completed"&&d.paymentStatus!=="paid"){ $("act-title").textContent="Ride Completed!"; startPaymentQrCountdown(ref.id,d); }
-          if(d.status==="cancelled"){ ui.activeRideId=null; $("trip-banner").classList.add("hidden"); ui.showSheet("view-ride"); }
+            const tLat=d.status==="ongoing"?d.dropLat:d.pickupLat, tLng=d.status==="ongoing"?d.dropLng:d.pickupLng;
+            const km=haversineKm(d.driverLat,d.driverLng,tLat,tLng);
+            $("eta-dist").textContent=`${km.toFixed(1)} km ${d.status==="ongoing"?"to drop":"away"}`; $("eta-time").textContent=`~${Math.max(1,Math.round(km*2.5))} min`;
+            if(ui.map){if(!ui.drvMarker)ui.drvMarker=L.circleMarker([d.driverLat,d.driverLng],{radius:9,color:"#FFC424",fillColor:"#0B2524",fillOpacity:1}).addTo(ui.map);else ui.drvMarker.setLatLng([d.driverLat,d.driverLng]);ui.drvLine?.setLatLngs([[d.driverLat,d.driverLng],[tLat,tLng]]);if(ui.autoFollow)ui.map.setView([d.driverLat,d.driverLng],15);}
+          }
+          if(d.status==="completed"&&d.paymentStatus!=="paid"&&!payStarted){payStarted=true;$("countdown-box").classList.remove("hidden");let s=10;$("comp-sec").textContent=String(s);payTimer=setInterval(()=>{s--;$("comp-sec").textContent=String(Math.max(0,s));if(s<=0){clearInterval(payTimer);ui.lastCompletedRideId=ref.id;ui.openPaymentModal(d.fare,d);}},1000);}
+          if(d.status==="cancelled"){ui.activeRideId=null;$("trip-banner").classList.add("hidden");ui.showTab("ride");}
         });
       };
       $("btn-cancel").onclick=()=>ui.activeRideId&&updateDoc(doc(db,"rides",ui.activeRideId),{status:"cancelled"});
-      $("btn-submit-rating").onclick=async()=>{ if(ui.lastCompletedRideId) await updateDoc(doc(db,"rides",ui.lastCompletedRideId),{rating:ui.ratingVal}); $("complete-modal").classList.add("hidden"); $("trip-banner").classList.add("hidden"); ui.activeRideId=null; ui.showSheet("view-ride"); await notifyAll("Feedback Saved",`Thanks for rating ${ui.ratingVal}★`,"success"); };
+      $("btn-submit-rating").onclick=async()=>{if(ui.lastCompletedRideId)await updateDoc(doc(db,"rides",ui.lastCompletedRideId),{rating:ui.ratingVal});$("complete-modal").classList.add("hidden");$("trip-banner").classList.add("hidden");ui.activeRideId=null;ui.showTab("ride");};
     } catch (err) { toast(`Init error: ${err.message}`); }
   </script>
 </body>
