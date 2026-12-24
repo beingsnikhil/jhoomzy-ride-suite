@@ -61,13 +61,9 @@
     .swipe-wrap.complete .swipe-input::-webkit-slider-thumb{background:var(--ok)}
     .bar-bg{height:8px;background:#DCE6E4;border-radius:99px;overflow:hidden;margin-top:6px}
     .bar-fill{height:100%;background:var(--teal);width:0%;transition:width .3s}
-
-    /* Floating Duty Bubble (stays visible even when navigating back to other tabs) */
     .duty-bubble{position:fixed;right:14px;bottom:22px;z-index:1800;background:var(--teal);color:#fff;border:2px solid #fff;border-radius:99px;padding:10px 14px;font-size:12px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.3);display:flex;align-items:center;gap:6px;cursor:pointer}
     .duty-bubble .dot{width:9px;height:9px;border-radius:50%;background:var(--yellow);animation:pulse 1.2s infinite}
     @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-
-    /* Rapido-style Full Incoming Ride Popup */
     .incoming-ring{background:linear-gradient(135deg,#0B2524,#0F6B63);color:#fff;border:3px solid var(--yellow)}
   </style>
 </head>
@@ -79,13 +75,11 @@
     <button id="btn-enter-app" class="btn" type="button" style="flex:none;padding:0 28px;background:var(--yellow);color:var(--ink);">Start Shift →</button>
   </div>
 
-  <!-- Floating Duty Bubble -->
   <button id="duty-bubble" class="duty-bubble hidden" type="button">
     <span class="dot"></span>
     <span id="bubble-txt">ONLINE • Duty</span>
   </button>
 
-  <!-- Rapido-style Fullscreen Incoming Ride Popup (Continuous Alarm Sound) -->
   <div id="incoming-modal" class="modal hidden" style="z-index:2500;">
     <div class="modal-card incoming-ring">
       <span class="badge-ok" style="background:var(--yellow);color:var(--ink);">NEW RIDE REQUEST • <span id="inc-timer">25</span>s</span>
@@ -122,7 +116,7 @@
       </div>
       <div id="auth-google-box" class="hidden">
         <button id="btn-google" class="btn full" type="button">Continue with Google</button>
-        <p style="font-size:11px;color:var(--muted);margin-top:8px;">WebView redirect disabled. Use Email if popup closes.</p>
+        <p style="font-size:11px;color:var(--muted);margin-top:8px;">Use Email/OTP if WebView popup closes.</p>
       </div>
       <div id="auth-otp-box" class="hidden">
         <div id="otp-step-phone">
@@ -213,7 +207,7 @@
         <div id="active-trip" class="req hidden">
           <strong>Active Trip</strong>
           <p id="trip-desc" style="font-size:12.5px;margin:4px 0;"></p>
-          <a id="btn-ext-nav" class="btn sec full" target="_blank" style="height:36px;font-size:12px;margin-bottom:8px;">Open Navigation Map (Free)</a>
+          <button id="btn-ext-nav" class="btn sec full" type="button" style="height:36px;font-size:12px;margin-bottom:8px;">Open Navigation Map (Free)</button>
           <div id="otp-section">
             <input id="otp-inp" class="inp" maxlength="4" inputmode="numeric" placeholder="Enter Customer 4-digit OTP" />
             <div class="swipe-wrap">
@@ -348,9 +342,7 @@
       return "Good Evening Captain! Drive safe & earn more.";
     }
 
-    // Continuous Loud Ride Alarm Siren
-    let alarmInterval = null;
-    let audioCtx = null;
+    let alarmInterval = null, audioCtx = null;
     function startContinuousAlarm() {
       stopContinuousAlarm();
       const ringOnce = () => {
@@ -370,13 +362,9 @@
           navigator.vibrate?.([300, 100, 300, 100, 300]);
         } catch {}
       };
-      ringOnce();
-      alarmInterval = setInterval(ringOnce, 1400);
+      ringOnce(); alarmInterval = setInterval(ringOnce, 1400);
     }
-    function stopContinuousAlarm() {
-      if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
-      try { navigator.vibrate?.(0); } catch {}
-    }
+    function stopContinuousAlarm() { if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; } try { navigator.vibrate?.(0); } catch {} }
 
     function playChime() {
       try {
@@ -410,6 +398,28 @@
     }
     async function alertCaptain(title, body, loud = false) { toast(`${title}: ${body}`); await pushPhoneNotification(title, body, loud); }
 
+    async function compressQrImage(file, maxSize = 300) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxSize / Math.max(img.width || maxSize, img.height || maxSize));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.onerror = reject;
+          img.src = String(ev.target?.result || "");
+        };
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
     const JHOOMZY_VALIDATORS = {
       pan: v => /^[A-Z]{5}[0-9]{4}[A-Z]$/.test((v || "").trim().toUpperCase()),
       ifsc: v => /^[A-Z]{4}0[A-Z0-9]{6}$/.test((v || "").trim().toUpperCase()),
@@ -433,11 +443,12 @@
     };
 
     window.CAP_UI = {
-      map:null, capMarker:null, targetMarker:null, routeLine:null,
+      map:null, capMarker:null, targetMarker:null, routeLine:null, autoFollow:true, navUrl:"",
       initMapIfNeeded(ll=[19.3832,72.8311]){
         if(this.map || !window.L) return;
         this.map = L.map("map",{zoomControl:false}).setView(ll,14);
         L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19}).addTo(this.map);
+        this.map.on("dragstart zoomstart", () => { this.autoFollow = false; });
         this.capMarker = L.marker(ll).addTo(this.map);
         this.targetMarker = L.marker(ll).addTo(this.map);
         this.routeLine = L.polyline([], { color: "#0F6B63", weight: 5 }).addTo(this.map);
@@ -446,14 +457,14 @@
         this.initMapIfNeeded(fromLL);
         this.capMarker?.setLatLng(fromLL); this.targetMarker?.setLatLng(toLL);
         $("cap-nav-pill").classList.remove("hidden"); $("cap-nav-label").textContent = labelText;
-        $("btn-ext-nav").href = `https://www.google.com/maps/dir/?api=1&destination=${toLL[0]},${toLL[1]}&travelmode=driving`;
+        this.navUrl = `https://www.google.com/maps/dir/?api=1&destination=${toLL[0]},${toLL[1]}&travelmode=driving`;
         try {
           const d = await (await fetch(`https://router.project-osrm.org/route/v1/driving/${fromLL[1]},${fromLL[0]};${toLL[1]},${toLL[0]}?overview=full&geometries=geojson`)).json();
           if (d.routes?.[0]) {
             const km=(d.routes[0].distance/1000).toFixed(1), mins=Math.max(1,Math.round(d.routes[0].duration/60));
             $("cap-nav-eta").textContent=`${km} km • ${mins} min`;
             this.routeLine?.setLatLngs(d.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]));
-            this.map?.fitBounds(this.routeLine.getBounds(),{padding:[35,35]}); return;
+            if(this.autoFollow) this.map?.fitBounds(this.routeLine.getBounds(),{padding:[35,35]}); return;
           }
         } catch {}
         this.routeLine?.setLatLngs([fromLL, toLL]);
@@ -480,7 +491,8 @@
       ["duty","wallet","kyc","history","profile"].forEach(t => $(`tab-${t}`).onclick = () => ui.showTab(t));
       $("duty-bubble").onclick = () => ui.showTab("duty");
       $("btn-sos").onclick=()=>window.location.href="tel:112";
-      $("btn-gps").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];ui.initMapIfNeeded(ll);ui.map?.setView(ll,16);ui.capMarker?.setLatLng(ll);});
+      $("btn-gps").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{ui.autoFollow=true;const ll=[p.coords.latitude,p.coords.longitude];ui.initMapIfNeeded(ll);ui.map?.setView(ll,16);ui.capMarker?.setLatLng(ll);});
+      $("btn-ext-nav").onclick=()=>{ if(!ui.navUrl)return toast("Accept a ride first."); const w=window.open(ui.navUrl,"_blank","noopener"); if(!w) window.location.href=ui.navUrl; };
       $("btn-copy-cap-ref").onclick=()=>{ navigator.clipboard?.writeText($("cap-ref-code").value); toast("Captain referral code copied!"); };
       $("btn-cap-comp-ok").onclick=()=>$("cap-complete-modal").classList.add("hidden");
       $("btn-terms").onclick=()=>{ $("legal-title").textContent="Captain Terms & Conditions"; $("legal-body").innerHTML="1. Valid DL, RC, PAN and ID documents are mandatory to go online.<br>2. Commission and applicable GST are deducted on completed paid rides.<br>3. Bank payouts follow a 24-hour cooldown window.<br>4. Always follow traffic rules and verify OTP before starting a ride."; $("legal-modal").classList.remove("hidden"); };
@@ -523,33 +535,22 @@
         $("kyc-summary").textContent=`Uploaded: DL=${docs.dl?"OK":"No"}, RC=${docs.rc?"OK":"No"}, PAN=${docs.pan?"OK":"No"}, ID=${docs.aadhaar?"OK":"No"}`;
       }
 
-      function closeIncomingPopup() {
-        stopContinuousAlarm();
-        if (incTimer) { clearInterval(incTimer); incTimer = null; }
-        $("incoming-modal").classList.add("hidden");
-        pendingReq = null;
-      }
-
+      function closeIncomingPopup() { stopContinuousAlarm(); if (incTimer) { clearInterval(incTimer); incTimer = null; } $("incoming-modal").classList.add("hidden"); pendingReq = null; }
       function showIncomingPopup(id, d) {
         if (activeTrip || pendingReq?.id === id) return;
         pendingReq = { id, ...d };
-        $("inc-fare").textContent = `₹${d.fare}`;
-        $("inc-veh").textContent = d.vehicle || "Jhoomzy Auto";
-        $("inc-pickup").textContent = d.pickupName || "—";
-        $("inc-drop").textContent = d.dropName || "—";
+        $("inc-fare").textContent = `₹${d.fare}`; $("inc-veh").textContent = d.vehicle || "Jhoomzy Auto";
+        $("inc-pickup").textContent = d.pickupName || "—"; $("inc-drop").textContent = d.dropName || "—";
         let sec = 25; $("inc-timer").textContent = String(sec);
-        $("incoming-modal").classList.remove("hidden");
-        startContinuousAlarm();
+        $("incoming-modal").classList.remove("hidden"); startContinuousAlarm();
         if (incTimer) clearInterval(incTimer);
-        incTimer = setInterval(() => {
-          sec--; $("inc-timer").textContent = String(Math.max(0, sec));
-          if (sec <= 0) closeIncomingPopup();
-        }, 1000);
+        incTimer = setInterval(() => { sec--; $("inc-timer").textContent = String(Math.max(0, sec)); if (sec <= 0) closeIncomingPopup(); }, 1000);
       }
 
       async function acceptRideByData(id, d) {
         closeIncomingPopup();
         activeTrip = { id, ...d, status: "accepted" };
+        ui.autoFollow = true;
         await updateDoc(doc(db,"rides",id),{
           status:"accepted", driverId:user.uid, driverPhone:user.phoneNumber||user.email||"", driverName:user.displayName||"Captain",
           driverVehicleName:capVehName||d.vehicle||"Auto", driverVehicleNumber:capVehNum||"MH 48",
@@ -564,7 +565,7 @@
 
       $("btn-inc-accept").onclick = () => pendingReq && acceptRideByData(pendingReq.id, pendingReq);
       $("btn-inc-reject").onclick = async () => {
-        if (pendingReq) await updateDoc(doc(db,"rides",pendingReq.id),{ rejectedBy:arrayUnion(user.uid), status:"rejected" });
+        if (pendingReq) await updateDoc(doc(db,"rides",pendingReq.id),{ rejectedBy:arrayUnion(user.uid) });
         closeIncomingPopup();
       };
 
@@ -598,9 +599,10 @@
           });
           if(unsubPerf) unsubPerf();
           unsubPerf=onSnapshot(query(collection(db,"rides"),where("driverId","==",u.uid)),snap=>{
-            let gross=0, deduct=0, net=0, paidCount=0; const hist=[];
-            snap.forEach(s=>{
-              const d=s.data();
+            let gross=0, deduct=0, net=0, paidCount=0;
+            const rows=snap.docs.map(s=>s.data()).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+            const hist=[];
+            rows.forEach(d=>{
               if(d.status==="completed"&&d.paymentStatus==="paid"){
                 paidCount++;
                 const f=Number(d.fare||0), c=Number(d.commission??Math.round(f*cfg.commissionRate)), cg=Number(d.cgst??+(f*cfg.cgstRate).toFixed(2)), sg=Number(d.sgst??+(f*cfg.sgstRate).toFixed(2));
@@ -631,7 +633,13 @@
         }catch(e){ resetRecaptcha(); toast(e?.code==="auth/billing-not-enabled"?"Phone OTP needs billing. Use Email login.":(e.message||"OTP failed")); }finally{ $("btn-send-otp").disabled=false; }
       };
       $("btn-verify-otp").onclick=async()=>{ try{ const code=($("auth-otp").value||"").trim(); if(code.length<4||!confirmationResult)return toast("Enter valid OTP."); $("btn-verify-otp").disabled=true; const c=await confirmationResult.confirm(code); await saveUserProfile(c.user); }catch(e){ toast(e.message||"Invalid OTP"); }finally{ $("btn-verify-otp").disabled=false; } };
-      $("cap-qr-file").onchange=e=>{ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{ capQrDataUrl=String(ev.target?.result||""); $("cap-qr-preview").innerHTML=`<img src="${capQrDataUrl}" style="width:120px;height:120px;object-fit:contain;border-radius:10px;border:1px solid var(--border);" />`; }; r.readAsDataURL(f); };
+      $("cap-qr-file").onchange=async e=>{
+        const f=e.target.files?.[0]; if(!f)return;
+        try {
+          capQrDataUrl = await compressQrImage(f, 300);
+          $("cap-qr-preview").innerHTML=`<img src="${capQrDataUrl}" style="width:120px;height:120px;object-fit:contain;border-radius:10px;border:1px solid var(--border);" />`;
+        } catch { toast("QR image read failed"); }
+      };
       $("btn-save-upi").onclick=async()=>{ if(!user)return toast("Login first."); const upi=$("cap-upi-id").value.trim(); if(!upi&&!capQrDataUrl)return toast("Enter UPI ID or upload QR."); capUpiId=upi; await setDoc(doc(db,"captain_bank",user.uid),{captainId:user.uid,upiId:upi,qrDataUrl:capQrDataUrl,updatedAt:serverTimestamp()},{merge:true}); await alertCaptain("UPI / QR Saved","Rider will see this QR on completion."); };
       $("btn-save-bank").onclick=async()=>{
         if(!user)return; const holder=$("bank-holder").value.trim(), accountNo=$("bank-acct").value.replace(/\s+/g,""), ifsc=$("bank-ifsc").value.trim().toUpperCase();
@@ -675,7 +683,7 @@
         if(watchId)return;
         watchId=navigator.geolocation?.watchPosition(pos=>{
           const ll=[pos.coords.latitude,pos.coords.longitude]; capLastLL=ll;
-          ui.initMapIfNeeded(ll); ui.map?.setView(ll,15); ui.capMarker?.setLatLng(ll);
+          ui.initMapIfNeeded(ll); if(ui.autoFollow) ui.map?.setView(ll,15); ui.capMarker?.setLatLng(ll);
           setDoc(doc(db,"drivers_live",user.uid),{lat:ll[0],lng:ll[1],online:true,verified:true,updatedAt:serverTimestamp()},{merge:true});
           if(activeTrip){
             updateDoc(doc(db,"rides",activeTrip.id),{driverLat:ll[0],driverLng:ll[1]});
@@ -688,8 +696,7 @@
       $("btn-duty").onclick=async()=>{
         if(!kycVerified)return toast("KYC verification required.");
         online=!online; $("btn-duty").textContent=online?"Go Offline":"Go Online"; $("duty-status").textContent=online?"Online • Listening for ride alerts":"Offline";
-        $("duty-bubble").classList.toggle("hidden",!online);
-        $("bubble-txt").textContent = "ONLINE • Duty";
+        $("duty-bubble").classList.toggle("hidden",!online); $("bubble-txt").textContent="ONLINE • Duty";
         if(online){
           startLiveGpsTracking();
           unsubReqs=onSnapshot(query(collection(db,"rides"),where("status","==","searching")), async snap=>{
@@ -697,15 +704,11 @@
             for(const s of snap.docs){
               const d=s.data(); if((d.rejectedBy||[]).includes(user.uid))continue;
               count++;
-              if(!seenIds.has(s.id)){
-                seenIds.add(s.id);
-                await alertCaptain("New Ride Request",`${d.vehicle} • ₹${d.fare}`, true);
-                showIncomingPopup(s.id, d);
-              }
+              if(!seenIds.has(s.id)){ seenIds.add(s.id); await alertCaptain("New Ride Request",`${d.vehicle} • ₹${d.fare}`, true); showIncomingPopup(s.id, d); }
               const card=document.createElement("div"); card.className="req";
               card.innerHTML=`<strong>${d.vehicle} • ₹${d.fare}</strong><div style="font-size:12px;margin:4px 0">${d.pickupName} → ${d.dropName}</div><div style="display:flex;gap:8px"><button class="btn acc" type="button">Accept</button><button class="btn danger rej" type="button">Reject</button></div>`;
               card.querySelector(".acc").onclick=()=>acceptRideByData(s.id,d);
-              card.querySelector(".rej").onclick=()=>{ if(pendingReq?.id===s.id) closeIncomingPopup(); updateDoc(doc(db,"rides",s.id),{rejectedBy:arrayUnion(user.uid),status:"rejected"}); };
+              card.querySelector(".rej").onclick=()=>{ if(pendingReq?.id===s.id) closeIncomingPopup(); updateDoc(doc(db,"rides",s.id),{rejectedBy:arrayUnion(user.uid)}); };
               box.appendChild(card);
             }
             $("zone-demand").textContent=count>0?`Live Demand: ${count} ride request(s) nearby!`:"Live Demand: Watching MMR zones...";
@@ -720,7 +723,7 @@
       $("swipe-otp").addEventListener("change", async e=>{
         if(Number(e.target.value)<88||!activeTrip){ e.target.value="0"; return; }
         if($("otp-inp").value.trim()!==String(activeTrip.otp)){ e.target.value="0"; return toast("Wrong OTP!"); }
-        activeTrip.status="ongoing"; await updateDoc(doc(db,"rides",activeTrip.id),{status:"ongoing"});
+        activeTrip.status="ongoing"; ui.autoFollow=true; await updateDoc(doc(db,"rides",activeTrip.id),{status:"ongoing"});
         $("otp-section").classList.add("hidden"); $("complete-section").classList.remove("hidden");
         ui.setMapVisibility(true); ui.drawRoute([activeTrip.pickupLat,activeTrip.pickupLng],[activeTrip.dropLat,activeTrip.dropLng],"Heading to Destination");
         await alertCaptain("Ride Started","Follow route to Destination.");
