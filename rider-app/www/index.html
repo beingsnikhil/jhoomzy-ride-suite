@@ -19,11 +19,12 @@
     .tabs{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
     .tab-btn{border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:99px;padding:5px 8px;font-size:10.5px;font-weight:700;cursor:pointer}
     .tab-btn.active{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
-    .map-wrap{position:relative;flex:0 0 38dvh;min-height:210px;max-height:46dvh}
+    .map-wrap{position:relative;flex:0 0 36dvh;min-height:200px;max-height:44dvh}
     #map{height:100%;width:100%}
     .banner{position:absolute;top:10px;left:10px;right:10px;z-index:500;background:var(--ink);color:#fff;padding:10px 12px;border-radius:14px;display:flex;justify-content:space-between;align-items:center}
     .otp{background:var(--yellow);color:var(--ink);padding:3px 8px;border-radius:7px;font-size:11px;font-weight:800}
     .badge-ok{background:#DCFCE7;color:var(--ok);padding:3px 8px;border-radius:7px;font-size:10.5px;font-weight:800}
+    .badge-warn{background:#FEF3C7;color:#92400E;padding:3px 8px;border-radius:7px;font-size:10.5px;font-weight:800}
     .fabs{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;z-index:500}
     .fab{width:42px;height:42px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2);font-weight:800;font-size:11px;cursor:pointer}
     .fab.sos{background:var(--danger);color:#fff}
@@ -41,12 +42,13 @@
     .search-item small{display:block;color:var(--muted);font-size:10.5px}
     .chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px}
     .chip{flex-shrink:0;border:1px solid var(--border);background:#fff;border-radius:99px;padding:5px 11px;font-size:11.5px;font-weight:600;cursor:pointer}
-    .rides{display:grid;gap:7px;margin-bottom:10px}
+    .chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+    .rides{display:grid;gap:7px;margin-bottom:8px}
     .ride{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1.5px solid var(--border);border-radius:12px;cursor:pointer}
     .ride.active{border-color:var(--teal);background:#EDF7F6}
     .footer{display:flex;gap:8px;padding-bottom:6px}
     select{border:1px solid var(--border);border-radius:12px;padding:0 10px;background:var(--bg);font-weight:700;font-size:12px}
-    .btn{flex:1;height:42px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+    .btn{flex:1;height:42px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
     .btn:disabled{opacity:.45;cursor:not-allowed}
     .btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--border)}
     .btn.danger{background:var(--danger)}
@@ -54,7 +56,8 @@
     .inp{width:100%;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:8px;outline:none}
     .card{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
     .offer-card{background:linear-gradient(135deg,#0F6B63,#0B2524);color:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
-    .eta-pill{background:#EDF7F6;border:1px solid var(--teal);color:var(--teal);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800;margin-top:8px;display:flex;justify-content:space-between;align-items:center}
+    .eta-pill{background:#EDF7F6;border:1px solid var(--teal);color:var(--teal);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:800;margin-top:8px;display:flex;justify-content:space-between;align-items:center}
+    .veh-pill{background:#FFF8E1;border:1px solid #FDE68A;color:#78350F;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800;margin-top:6px;display:flex;justify-content:space-between;align-items:center}
     .stars{display:flex;justify-content:center;gap:8px;margin:10px 0}
     .star{font-size:26px;border:0;background:transparent;cursor:pointer;opacity:.35}
     .star.on{opacity:1}
@@ -75,28 +78,23 @@
       <img src="assets/icon.png" alt="Jhoomzy" style="width:54px;height:54px;border-radius:14px;margin:0 auto 8px;display:block;" />
       <h2>Jhoomzy Rider</h2>
       <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">1st ride 50% OFF • Email Login Recommended</p>
-
       <div class="auth-switch">
         <button id="mode-email" class="active" type="button">Email</button>
         <button id="mode-google" type="button">Google</button>
         <button id="mode-otp" type="button">OTP</button>
       </div>
-
       <input id="auth-name" class="inp" placeholder="Full Name (optional)" />
       <input id="auth-ref" class="inp" placeholder="Referral Code (Optional)" />
-
       <div id="auth-email-box">
         <input id="auth-email" class="inp" type="email" placeholder="Email" />
         <input id="auth-pass" class="inp" type="password" placeholder="Password (min 6 chars)" />
         <button id="btn-email-login" class="btn full" type="button">Login with Email</button>
         <button id="btn-email-signup" class="btn sec full" type="button" style="margin-top:8px;">Create Account</button>
       </div>
-
       <div id="auth-google-box" class="hidden">
         <button id="btn-google" class="btn full" type="button">Continue with Google</button>
-        <p style="font-size:11px;color:var(--muted);margin-top:8px;">WebView redirect disabled to avoid state errors. Use Email if popup closes.</p>
+        <p style="font-size:11px;color:var(--muted);margin-top:8px;">WebView redirect disabled. Use Email if popup closes.</p>
       </div>
-
       <div id="auth-otp-box" class="hidden">
         <div id="otp-step-phone">
           <div class="phone-row">
@@ -123,7 +121,8 @@
       <p id="pay-amount-lbl" style="font-size:26px;font-weight:800;color:var(--teal);margin:4px 0;">₹0</p>
       <p id="pay-upi-lbl" style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">Scan Captain GPay / PhonePe QR below</p>
       <div id="qr-box" style="display:flex;justify-content:center;margin:10px 0;"></div>
-      <a id="btn-upi-intent" class="btn full" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:8px;">Open GPay / PhonePe / UPI</a>
+      <input id="pay-utr" class="inp" placeholder="Optional UTR / Ref No. (for payment proof)" />
+      <a id="btn-upi-intent" class="btn full" style="margin-bottom:8px;">Open GPay / PhonePe / UPI</a>
       <button id="btn-gateway-pay" class="btn sec full" type="button" style="margin-bottom:8px;">Pay Online (Razorpay / Gateway)</button>
       <button id="btn-cash-done" class="btn sec full" type="button" style="margin-bottom:8px;">Paid Cash to Captain</button>
       <button id="btn-close-pay-only" class="btn sec full" type="button" style="border:0;">Close</button>
@@ -133,8 +132,8 @@
   <div id="complete-modal" class="modal hidden">
     <div class="modal-card">
       <span class="badge-ok">PAYMENT VERIFIED</span>
-      <h2 style="margin:8px 0 4px;">Thank You!</h2>
-      <p id="comp-summary" style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Ride &amp; payment complete.</p>
+      <h2 style="margin:8px 0 4px;">Ride Receipt</h2>
+      <div id="invoice-box" class="card" style="text-align:left;font-size:12px;margin:8px 0;"></div>
       <p style="font-size:12px;font-weight:700;">Rate your Captain</p>
       <div class="stars" id="stars-box">
         <button class="star on" type="button" data-v="1">★</button>
@@ -190,6 +189,7 @@
           </div>
           <div id="search-results" class="search-results hidden"></div>
         </div>
+
         <div class="chips">
           <button class="chip" type="button" data-lat="19.1197" data-lng="72.8464" data-n="Andheri West">Andheri</button>
           <button class="chip" type="button" data-lat="19.0544" data-lng="72.8402" data-n="Bandra West">Bandra</button>
@@ -198,6 +198,16 @@
           <button class="chip" type="button" data-lat="19.2183" data-lng="72.9781" data-n="Thane West">Thane</button>
           <button class="chip" type="button" data-lat="19.3735" data-lng="72.8152" data-n="Suncity, Vasai West">Vasai</button>
         </div>
+
+        <div class="chips">
+          <button id="opt-return" class="chip" type="button">Return Trip (+40%)</button>
+          <button id="opt-rain" class="chip" type="button">Peak / Rain (+15%)</button>
+          <button id="opt-parcel" class="chip" type="button">Parcel Mode</button>
+          <button id="btn-save-home" class="chip" type="button">Save Pickup as Home</button>
+        </div>
+
+        <input id="extra-note" class="inp" placeholder="Optional: Gate no., quick stop, or train-time target" />
+
         <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;">
           <span id="discount-badge" class="badge-ok">1st Ride 50% OFF applied</span>
           <span id="route-info" style="color:var(--teal);">— km</span>
@@ -212,10 +222,14 @@
       <div id="view-active" class="hidden">
         <div class="card">
           <strong id="act-title">Searching for Captain...</strong>
-          <p id="act-sub" style="font-size:12px;color:var(--muted);margin-top:4px;">We will show Captain arrival time &amp; distance here.</p>
+          <p id="act-sub" style="font-size:12px;color:var(--muted);margin-top:4px;">Live Captain location, ETA &amp; vehicle details appear here.</p>
           <div id="eta-box" class="eta-pill">
             <span id="eta-dist">Searching nearby...</span>
             <span id="eta-time">—</span>
+          </div>
+          <div id="veh-box" class="veh-pill hidden">
+            <span id="veh-name">Vehicle: —</span>
+            <span id="veh-number">—</span>
           </div>
           <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px;">
             <span id="act-driver">Captain: —</span>
@@ -223,6 +237,16 @@
           </div>
           <div id="otp-box" style="margin-top:8px;font-size:12.5px;font-weight:700;color:var(--teal);">Share OTP with Captain: <span id="act-otp">----</span></div>
           <div id="countdown-box" class="hidden" style="margin-top:8px;font-size:12px;color:var(--ok);font-weight:700;">Ride completed! Opening payment QR in <span id="comp-sec">10</span>s...</div>
+        </div>
+
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div style="font-size:12px;"><strong>In-Ride Audio / News Ticker</strong><div style="color:var(--muted);font-size:11px;">Muted by default (opt-in)</div></div>
+          <button id="btn-news-toggle" class="btn sec" type="button" style="flex:none;height:34px;padding:0 12px;font-size:11.5px;">Unmute</button>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <button id="btn-share-trip" class="btn sec" type="button">Share Live Trip</button>
+          <button id="btn-dispute" class="btn sec" type="button">Report Issue</button>
         </div>
         <div style="display:flex;gap:8px;">
           <button id="btn-open-pay-during" class="btn" type="button">Open Payment QR</button>
@@ -241,6 +265,10 @@
             <input id="rider-ref-code" class="inp" style="margin:0;" readonly value="JHMZ-RIDER" />
             <button id="btn-copy-ref" class="btn" type="button" style="flex:none;padding:0 14px;">Copy</button>
           </div>
+        </div>
+        <div class="card">
+          <strong>Saved Places</strong>
+          <div id="saved-places-list" style="font-size:12px;color:var(--muted);margin-top:6px;">No saved Home preset yet. Tap "Save Pickup as Home" on Ride screen.</div>
         </div>
       </div>
 
@@ -280,13 +308,11 @@
         notes.forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.value = freq;
+          osc.type = "sine"; osc.frequency.value = freq;
           gain.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.14);
           gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.25);
           osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.14);
-          osc.stop(ctx.currentTime + i * 0.14 + 0.26);
+          osc.start(ctx.currentTime + i * 0.14); osc.stop(ctx.currentTime + i * 0.14 + 0.26);
         });
       } catch {}
     }
@@ -320,10 +346,17 @@
 
     window.RIDER_UI = {
       pickup:[19.3832,72.8311], drop:[19.1197,72.8464], distKm:2.9, selected:"auto",
+      isReturn:false, isRain:false, isParcel:false,
       isFirstRide:true, activeRideId:null, lastCompletedRideId:null, lastRideData:null, ratingVal:5,
-      map:null, pM:null, dM:null, line:null, drvMarker:null, activeInput:"drop", searchAbort:null,
+      map:null, pM:null, dM:null, line:null, drvMarker:null, drvLine:null, activeInput:"drop", searchAbort:null,
       rides:[{id:"auto",name:"Jhoomzy Auto",base:25,per:13},{id:"bike",name:"Jhoomzy Bike",base:15,per:8},{id:"mini",name:"Jhoomzy Mini",base:45,per:16}],
-      baseFare(r){ return Math.round(r.base + r.per * this.distKm); },
+      baseFare(r){
+        let amt = r.base + r.per * this.distKm;
+        if (this.isParcel) amt *= 0.9;
+        if (this.isReturn) amt *= 1.4;
+        if (this.isRain) amt *= 1.15;
+        return Math.round(amt);
+      },
       finalFare(r){
         const raw = this.baseFare(r);
         if (!this.isFirstRide) return raw;
@@ -334,11 +367,23 @@
         $("discount-badge").classList.toggle("hidden", !this.isFirstRide);
         $("rides").innerHTML=this.rides.map(r=>{
           const bf=this.baseFare(r), ff=this.finalFare(r);
-          return `<div class="ride ${r.id===this.selected?"active":""}" data-id="${r.id}"><strong>${r.name}</strong><span>${this.isFirstRide?`<s style="color:var(--muted);font-size:11px;margin-right:4px">₹${bf}</s>`:""}<strong>₹${ff}</strong></span></div>`;
+          const lbl = this.isParcel ? `${r.name} (Parcel)` : r.name;
+          return `<div class="ride ${r.id===this.selected?"active":""}" data-id="${r.id}"><strong>${lbl}</strong><span>${this.isFirstRide?`<s style="color:var(--muted);font-size:11px;margin-right:4px">₹${bf}</s>`:""}<strong>₹${ff}</strong></span></div>`;
         }).join("");
         document.querySelectorAll(".ride").forEach(el=>el.onclick=()=>{this.selected=el.dataset.id;this.renderRides();});
         const cur=this.rides.find(r=>r.id===this.selected);
-        $("btn-book").textContent=`Book ${cur.name} (₹${this.finalFare(cur)})`;
+        $("btn-book").textContent=`Book ${this.isParcel?"Parcel":cur.name} (₹${this.finalFare(cur)})`;
+      },
+      renderSavedHome(){
+        try {
+          const h = JSON.parse(localStorage.getItem("jhoomzy_home") || "null");
+          $("saved-places-list").innerHTML = h
+            ? `<button id="btn-use-home" class="btn sec full" type="button" style="height:36px;font-size:12px;">Use Home: ${h.name}</button>`
+            : `No saved Home preset yet. Tap "Save Pickup as Home" on Ride screen.`;
+          $("btn-use-home")?.addEventListener("click", () => {
+            this.pickup = [h.lat, h.lng]; $("pickup").value = h.name; this.showSheet("view-ride"); this.calcRoute();
+          });
+        } catch {}
       },
       initMap(){
         if(this.map || !window.L) return;
@@ -347,6 +392,7 @@
         this.pM=L.marker(this.pickup,{draggable:true}).addTo(this.map).on("dragend",e=>{const p=e.target.getLatLng();this.pickup=[p.lat,p.lng];$("pickup").value=`Pin (${p.lat.toFixed(4)}, ${p.lng.toFixed(4)})`;this.calcRoute();});
         this.dM=L.marker(this.drop,{draggable:true}).addTo(this.map).on("dragend",e=>{const p=e.target.getLatLng();this.drop=[p.lat,p.lng];$("drop").value=`Pin (${p.lat.toFixed(4)}, ${p.lng.toFixed(4)})`;this.calcRoute();});
         this.line=L.polyline([this.pickup,this.drop],{color:"#0F6B63",weight:5}).addTo(this.map);
+        this.drvLine=L.polyline([],{color:"#FFC424",weight:4,dashArray:"8,8"}).addTo(this.map);
         this.map.on("click", e => {
           if(this.activeRideId) return;
           if(this.activeInput==="pickup"){ this.pickup=[e.latlng.lat,e.latlng.lng]; $("pickup").value=`Pinned (${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)})`; }
@@ -370,40 +416,26 @@
           .replace(/\bsec\b/gi, "sector")
           .replace(/\bopp\b/gi, "opposite");
 
-        const queries = Array.from(new Set([
-          raw,
-          expanded,
-          `${expanded} Vasai West`,
-          `${expanded} Mumbai`
-        ]));
-
-        const results = [];
-        const seen = new Set();
-        const baseLat = this.pickup?.[0] ?? 19.3832;
-        const baseLng = this.pickup?.[1] ?? 72.8311;
+        const queries = Array.from(new Set([raw, expanded, `${expanded} Vasai West`, `${expanded} Mumbai`]));
+        const results = [], seen = new Set();
+        const baseLat = this.pickup?.[0] ?? 19.3832, baseLng = this.pickup?.[1] ?? 72.8311;
 
         const pushRes = (lat, lng, title, sub) => {
           if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
           const dist = haversineKm(baseLat, baseLng, lat, lng);
           const key = `${lat.toFixed(3)},${lng.toFixed(3)},${title.toLowerCase()}`;
           if (seen.has(key)) return;
-          seen.add(key);
-          results.push({ lat, lng, title, sub, dist });
+          seen.add(key); results.push({ lat, lng, title, sub, dist });
         };
 
         for (const q of queries.slice(0, 3)) {
           try {
-            const r = await fetch(
-              `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&bbox=72.65,18.85,73.25,19.65&limit=6`,
-              { signal: ctrl.signal }
-            );
+            const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&bbox=72.65,18.85,73.25,19.65&limit=6`, { signal: ctrl.signal });
             if (r.ok) {
-              const j = await r.json();
-              for (const f of (j.features || [])) {
+              for (const f of ((await r.json()).features || [])) {
                 const [lon, lat] = f.geometry?.coordinates || [];
                 const p = f.properties || {};
-                const sub = [p.street, p.district, p.city || p.county, p.state].filter(Boolean).join(", ");
-                pushRes(+lat, +lon, p.name || p.street || q, sub || "Mumbai MMR");
+                pushRes(+lat, +lon, p.name || p.street || q, [p.street, p.district, p.city || p.county, p.state].filter(Boolean).join(", ") || "Mumbai MMR");
               }
             }
           } catch (err) { if (err?.name === "AbortError") return; }
@@ -411,34 +443,25 @@
 
         if (results.length < 4) {
           try {
-            const r = await fetch(
-              `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&viewbox=72.65,19.65,73.25,18.85&bounded=0&limit=8&q=${encodeURIComponent(expanded)}`,
-              { headers: { "Accept": "application/json" }, signal: ctrl.signal }
-            );
+            const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&viewbox=72.65,19.65,73.25,18.85&bounded=0&limit=8&q=${encodeURIComponent(expanded)}`, { headers: { "Accept": "application/json" }, signal: ctrl.signal });
             if (r.ok) {
-              const list = await r.json();
-              for (const it of (list || [])) {
+              for (const it of (await r.json() || [])) {
                 const a = it.address || {};
-                const title = it.name || a.road || a.suburb || it.display_name.split(",")[0];
-                const sub = [a.road, a.suburb || a.neighbourhood, a.city || a.town || a.county, a.state].filter(Boolean).join(", ");
-                pushRes(+it.lat, +it.lon, title, sub || "India");
+                pushRes(+it.lat, +it.lon, it.name || a.road || a.suburb || it.display_name.split(",")[0], [a.road, a.suburb || a.neighbourhood, a.city || a.town || a.county, a.state].filter(Boolean).join(", ") || "India");
               }
             }
           } catch (err) { if (err?.name === "AbortError") return; }
         }
 
         results.sort((a, b) => a.dist - b.dist);
-
         if (!results.length) {
           box.innerHTML = `<div class="search-item" data-pin="1"><strong>Use map pin for "${raw}"</strong><small>Exact POI nahi mila — map tap karke pin set karein.</small></div>`;
           box.classList.remove("hidden");
           box.querySelector("[data-pin]")?.addEventListener("click", () => {
             const c = this.map?.getCenter();
             const ll = c ? [c.lat, c.lng] : (which === "pickup" ? this.pickup : this.drop);
-            if (which === "pickup") { this.pickup = ll; $("pickup").value = expanded; }
-            else { this.drop = ll; $("drop").value = expanded; }
-            box.classList.add("hidden");
-            this.calcRoute();
+            if (which === "pickup") { this.pickup = ll; $("pickup").value = expanded; } else { this.drop = ll; $("drop").value = expanded; }
+            box.classList.add("hidden"); this.calcRoute();
           });
           return;
         }
@@ -450,19 +473,12 @@
           </div>`
         ).join("");
         box.classList.remove("hidden");
-
-        box.querySelectorAll(".search-item").forEach(el => {
-          el.addEventListener("click", () => {
-            const pick = results[Number(el.dataset.idx)];
-            if (!pick) return;
-            const ll = [pick.lat, pick.lng];
-            if (which === "pickup") { this.pickup = ll; $("pickup").value = pick.title; }
-            else { this.drop = ll; $("drop").value = pick.title; }
-            box.classList.add("hidden");
-            this.map?.setView(ll, 16);
-            this.calcRoute();
-          });
-        });
+        box.querySelectorAll(".search-item").forEach(el => el.addEventListener("click", () => {
+          const pick = results[Number(el.dataset.idx)]; if (!pick) return;
+          const ll = [pick.lat, pick.lng];
+          if (which === "pickup") { this.pickup = ll; $("pickup").value = pick.title; } else { this.drop = ll; $("drop").value = pick.title; }
+          box.classList.add("hidden"); this.map?.setView(ll, 16); this.calcRoute();
+        }));
       },
       showSheet(v){
         ["view-ride","view-active","view-offers","view-history","view-profile"].forEach(x=>$(x).classList.toggle("hidden",x!==v));
@@ -482,13 +498,13 @@
         const capName = rideData?.driverName || rideData?.driverPhone || gw.merchantName;
         const qrImg = rideData?.driverQrDataUrl || "";
         const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(capName)}&am=${amount}&cu=INR`;
-
         $("pay-amount-lbl").textContent = `₹${amount}`;
         $("pay-upi-lbl").textContent = `Paying ${capName} (${upiId})`;
+        $("pay-utr").value = "";
         $("btn-upi-intent").href = upiUrl;
         $("qr-box").innerHTML = qrImg
-          ? `<img src="${qrImg}" style="width:190px;height:190px;object-fit:contain;border-radius:12px;border:1.5px solid var(--teal);" />`
-          : `<img src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=${encodeURIComponent(upiUrl)}" style="width:185px;height:185px;border-radius:12px;border:1px solid var(--border);" />`;
+          ? `<img src="${qrImg}" style="width:185px;height:185px;object-fit:contain;border-radius:12px;border:1.5px solid var(--teal);" />`
+          : `<img src="https://api.qrserver.com/v1/create-qr-code/?size=185x185&data=${encodeURIComponent(upiUrl)}" style="width:180px;height:180px;border-radius:12px;border:1px solid var(--border);" />`;
         $("pay-modal").classList.remove("hidden");
       },
       async calcRoute(){
@@ -510,51 +526,47 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       const ui = window.RIDER_UI;
-      ui.initMap();
+      ui.initMap(); ui.renderSavedHome();
       $("tab-ride").onclick=()=>ui.showSheet(ui.activeRideId?"view-active":"view-ride");
-      $("tab-offers").onclick=()=>ui.showSheet("view-offers");
+      $("tab-offers").onclick=()=>{ ui.renderSavedHome(); ui.showSheet("view-offers"); };
       $("tab-history").onclick=()=>ui.showSheet("view-history");
       $("tab-profile").onclick=()=>ui.showSheet("view-profile");
       $("btn-sos").onclick=()=>window.location.href="tel:112";
       const useGpsPickup = () => navigator.geolocation?.getCurrentPosition(p=>{
         ui.pickup=[p.coords.latitude,p.coords.longitude];
         $("pickup").value=`GPS (${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)})`;
-        $("search-results").classList.add("hidden");
-        ui.calcRoute();
+        $("search-results").classList.add("hidden"); ui.calcRoute();
       },()=>toast("GPS permission needed"),{enableHighAccuracy:true,timeout:8000});
-      $("btn-gps").onclick=useGpsPickup;
-      $("btn-pickup-gps").onclick=useGpsPickup;
+      $("btn-gps").onclick=useGpsPickup; $("btn-pickup-gps").onclick=useGpsPickup;
       $("btn-pickup-clr").onclick=()=>{ $("pickup").value=""; $("pickup").focus(); ui.activeInput="pickup"; $("search-results").classList.add("hidden"); };
       $("btn-drop-clr").onclick=()=>{ $("drop").value=""; $("drop").focus(); ui.activeInput="drop"; $("search-results").classList.add("hidden"); };
-      $("pickup").onfocus=()=>ui.activeInput="pickup";
-      $("drop").onfocus=()=>ui.activeInput="drop";
+      $("pickup").onfocus=()=>ui.activeInput="pickup"; $("drop").onfocus=()=>ui.activeInput="drop";
       let st;
       $("pickup").oninput=e=>{ ui.activeInput="pickup"; clearTimeout(st); st=setTimeout(()=>ui.searchPlacesExact(e.target.value,"pickup"),220); };
       $("drop").oninput=e=>{ ui.activeInput="drop"; clearTimeout(st); st=setTimeout(()=>ui.searchPlacesExact(e.target.value,"drop"),220); };
-      document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{ $("search-results").classList.add("hidden"); ui.drop=[+c.dataset.lat,+c.dataset.lng];$("drop").value=c.dataset.n;ui.calcRoute();});
+      document.querySelectorAll(".chip[data-lat]").forEach(c=>c.onclick=()=>{ $("search-results").classList.add("hidden"); ui.drop=[+c.dataset.lat,+c.dataset.lng];$("drop").value=c.dataset.n;ui.calcRoute();});
+      $("opt-return").onclick=e=>{ ui.isReturn=!ui.isReturn; e.target.classList.toggle("on",ui.isReturn); ui.renderRides(); };
+      $("opt-rain").onclick=e=>{ ui.isRain=!ui.isRain; e.target.classList.toggle("on",ui.isRain); ui.renderRides(); };
+      $("opt-parcel").onclick=e=>{ ui.isParcel=!ui.isParcel; e.target.classList.toggle("on",ui.isParcel); ui.renderRides(); };
+      $("btn-save-home").onclick=()=>{ localStorage.setItem("jhoomzy_home", JSON.stringify({ name:$("pickup").value, lat:ui.pickup[0], lng:ui.pickup[1] })); toast("Home pickup saved!"); ui.renderSavedHome(); };
+      $("btn-news-toggle").onclick=e=>{ const muted = e.target.textContent==="Unmute"; e.target.textContent=muted?"Mute":"Unmute"; toast(muted?"In-ride news ticker enabled":"Muted"); };
+      $("btn-share-trip").onclick=()=>{
+        const d = ui.lastRideData || {};
+        const txt = `Jhoomzy Live Ride: ${d.pickupName||""} → ${d.dropName||""} | Vehicle: ${d.driverVehicleName||d.vehicle||""} (${d.driverVehicleNumber||"—"}) | Fare: ₹${d.fare||0}`;
+        if (navigator.share) navigator.share({ title:"Jhoomzy Live Trip", text:txt }).catch(()=>{});
+        else { navigator.clipboard?.writeText(txt); toast("Trip link/details copied to share!"); }
+      };
       $("btn-close-pay-only").onclick=()=>$("pay-modal").classList.add("hidden");
       $("btn-open-pay-during").onclick=()=>ui.openPaymentModal(Number($("act-fare").textContent.replace("₹","")||0), ui.lastRideData);
       $("btn-copy-ref").onclick=()=>{ navigator.clipboard?.writeText($("rider-ref-code").value); toast("Referral code copied!"); };
       $("btn-change-phone").onclick=()=>{ $("otp-step-code").classList.add("hidden"); $("otp-step-phone").classList.remove("hidden"); };
-
       const setAuthMode = m => {
-        $("mode-email").classList.toggle("active", m === "email");
-        $("mode-google").classList.toggle("active", m === "google");
-        $("mode-otp").classList.toggle("active", m === "otp");
-        $("auth-email-box").classList.toggle("hidden", m !== "email");
-        $("auth-google-box").classList.toggle("hidden", m !== "google");
-        $("auth-otp-box").classList.toggle("hidden", m !== "otp");
+        $("mode-email").classList.toggle("active", m === "email"); $("mode-google").classList.toggle("active", m === "google"); $("mode-otp").classList.toggle("active", m === "otp");
+        $("auth-email-box").classList.toggle("hidden", m !== "email"); $("auth-google-box").classList.toggle("hidden", m !== "google"); $("auth-otp-box").classList.toggle("hidden", m !== "otp");
       };
-      $("mode-email").onclick = () => setAuthMode("email");
-      $("mode-google").onclick = () => setAuthMode("google");
-      $("mode-otp").onclick = () => setAuthMode("otp");
-
-      document.querySelectorAll(".star").forEach(stEl=>stEl.onclick=()=>{
-        ui.ratingVal=+stEl.dataset.v;
-        document.querySelectorAll(".star").forEach(x=>x.classList.toggle("on",+x.dataset.v<=ui.ratingVal));
-      });
-      ui.renderRides();
-      ui.calcRoute();
+      $("mode-email").onclick = () => setAuthMode("email"); $("mode-google").onclick = () => setAuthMode("google"); $("mode-otp").onclick = () => setAuthMode("otp");
+      document.querySelectorAll(".star").forEach(stEl=>stEl.onclick=()=>{ ui.ratingVal=+stEl.dataset.v; document.querySelectorAll(".star").forEach(x=>x.classList.toggle("on",+x.dataset.v<=ui.ratingVal)); });
+      ui.renderRides(); ui.calcRoute();
     });
   </script>
   <script type="module">
@@ -565,61 +577,28 @@
     try {
       const ui = window.RIDER_UI;
       const app = initializeApp(window.JHOOMZY_FIREBASE_CONFIG);
-      const auth = getAuth(app);
-      const db = getFirestore(app);
-      const googleProvider = new GoogleAuthProvider();
+      const auth = getAuth(app), db = getFirestore(app), googleProvider = new GoogleAuthProvider();
       let user=null, confirmationResult=null, recaptchaVerifier=null, unsubRide=null, unsubHist=null, payPopupTimer=null, payPopupStarted=false;
 
-      function resetRecaptcha() {
-        try { recaptchaVerifier?.clear?.(); } catch {}
-        recaptchaVerifier = null;
-        const el = $("recaptcha-container");
-        if (el) el.innerHTML = "";
-      }
-
-      function ensureRecaptcha() {
-        resetRecaptcha();
-        recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
-        return recaptchaVerifier;
-      }
-
+      function resetRecaptcha() { try { recaptchaVerifier?.clear?.(); } catch {} recaptchaVerifier = null; const el=$("recaptcha-container"); if(el) el.innerHTML=""; }
+      function ensureRecaptcha() { resetRecaptcha(); recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" }); return recaptchaVerifier; }
       async function saveUserProfile(u, fallbackRole="rider") {
-        await setDoc(doc(db,"users",u.uid),{
-          name: $("auth-name").value.trim() || u.displayName || "Rider",
-          role: fallbackRole,
-          email: u.email || "",
-          phone: u.phoneNumber || "",
-          referredBy: $("auth-ref").value.trim() || null,
-          updatedAt: serverTimestamp()
-        },{ merge: true });
+        await setDoc(doc(db,"users",u.uid),{ name:$("auth-name").value.trim()||u.displayName||"Rider", role:fallbackRole, email:u.email||"", phone:u.phoneNumber||"", referredBy:$("auth-ref").value.trim()||null, updatedAt:serverTimestamp() },{merge:true});
       }
-
       function startPaymentQrCountdown(rideId, data){
-        if (payPopupStarted) return;
-        payPopupStarted = true;
-        $("countdown-box").classList.remove("hidden");
-        let sec = 10;
-        $("comp-sec").textContent = String(sec);
+        if (payPopupStarted) return; payPopupStarted = true;
+        $("countdown-box").classList.remove("hidden"); let sec = 10; $("comp-sec").textContent = String(sec);
         notifyAll("Ride Completed", "Opening Captain payment QR in 10 seconds...", "success");
         payPopupTimer = setInterval(() => {
-          sec--;
-          $("comp-sec").textContent = String(Math.max(0, sec));
-          if (sec <= 0) {
-            clearInterval(payPopupTimer);
-            $("countdown-box").classList.add("hidden");
-            ui.lastCompletedRideId = rideId;
-            ui.openPaymentModal(data.fare, data);
-          }
+          sec--; $("comp-sec").textContent = String(Math.max(0, sec));
+          if (sec <= 0) { clearInterval(payPopupTimer); $("countdown-box").classList.add("hidden"); ui.lastCompletedRideId = rideId; ui.openPaymentModal(data.fare, data); }
         }, 1000);
       }
 
       onAuthStateChanged(auth, u => {
         user = u;
-        if (!u) {
-          $("auth-modal").classList.remove("hidden");
-          $("otp-step-code").classList.add("hidden");
-          $("otp-step-phone").classList.remove("hidden");
-        } else {
+        if (!u) { $("auth-modal").classList.remove("hidden"); $("otp-step-code").classList.add("hidden"); $("otp-step-phone").classList.remove("hidden"); }
+        else {
           $("auth-modal").classList.add("hidden");
           $("prof-email").textContent = u.email || u.phoneNumber || "Verified Account";
           $("prof-name").textContent = u.displayName || (u.phoneNumber || u.email || "Rider").split("@")[0];
@@ -629,84 +608,58 @@
           unsubHist = onSnapshot(query(collection(db,"rides"), where("riderId","==",u.uid), orderBy("createdAt","desc")), snap => {
             const items=[]; let completedCount=0;
             snap.forEach(s=>{
-              const d=s.data();
-              if(d.status==="completed") completedCount++;
+              const d=s.data(); if(d.status==="completed") completedCount++;
               items.push(`<div class="card"><strong>${d.vehicle} • ₹${d.fare}</strong><div style="font-size:11.5px;color:var(--muted)">${d.pickupName} → ${d.dropName} • ${d.status.toUpperCase()} • ${d.paymentStatus||"pending"}</div></div>`);
             });
-            ui.isFirstRide = completedCount === 0;
-            ui.renderRides();
+            ui.isFirstRide = completedCount === 0; ui.renderRides();
             $("history-list").innerHTML = items.join("") || "No rides yet.";
           }, ()=>{});
         }
       });
 
-      $("btn-google").onclick = async () => {
-        try {
-          const cred = await signInWithPopup(auth, googleProvider);
-          await saveUserProfile(cred.user, "rider");
-          await notifyAll("Google Login Success", "50% OFF unlocked for your 1st ride!", "success");
-        } catch (e) {
-          toast(e?.message || "Google popup failed in WebView. Please use Email login.");
-        }
-      };
-
-      $("btn-email-login").onclick = async () => {
-        try {
-          const cred = await signInWithEmailAndPassword(auth, $("auth-email").value.trim(), $("auth-pass").value);
-          await saveUserProfile(cred.user, "rider");
-        } catch (e) { toast(e.message || "Email login failed"); }
-      };
-
-      $("btn-email-signup").onclick = async () => {
-        try {
-          const cred = await createUserWithEmailAndPassword(auth, $("auth-email").value.trim(), $("auth-pass").value);
-          await saveUserProfile(cred.user, "rider");
-          await notifyAll("Account Created", "50% OFF unlocked for your 1st ride!", "success");
-        } catch (e) { toast(e.message || "Signup failed"); }
-      };
-
+      $("btn-google").onclick = async () => { try { const c = await signInWithPopup(auth, googleProvider); await saveUserProfile(c.user); await notifyAll("Login Success","50% OFF unlocked!","success"); } catch (e) { toast(e?.message||"Use Email login."); } };
+      $("btn-email-login").onclick = async () => { try { const c = await signInWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value); await saveUserProfile(c.user); } catch (e) { toast(e.message||"Login failed"); } };
+      $("btn-email-signup").onclick = async () => { try { const c = await createUserWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value); await saveUserProfile(c.user); await notifyAll("Account Created","50% OFF unlocked!","success"); } catch (e) { toast(e.message||"Signup failed"); } };
       $("btn-send-otp").onclick = async () => {
         try {
-          const cc = ($("auth-cc").value || "+91").trim();
-          const digits = ($("auth-phone").value || "").replace(/\D/g, "");
-          if (digits.length !== 10) return toast("Enter valid 10-digit mobile number.");
-          const fullPhone = `${cc.startsWith("+") ? cc : "+" + cc}${digits}`;
+          const cc=($("auth-cc").value||"+91").trim(), digits=($("auth-phone").value||"").replace(/\D/g,"");
+          if (digits.length!==10) return toast("Enter valid 10-digit mobile number.");
+          const fullPhone = `${cc.startsWith("+")?cc:"+"+cc}${digits}`;
           $("btn-send-otp").disabled = true;
           confirmationResult = await signInWithPhoneNumber(auth, fullPhone, ensureRecaptcha());
-          $("otp-sent-lbl").textContent = `OTP sent to ${fullPhone}`;
-          $("otp-step-phone").classList.add("hidden");
-          $("otp-step-code").classList.remove("hidden");
-          toast("OTP sent!");
-        } catch (e) {
-          resetRecaptcha();
-          toast(e?.code === "auth/billing-not-enabled" ? "Phone OTP needs billing. Use Email login." : (e.message || "OTP send failed"));
-        } finally {
-          $("btn-send-otp").disabled = false;
-        }
+          $("otp-sent-lbl").textContent = `OTP sent to ${fullPhone}`; $("otp-step-phone").classList.add("hidden"); $("otp-step-code").classList.remove("hidden"); toast("OTP sent!");
+        } catch (e) { resetRecaptcha(); toast(e?.code==="auth/billing-not-enabled"?"Phone OTP needs billing. Use Email login.":(e.message||"OTP failed")); }
+        finally { $("btn-send-otp").disabled = false; }
       };
-
       $("btn-verify-otp").onclick = async () => {
         try {
-          const code = ($("auth-otp").value || "").trim();
-          if (code.length < 4 || !confirmationResult) return toast("Enter valid OTP.");
-          $("btn-verify-otp").disabled = true;
-          const cred = await confirmationResult.confirm(code);
-          await saveUserProfile(cred.user, "rider");
-          await notifyAll("Mobile Verified", "50% OFF unlocked for your 1st ride!", "success");
-        } catch (e) { toast(e.message || "Invalid OTP"); }
-        finally { $("btn-verify-otp").disabled = false; }
+          const code=($("auth-otp").value||"").trim(); if (code.length<4||!confirmationResult) return toast("Enter valid OTP.");
+          $("btn-verify-otp").disabled = true; const c = await confirmationResult.confirm(code); await saveUserProfile(c.user);
+        } catch (e) { toast(e.message||"Invalid OTP"); } finally { $("btn-verify-otp").disabled = false; }
       };
-
       $("btn-logout").onclick=()=>signOut(auth);
       $("btn-save-prof").onclick=async()=>{ if(!user)return; await setDoc(doc(db,"users",user.uid),{emergencyPhone:$("prof-phone").value.trim()},{merge:true}); toast("Profile saved"); };
 
+      $("btn-dispute").onclick = async () => {
+        if (!user || !ui.activeRideId) return toast("No active ride.");
+        await addDoc(collection(db,"support_tickets"),{ rideId:ui.activeRideId, riderId:user.uid, issue:"Rider reported trip issue", createdAt:serverTimestamp() });
+        toast("Support ticket created for Ride #" + ui.activeRideId.slice(0,6));
+      };
+
       async function finalizePaid(method, extra = {}) {
-        const rideId = ui.activeRideId || ui.lastCompletedRideId;
-        if (rideId) await updateDoc(doc(db,"rides",rideId),{paymentStatus:"paid",paymentCollected:method,...extra});
+        const rideId = ui.activeRideId || ui.lastCompletedRideId, utr = $("pay-utr").value.trim();
+        const d = ui.lastRideData || {};
+        if (rideId) await updateDoc(doc(db,"rides",rideId),{paymentStatus:"paid",paymentCollected:method,paymentUtr:utr||null,...extra});
         $("pay-modal").classList.add("hidden");
-        $("comp-summary").textContent = `Paid ₹${ui.lastRideData?.fare || 0} via ${method}.`;
+        $("invoice-box").innerHTML = `
+          <div><strong>Route:</strong> ${d.pickupName||""} → ${d.dropName||""}</div>
+          <div><strong>Vehicle:</strong> ${d.driverVehicleName||d.vehicle||""} (${d.driverVehicleNumber||"—"})</div>
+          <div><strong>Fare Paid:</strong> ₹${d.fare||0} via ${method}</div>
+          <div><strong>GST (CGST+SGST):</strong> ₹${((d.cgst||0)+(d.sgst||0)).toFixed(2)}</div>
+          ${utr?`<div><strong>UTR Ref:</strong> ${utr}</div>`:""}
+        `;
         $("complete-modal").classList.remove("hidden");
-        await notifyAll("Payment Verified", `Thanks for riding with Jhoomzy!`, "success");
+        await notifyAll("Payment Verified", `Receipt ready!`, "success");
       }
 
       $("btn-gateway-pay").onclick = async () => {
@@ -714,16 +667,11 @@
         const gw = window.JHOOMZY_PAYMENT_GATEWAY || {};
         if (window.Razorpay && gw.keyId && !gw.keyId.includes("REPLACE_WITH_YOUR_KEY")) {
           const rzp = new window.Razorpay({
-            key: gw.keyId, amount: amt * 100, currency: "INR",
-            name: gw.merchantName || "Jhoomzy", description: `Ride #${ui.activeRideId || ui.lastCompletedRideId || ""}`,
+            key: gw.keyId, amount: amt * 100, currency: "INR", name: gw.merchantName || "Jhoomzy", description: `Ride #${ui.activeRideId || ui.lastCompletedRideId || ""}`,
             handler: async (resp) => await finalizePaid("Online Gateway", { gatewayPaymentId: resp.razorpay_payment_id })
-          });
-          rzp.open();
-        } else {
-          await finalizePaid("UPI Intent / QR");
-        }
+          }); rzp.open();
+        } else { await finalizePaid("UPI Intent / QR"); }
       };
-
       $("btn-cash-done").onclick = () => finalizePaid("Cash");
 
       $("btn-book").onclick=async()=>{
@@ -731,62 +679,57 @@
         $("search-results").classList.add("hidden");
         const cur=ui.rides.find(r=>r.id===ui.selected), otp=String(Math.floor(1000+Math.random()*9000)), f=ui.finalFare(cur);
         const cfg = window.JHOOMZY_TAX_AND_COMMISSION || {commissionRate:0.15,cgstRate:0.025,sgstRate:0.025};
-        const commission = Math.round(f * cfg.commissionRate);
-        const cgst = +(f * cfg.cgstRate).toFixed(2);
-        const sgst = +(f * cfg.sgstRate).toFixed(2);
+        const commission=Math.round(f*cfg.commissionRate), cgst=+(f*cfg.cgstRate).toFixed(2), sgst=+(f*cfg.sgstRate).toFixed(2);
         const ref=await addDoc(collection(db,"rides"),{
-          riderId:user.uid, riderPhone:user.phoneNumber || user.email || "", pickupName:$("pickup").value, dropName:$("drop").value,
+          riderId:user.uid, riderPhone:user.phoneNumber||user.email||"", pickupName:$("pickup").value, dropName:$("drop").value,
           pickupLat:ui.pickup[0], pickupLng:ui.pickup[1], dropLat:ui.drop[0], dropLng:ui.drop[1],
-          vehicle:cur.name, fare:f, commission, cgst, sgst, netEarning:+(f-commission-cgst-sgst).toFixed(2),
-          firstRideDiscountApplied: ui.isFirstRide, payment:$("pay-mode").value, paymentStatus:"pending", otp, status:"searching",
-          driverId:null, driverPhone:null, driverUpiId:null, driverQrDataUrl:null, rejectedBy:[], createdAt:serverTimestamp()
+          vehicle:ui.isParcel?`${cur.name} (Parcel)`:cur.name, extraNote:$("extra-note").value.trim(),
+          returnTrip:ui.isReturn, peakSurge:ui.isRain, parcelMode:ui.isParcel,
+          fare:f, commission, cgst, sgst, netEarning:+(f-commission-cgst-sgst).toFixed(2),
+          firstRideDiscountApplied:ui.isFirstRide, payment:$("pay-mode").value, paymentStatus:"pending", otp, status:"searching",
+          driverId:null, driverPhone:null, driverName:null, driverVehicleName:null, driverVehicleNumber:null, driverUpiId:null, driverQrDataUrl:null, rejectedBy:[], createdAt:serverTimestamp()
         });
         ui.activeRideId=ref.id; payPopupStarted=false;
         $("act-otp").textContent=otp; $("trip-otp").textContent=otp; $("trip-fare-lbl").textContent=`₹${f}`; $("act-fare").textContent=`₹${f}`;
-        $("eta-dist").textContent = "Finding closest Captain...";
-        $("eta-time").textContent = "~3-8 mins";
+        $("eta-dist").textContent="Finding closest Captain..."; $("eta-time").textContent="~3-8 mins"; $("veh-box").classList.add("hidden");
         ui.showSheet("view-active"); $("trip-banner").classList.remove("hidden");
         await notifyAll("Ride Booked", "Searching nearby verified Captains...");
 
         if(unsubRide) unsubRide();
         unsubRide=onSnapshot(doc(db,"rides",ref.id), async snap=>{
-          const d=snap.data(); if(!d)return;
-          ui.lastRideData = d;
+          const d=snap.data(); if(!d)return; ui.lastRideData = d;
           $("act-fare").textContent=`₹${d.fare}`; $("trip-status").textContent=d.status.toUpperCase();
-          $("act-driver").textContent=d.driverPhone?`Captain: ${d.driverPhone}`:"Captain: —";
-          $("otp-box").classList.toggle("hidden", d.status !== "searching" && d.status !== "accepted");
-
+          $("act-driver").textContent=d.driverName?`Captain: ${d.driverName} (${d.driverPhone||""})`:(d.driverPhone?`Captain: ${d.driverPhone}`:"Captain: —");
+          $("otp-box").classList.toggle("hidden", d.status!=="searching" && d.status!=="accepted");
+          if (d.driverVehicleName || d.driverVehicleNumber) {
+            $("veh-name").textContent = `Vehicle: ${d.driverVehicleName||d.vehicle}`;
+            $("veh-number").textContent = d.driverVehicleNumber||"—";
+            $("veh-box").classList.remove("hidden");
+          }
           if (d.driverLat && d.driverLng) {
-            const distToPickup = haversineKm(d.driverLat, d.driverLng, d.pickupLat || ui.pickup[0], d.pickupLng || ui.pickup[1]);
-            const mins = Math.max(1, Math.round(distToPickup * 2.5));
-            $("eta-dist").textContent = `${distToPickup.toFixed(1)} km away`;
-            $("eta-time").textContent = d.status === "ongoing" ? "On trip" : `in ~${mins} min${mins>1?"s":""}`;
+            const tLat = d.status==="ongoing"?(d.dropLat||ui.drop[0]):(d.pickupLat||ui.pickup[0]);
+            const tLng = d.status==="ongoing"?(d.dropLng||ui.drop[1]):(d.pickupLng||ui.pickup[1]);
+            const distKm = haversineKm(d.driverLat, d.driverLng, tLat, tLng);
+            const mins = Math.max(1, Math.round(distKm * 2.5));
+            $("eta-dist").textContent = d.status==="ongoing"?`${distKm.toFixed(1)} km to drop`:`${distKm.toFixed(1)} km away`;
+            $("eta-time").textContent = d.status==="ongoing"?`Drop in ~${mins} min`:`Arriving in ~${mins} min`;
             if (ui.map) {
               if(!ui.drvMarker) ui.drvMarker=L.circleMarker([d.driverLat,d.driverLng],{radius:9,color:"#FFC424",fillColor:"#0B2524",fillOpacity:1}).addTo(ui.map);
               else ui.drvMarker.setLatLng([d.driverLat,d.driverLng]);
-              if(d.status==="ongoing") ui.map.setView([d.driverLat,d.driverLng], 16);
+              ui.drvLine?.setLatLngs([[d.driverLat, d.driverLng], [tLat, tLng]]);
+              ui.map.setView([d.driverLat,d.driverLng], 15);
             }
-          } else if (d.status === "accepted") {
-            $("eta-dist").textContent = "Captain accepted";
-            $("eta-time").textContent = "Arriving shortly";
-          }
-
-          if (d.status === "completed" && d.paymentStatus !== "paid") {
-            $("act-title").textContent = "Ride Completed!";
-            startPaymentQrCountdown(ref.id, d);
-          }
-          if(d.status==="cancelled"){ ui.activeRideId=null; $("trip-banner").classList.add("hidden"); ui.showSheet("view-ride"); }
+          } else if (d.status==="accepted") { $("act-title").textContent="Captain is on the way!"; $("eta-dist").textContent="Captain accepted"; $("eta-time").textContent="Arriving shortly"; }
+          if (d.status==="ongoing") $("act-title").textContent="On the way to destination";
+          if (d.status==="completed" && d.paymentStatus!=="paid") { $("act-title").textContent="Ride Completed!"; startPaymentQrCountdown(ref.id, d); }
+          if (d.status==="cancelled") { ui.activeRideId=null; $("trip-banner").classList.add("hidden"); ui.showSheet("view-ride"); }
         });
       };
-
       $("btn-cancel").onclick=()=>ui.activeRideId&&updateDoc(doc(db,"rides",ui.activeRideId),{status:"cancelled"});
       $("btn-submit-rating").onclick=async()=>{
         if(ui.lastCompletedRideId) await updateDoc(doc(db,"rides",ui.lastCompletedRideId),{rating:ui.ratingVal});
-        $("complete-modal").classList.add("hidden");
-        $("trip-banner").classList.add("hidden");
-        ui.activeRideId = null;
-        ui.showSheet("view-ride");
-        await notifyAll("Feedback Saved",`Thanks for rating ${ui.ratingVal}★`, "success");
+        $("complete-modal").classList.add("hidden"); $("trip-banner").classList.add("hidden"); ui.activeRideId=null; ui.showSheet("view-ride");
+        await notifyAll("Feedback Saved",`Thanks for rating ${ui.ratingVal}★`,"success");
       };
     } catch (err) { toast(`Init error: ${err.message}`); }
   </script>
