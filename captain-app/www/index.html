@@ -11,6 +11,8 @@
     html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
     .hidden{display:none!important}
     .app{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto;background:var(--surface);overflow:hidden}
+    .welcome-splash{position:fixed;inset:0;background:linear-gradient(155deg,#0F1E3A,#0F6B63 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:5000;transition:opacity .45s ease}
+    .welcome-splash.fade{opacity:0;pointer-events:none}
     .hdr{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--border);background:#fff;z-index:500}
     .brand{display:flex;align-items:center;gap:8px}
     .brand img{width:34px;height:34px;border-radius:10px;object-fit:cover}
@@ -19,7 +21,7 @@
     .tabs{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
     .tab-btn{border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:99px;padding:5px 8px;font-size:10.5px;font-weight:700;cursor:pointer}
     .tab-btn.active{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
-    .map-wrap{position:relative;flex:0 0 42dvh;min-height:230px;max-height:50dvh}
+    .map-wrap{position:relative;flex:0 0 40dvh;min-height:220px;max-height:48dvh}
     #map{height:100%;width:100%}
     .nav-pill{position:absolute;top:10px;left:10px;right:10px;z-index:500;background:var(--ink);color:#fff;padding:8px 12px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700}
     .badge-ok{background:#DCFCE7;color:var(--ok);padding:3px 8px;border-radius:7px;font-size:10.5px;font-weight:800}
@@ -27,7 +29,7 @@
     .fabs{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;z-index:500}
     .fab{width:42px;height:42px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2);font-weight:800;font-size:11px;cursor:pointer}
     .fab.sos{background:var(--danger);color:#fff}
-    .sheet{flex:1 1 auto;min-height:0;background:#fff;border-top-left-radius:22px;border-top-right-radius:22px;padding:12px 14px 28px;box-shadow:0 -10px 30px rgba(11,37,36,.14);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;z-index:600}
+    .sheet{flex:1 1 auto;min-height:0;background:#fff;border-top-left-radius:22px;border-top-right-radius:22px;padding:12px 14px 36px;box-shadow:0 -10px 30px rgba(11,37,36,.14);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;z-index:600}
     .sheet.full-page{border-radius:0;box-shadow:none}
     .btn{flex:1;height:42px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
     .btn:disabled{opacity:.45;cursor:not-allowed}
@@ -39,11 +41,11 @@
     .offer-card{background:linear-gradient(135deg,#0F1E3A,#0F6B63);color:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
     .req{background:#EDF7F6;border:1.5px solid var(--teal);border-radius:14px;padding:12px;margin-bottom:8px}
     .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
-    .stat{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center}
+    .stat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center}
     .stat strong{font-size:14px;display:block;color:var(--teal)}
     .stat small{font-size:10px;color:var(--muted)}
     .kyc-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
-    .modal{position:fixed;inset:0;background:rgba(11,37,36,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
+    .modal{position:fixed;inset:0;background:rgba(11,37,36,.82);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
     .modal-card{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:20px;text-align:center;max-height:90dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
     .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:700;z-index:3000;max-width:92vw;text-align:center}
     .phone-row{display:flex;gap:6px;margin-bottom:8px}
@@ -59,9 +61,47 @@
     .swipe-wrap.complete .swipe-input::-webkit-slider-thumb{background:var(--ok)}
     .bar-bg{height:8px;background:#DCE6E4;border-radius:99px;overflow:hidden;margin-top:6px}
     .bar-fill{height:100%;background:var(--teal);width:0%;transition:width .3s}
+
+    /* Floating Duty Bubble (stays visible even when navigating back to other tabs) */
+    .duty-bubble{position:fixed;right:14px;bottom:22px;z-index:1800;background:var(--teal);color:#fff;border:2px solid #fff;border-radius:99px;padding:10px 14px;font-size:12px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.3);display:flex;align-items:center;gap:6px;cursor:pointer}
+    .duty-bubble .dot{width:9px;height:9px;border-radius:50%;background:var(--yellow);animation:pulse 1.2s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+    /* Rapido-style Full Incoming Ride Popup */
+    .incoming-ring{background:linear-gradient(135deg,#0B2524,#0F6B63);color:#fff;border:3px solid var(--yellow)}
   </style>
 </head>
 <body>
+  <div id="welcome-splash" class="welcome-splash">
+    <img src="assets/icon.png" alt="Jhoomzy" style="width:82px;height:82px;border-radius:22px;box-shadow:0 12px 30px rgba(0,0,0,.3);margin-bottom:14px;" />
+    <h1 style="font-size:26px;margin-bottom:6px;">Welcome Captain!</h1>
+    <p id="splash-greeting" style="font-size:14px;opacity:.92;margin-bottom:18px;">High earnings, fast payouts &amp; full control.</p>
+    <button id="btn-enter-app" class="btn" type="button" style="flex:none;padding:0 28px;background:var(--yellow);color:var(--ink);">Start Shift →</button>
+  </div>
+
+  <!-- Floating Duty Bubble -->
+  <button id="duty-bubble" class="duty-bubble hidden" type="button">
+    <span class="dot"></span>
+    <span id="bubble-txt">ONLINE • Duty</span>
+  </button>
+
+  <!-- Rapido-style Fullscreen Incoming Ride Popup (Continuous Alarm Sound) -->
+  <div id="incoming-modal" class="modal hidden" style="z-index:2500;">
+    <div class="modal-card incoming-ring">
+      <span class="badge-ok" style="background:var(--yellow);color:var(--ink);">NEW RIDE REQUEST • <span id="inc-timer">25</span>s</span>
+      <h2 id="inc-fare" style="font-size:32px;margin:8px 0 4px;">₹0</h2>
+      <p id="inc-veh" style="font-size:13px;font-weight:700;opacity:.92;margin-bottom:10px;">Jhoomzy Auto</p>
+      <div style="background:rgba(255,255,255,.12);border-radius:14px;padding:12px;text-align:left;font-size:13px;margin-bottom:14px;">
+        <div><strong>Pickup:</strong> <span id="inc-pickup">—</span></div>
+        <div style="margin-top:6px;"><strong>Drop:</strong> <span id="inc-drop">—</span></div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button id="btn-inc-reject" class="btn danger" type="button" style="height:48px;font-size:14px;">Reject</button>
+        <button id="btn-inc-accept" class="btn" type="button" style="height:48px;font-size:14px;background:var(--yellow);color:var(--ink);">ACCEPT RIDE</button>
+      </div>
+    </div>
+  </div>
+
   <div id="auth-modal" class="modal hidden">
     <div class="modal-card">
       <img src="assets/icon.png" alt="Jhoomzy" style="width:54px;height:54px;border-radius:14px;margin:0 auto 8px;display:block;" />
@@ -112,6 +152,14 @@
     </div>
   </div>
 
+  <div id="legal-modal" class="modal hidden">
+    <div class="modal-card" style="text-align:left;">
+      <h2 id="legal-title" style="margin-bottom:8px;">Terms &amp; Conditions</h2>
+      <div id="legal-body" style="font-size:12px;line-height:1.5;color:var(--muted);margin-bottom:12px;"></div>
+      <button id="btn-close-legal" class="btn full" type="button">Close</button>
+    </div>
+  </div>
+
   <div class="app">
     <header class="hdr">
       <div class="brand">
@@ -122,7 +170,7 @@
         <button id="tab-duty" class="tab-btn active" type="button">Duty</button>
         <button id="tab-wallet" class="tab-btn" type="button">Wallet</button>
         <button id="tab-kyc" class="tab-btn" type="button">KYC</button>
-        <button id="tab-refer" class="tab-btn" type="button">Refer</button>
+        <button id="tab-history" class="tab-btn" type="button">History</button>
         <button id="tab-profile" class="tab-btn" type="button">Profile</button>
       </div>
     </header>
@@ -246,10 +294,25 @@
         <div id="kyc-summary" style="font-size:11.5px;color:var(--muted);margin-top:8px;"></div>
       </div>
 
-      <div id="view-refer" class="hidden">
+      <div id="view-history" class="hidden">
+        <strong style="display:block;margin-bottom:8px;">Completed &amp; Past Trips</strong>
+        <div id="cap-history-list" style="font-size:12.5px;color:var(--muted);">No rides completed yet.</div>
+      </div>
+
+      <div id="view-profile" class="hidden">
         <div class="offer-card">
-          <strong style="font-size:16px;">Refer a Captain &amp; Earn ~₹1,000</strong>
-          <p style="font-size:12px;opacity:.9;margin-top:4px;">Bonus credited to your Captain Wallet once the referred driver completes KYC &amp; first 10 paid rides.</p>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:48px;height:48px;border-radius:50%;background:var(--yellow);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;" id="prof-avatar">C</div>
+            <div>
+              <strong id="prof-name" style="font-size:17px;">Captain</strong>
+              <div id="prof-email" style="font-size:12px;opacity:.9;">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong id="cp-rides">0</strong><small>Paid Rides</small></div>
+          <div class="stat"><strong id="cp-earn">₹0</strong><small>Net Earned</small></div>
+          <div class="stat"><strong id="cp-tier">PRO</strong><small>Status</small></div>
         </div>
         <div class="card">
           <strong>Your Captain Referral Code</strong>
@@ -258,13 +321,13 @@
             <button id="btn-copy-cap-ref" class="btn" type="button" style="flex:none;padding:0 14px;">Copy</button>
           </div>
         </div>
-      </div>
-
-      <div id="view-profile" class="hidden">
-        <div class="card"><strong id="prof-name" style="font-size:16px;">Captain</strong><div id="prof-email" style="font-size:12px;color:var(--muted);margin-top:2px;">—</div></div>
         <input id="prof-vehicle-name" class="inp" placeholder="Vehicle Name (e.g. Bajaj Auto / WagonR / Activa)" />
         <input id="prof-vehicle" class="inp" placeholder="Vehicle No. (e.g. MH 48 AZ 6617)" />
         <button id="btn-save-prof" class="btn full" type="button" style="margin-bottom:8px;">Save Vehicle Details</button>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <button id="btn-terms" class="btn sec" type="button">Terms &amp; Cond.</button>
+          <button id="btn-privacy" class="btn sec" type="button">Privacy Policy</button>
+        </div>
         <button id="btn-logout" class="btn sec full" type="button" style="color:var(--danger);border-color:#f5caca;">Logout</button>
       </div>
     </section>
@@ -278,27 +341,62 @@
     const $ = id => document.getElementById(id);
     const toast = m => { const t=$("toast"); if(!t)return; t.textContent=m; t.classList.remove("hidden"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.add("hidden"),3200); };
 
-    function playNotificationSound(type = "alert") {
+    function getGreeting() {
+      const h = new Date().getHours();
+      if (h < 12) return "Good Morning Captain! Have a profitable shift.";
+      if (h < 17) return "Good Afternoon Captain! Demand is rising.";
+      return "Good Evening Captain! Drive safe & earn more.";
+    }
+
+    // Continuous Loud Ride Alarm Siren
+    let alarmInterval = null;
+    let audioCtx = null;
+    function startContinuousAlarm() {
+      stopContinuousAlarm();
+      const ringOnce = () => {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!audioCtx) audioCtx = new AudioCtx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          [880, 1175, 880, 1320].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+            osc.type = "square"; osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.28, audioCtx.currentTime + i * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.14 + 0.13);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + i * 0.14); osc.stop(audioCtx.currentTime + i * 0.14 + 0.14);
+          });
+          navigator.vibrate?.([300, 100, 300, 100, 300]);
+        } catch {}
+      };
+      ringOnce();
+      alarmInterval = setInterval(ringOnce, 1400);
+    }
+    function stopContinuousAlarm() {
+      if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
+      try { navigator.vibrate?.(0); } catch {}
+    }
+
+    function playChime() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
-        const notes = type === "success" ? [523, 659, 784] : [740, 988];
-        notes.forEach((freq, i) => {
-          const osc = ctx.createOscillator(), gain = ctx.createGain();
-          osc.type = "triangle"; osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.16, ctx.currentTime + i * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.25);
-          osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.14); osc.stop(ctx.currentTime + i * 0.14 + 0.26);
+        [523, 659, 784].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "triangle"; o.frequency.value = f;
+          g.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.13);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.13 + 0.24);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(ctx.currentTime + i * 0.13); o.stop(ctx.currentTime + i * 0.13 + 0.25);
         });
       } catch {}
     }
 
     let notifSeq = 100;
-    async function pushPhoneNotification(title, body, soundType = "alert") {
-      playNotificationSound(soundType);
-      try { navigator.vibrate?.([180, 80, 180]); } catch {}
+    async function pushPhoneNotification(title, body, loud = false) {
+      if (!loud) playChime();
       try {
         const capLN = window.Capacitor?.Plugins?.LocalNotifications;
         if (capLN) {
@@ -308,12 +406,9 @@
           return;
         }
       } catch {}
-      if ("Notification" in window) {
-        if (Notification.permission === "default") { try { await Notification.requestPermission(); } catch {} }
-        if (Notification.permission === "granted") { try { new Notification(title, { body }); } catch {} }
-      }
+      if ("Notification" in window && Notification.permission === "granted") { try { new Notification(title, { body }); } catch {} }
     }
-    async function alertCaptain(title, body, soundType = "alert") { toast(`${title}: ${body}`); await pushPhoneNotification(title, body, soundType); }
+    async function alertCaptain(title, body, loud = false) { toast(`${title}: ${body}`); await pushPhoneNotification(title, body, loud); }
 
     const JHOOMZY_VALIDATORS = {
       pan: v => /^[A-Z]{5}[0-9]{4}[A-Z]$/.test((v || "").trim().toUpperCase()),
@@ -355,10 +450,10 @@
         try {
           const d = await (await fetch(`https://router.project-osrm.org/route/v1/driving/${fromLL[1]},${fromLL[0]};${toLL[1]},${toLL[0]}?overview=full&geometries=geojson`)).json();
           if (d.routes?.[0]) {
-            const km = (d.routes[0].distance / 1000).toFixed(1), mins = Math.max(1, Math.round(d.routes[0].duration / 60));
-            $("cap-nav-eta").textContent = `${km} km • ${mins} min`;
-            this.routeLine?.setLatLngs(d.routes[0].geometry.coordinates.map(c => [c[1], c[0]]));
-            this.map?.fitBounds(this.routeLine.getBounds(), { padding: [35, 35] }); return;
+            const km=(d.routes[0].distance/1000).toFixed(1), mins=Math.max(1,Math.round(d.routes[0].duration/60));
+            $("cap-nav-eta").textContent=`${km} km • ${mins} min`;
+            this.routeLine?.setLatLngs(d.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]));
+            this.map?.fitBounds(this.routeLine.getBounds(),{padding:[35,35]}); return;
           }
         } catch {}
         this.routeLine?.setLatLngs([fromLL, toLL]);
@@ -370,25 +465,30 @@
         if(show){ this.initMapIfNeeded(); setTimeout(()=>this.map?.invalidateSize(),120); } else $("cap-nav-pill").classList.add("hidden");
       },
       showTab(t){
-        ["duty","wallet","kyc","refer","profile"].forEach(x=>$(`view-${x}`).classList.toggle("hidden",x!==t));
-        ["tab-duty","tab-wallet","tab-kyc","tab-refer","tab-profile"].forEach(id=>$(id).classList.toggle("active",id===`tab-${t}`));
+        ["duty","wallet","kyc","history","profile"].forEach(x=>$(`view-${x}`).classList.toggle("hidden",x!==t));
+        ["tab-duty","tab-wallet","tab-kyc","tab-history","tab-profile"].forEach(id=>$(id).classList.toggle("active",id===`tab-${t}`));
         $("sheet").scrollTop = 0;
       }
     };
 
     document.addEventListener("DOMContentLoaded", () => {
       const ui = window.CAP_UI;
-      ["duty","wallet","kyc","refer","profile"].forEach(t => $(`tab-${t}`).onclick = () => ui.showTab(t));
+      $("splash-greeting").textContent = getGreeting();
+      $("btn-enter-app").onclick = () => { $("welcome-splash").classList.add("fade"); setTimeout(()=>$("welcome-splash").classList.add("hidden"),450); };
+      setTimeout(() => { $("welcome-splash").classList.add("fade"); setTimeout(()=>$("welcome-splash").classList.add("hidden"),450); }, 2800);
+
+      ["duty","wallet","kyc","history","profile"].forEach(t => $(`tab-${t}`).onclick = () => ui.showTab(t));
+      $("duty-bubble").onclick = () => ui.showTab("duty");
       $("btn-sos").onclick=()=>window.location.href="tel:112";
       $("btn-gps").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];ui.initMapIfNeeded(ll);ui.map?.setView(ll,16);ui.capMarker?.setLatLng(ll);});
       $("btn-copy-cap-ref").onclick=()=>{ navigator.clipboard?.writeText($("cap-ref-code").value); toast("Captain referral code copied!"); };
       $("btn-cap-comp-ok").onclick=()=>$("cap-complete-modal").classList.add("hidden");
+      $("btn-terms").onclick=()=>{ $("legal-title").textContent="Captain Terms & Conditions"; $("legal-body").innerHTML="1. Valid DL, RC, PAN and ID documents are mandatory to go online.<br>2. Commission and applicable GST are deducted on completed paid rides.<br>3. Bank payouts follow a 24-hour cooldown window.<br>4. Always follow traffic rules and verify OTP before starting a ride."; $("legal-modal").classList.remove("hidden"); };
+      $("btn-privacy").onclick=()=>{ $("legal-title").textContent="Privacy Policy"; $("legal-body").innerHTML="1. GPS location is tracked only while online or on an active trip.<br>2. Bank/UPI and KYC metadata are stored securely for compliance and payouts.<br>3. We do not sell Captain data to third parties."; $("legal-modal").classList.remove("hidden"); };
+      $("btn-close-legal").onclick=()=>$("legal-modal").classList.add("hidden");
       $("btn-change-phone").onclick=()=>{ $("otp-step-code").classList.add("hidden"); $("otp-step-phone").classList.remove("hidden"); };
-      const setAuthMode = m => {
-        $("mode-email").classList.toggle("active", m === "email"); $("mode-google").classList.toggle("active", m === "google"); $("mode-otp").classList.toggle("active", m === "otp");
-        $("auth-email-box").classList.toggle("hidden", m !== "email"); $("auth-google-box").classList.toggle("hidden", m !== "google"); $("auth-otp-box").classList.toggle("hidden", m !== "otp");
-      };
-      $("mode-email").onclick = () => setAuthMode("email"); $("mode-google").onclick = () => setAuthMode("google"); $("mode-otp").onclick = () => setAuthMode("otp");
+      const setAuthMode=m=>{ $("mode-email").classList.toggle("active",m==="email"); $("mode-google").classList.toggle("active",m==="google"); $("mode-otp").classList.toggle("active",m==="otp"); $("auth-email-box").classList.toggle("hidden",m!=="email"); $("auth-google-box").classList.toggle("hidden",m!=="google"); $("auth-otp-box").classList.toggle("hidden",m!=="otp"); };
+      $("mode-email").onclick=()=>setAuthMode("email"); $("mode-google").onclick=()=>setAuthMode("google"); $("mode-otp").onclick=()=>setAuthMode("otp");
     });
   </script>
   <script type="module">
@@ -397,24 +497,17 @@
     import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, onSnapshot, query, where, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     try {
-      const ui = window.CAP_UI;
-      const cfg = window.JHOOMZY_TAX_AND_COMMISSION || {commissionRate:0.15,cgstRate:0.025,sgstRate:0.025};
-      const app = initializeApp(window.JHOOMZY_FIREBASE_CONFIG);
-      const auth = getAuth(app), db = getFirestore(app), googleProvider = new GoogleAuthProvider();
+      const ui = window.CAP_UI, cfg = window.JHOOMZY_TAX_AND_COMMISSION||{commissionRate:0.15,cgstRate:0.025,sgstRate:0.025};
+      const app = initializeApp(window.JHOOMZY_FIREBASE_CONFIG), auth = getAuth(app), db = getFirestore(app), googleProvider = new GoogleAuthProvider();
       let user=null, confirmationResult=null, recaptchaVerifier=null, kycVerified=false, hasBankDetails=false, walletBalance=0, lastPayoutMs=0, online=false, watchId=null;
-      let capUpiId="", capQrDataUrl="", capVehName="", capVehNum="", capLastLL=[19.3832, 72.8311];
+      let capUpiId="", capQrDataUrl="", capVehName="", capVehNum="", capLastLL=[19.3832,72.8311];
       let unsubKyc=null, unsubBank=null, unsubUser=null, unsubReqs=null, unsubPerf=null, activeTrip=null, seenIds=new Set();
+      let pendingReq=null, incTimer=null;
 
-      function resetRecaptcha() { try { recaptchaVerifier?.clear?.(); } catch {} recaptchaVerifier = null; const el=$("recaptcha-container"); if(el) el.innerHTML=""; }
-      function ensureRecaptcha() { resetRecaptcha(); recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" }); return recaptchaVerifier; }
-      async function saveUserProfile(u, fallbackRole="captain") {
-        await setDoc(doc(db,"users",u.uid),{ name:$("auth-name").value.trim()||u.displayName||"Captain", role:fallbackRole, email:u.email||"", phone:u.phoneNumber||"", referredBy:$("auth-ref").value.trim()||null, updatedAt:serverTimestamp() },{merge:true});
-      }
-      function updateNetProfit(){
-        const fuel = Number(localStorage.getItem("jhoomzy_fuel_today") || 0);
-        $("fuel-exp-inp").value = fuel || "";
-        $("net-profit-lbl").textContent = `Estimated Net Profit: ₹${(walletBalance - fuel).toFixed(2)}`;
-      }
+      function resetRecaptcha(){ try{recaptchaVerifier?.clear?.();}catch{} recaptchaVerifier=null; const el=$("recaptcha-container"); if(el) el.innerHTML=""; }
+      function ensureRecaptcha(){ resetRecaptcha(); recaptchaVerifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"invisible"}); return recaptchaVerifier; }
+      async function saveUserProfile(u, role="captain"){ await setDoc(doc(db,"users",u.uid),{ name:$("auth-name").value.trim()||u.displayName||"Captain", role, email:u.email||"", phone:u.phoneNumber||"", referredBy:$("auth-ref").value.trim()||null, updatedAt:serverTimestamp() },{merge:true}); }
+      function updateNetProfit(){ const fuel=Number(localStorage.getItem("jhoomzy_fuel_today")||0); $("fuel-exp-inp").value=fuel||""; $("net-profit-lbl").textContent=`Estimated Net Profit: ₹${(walletBalance-fuel).toFixed(2)}`; }
       function syncWithdrawButton(){
         const hrsLeft = lastPayoutMs ? Math.max(0, 24 - ((Date.now() - lastPayoutMs) / 3600000)) : 0;
         $("btn-transfer-bank").disabled = false;
@@ -422,210 +515,223 @@
         updateNetProfit();
       }
       function applyKycState(data){
-        const docs = data?.docs || {}, hasAll = ["dl","rc","pan","aadhaar"].every(k => !!docs[k]);
-        const isApproved = hasAll && data?.status === "verified";
-        kycVerified = isApproved; $("btn-duty").disabled = !isApproved;
-        $("kyc-badge").className = isApproved ? "badge-ok" : "badge-warn";
-        $("kyc-badge").textContent = isApproved ? "VERIFIED" : (hasAll ? "UNDER REVIEW" : "LOCKED");
-        if (data?.expDl) $("exp-dl").value = data.expDl;
-        if (data?.expIns) $("exp-ins").value = data.expIns;
+        const docs=data?.docs||{}, hasAll=["dl","rc","pan","aadhaar"].every(k=>!!docs[k]), isApproved=hasAll&&data?.status==="verified";
+        kycVerified=isApproved; $("btn-duty").disabled=!isApproved;
+        $("kyc-badge").className=isApproved?"badge-ok":"badge-warn";
+        $("kyc-badge").textContent=isApproved?"VERIFIED":(hasAll?"UNDER REVIEW":"LOCKED");
+        if(data?.expDl) $("exp-dl").value=data.expDl; if(data?.expIns) $("exp-ins").value=data.expIns;
         $("kyc-summary").textContent=`Uploaded: DL=${docs.dl?"OK":"No"}, RC=${docs.rc?"OK":"No"}, PAN=${docs.pan?"OK":"No"}, ID=${docs.aadhaar?"OK":"No"}`;
       }
 
+      function closeIncomingPopup() {
+        stopContinuousAlarm();
+        if (incTimer) { clearInterval(incTimer); incTimer = null; }
+        $("incoming-modal").classList.add("hidden");
+        pendingReq = null;
+      }
+
+      function showIncomingPopup(id, d) {
+        if (activeTrip || pendingReq?.id === id) return;
+        pendingReq = { id, ...d };
+        $("inc-fare").textContent = `₹${d.fare}`;
+        $("inc-veh").textContent = d.vehicle || "Jhoomzy Auto";
+        $("inc-pickup").textContent = d.pickupName || "—";
+        $("inc-drop").textContent = d.dropName || "—";
+        let sec = 25; $("inc-timer").textContent = String(sec);
+        $("incoming-modal").classList.remove("hidden");
+        startContinuousAlarm();
+        if (incTimer) clearInterval(incTimer);
+        incTimer = setInterval(() => {
+          sec--; $("inc-timer").textContent = String(Math.max(0, sec));
+          if (sec <= 0) closeIncomingPopup();
+        }, 1000);
+      }
+
+      async function acceptRideByData(id, d) {
+        closeIncomingPopup();
+        activeTrip = { id, ...d, status: "accepted" };
+        await updateDoc(doc(db,"rides",id),{
+          status:"accepted", driverId:user.uid, driverPhone:user.phoneNumber||user.email||"", driverName:user.displayName||"Captain",
+          driverVehicleName:capVehName||d.vehicle||"Auto", driverVehicleNumber:capVehNum||"MH 48",
+          driverLat:capLastLL[0], driverLng:capLastLL[1], driverUpiId:capUpiId||null, driverQrDataUrl:capQrDataUrl||null
+        });
+        $("trip-desc").textContent = `Pickup: ${d.pickupName} → Drop: ${d.dropName} (₹${d.fare})`;
+        $("otp-inp").value=""; $("swipe-otp").value="0"; $("swipe-complete").value="0";
+        $("otp-section").classList.remove("hidden"); $("complete-section").classList.add("hidden"); $("active-trip").classList.remove("hidden");
+        $("bubble-txt").textContent = "ON TRIP • Tap";
+        ui.showTab("duty"); ui.setMapVisibility(true); ui.drawRoute(capLastLL, [d.pickupLat, d.pickupLng], "Heading to Rider Pickup");
+      }
+
+      $("btn-inc-accept").onclick = () => pendingReq && acceptRideByData(pendingReq.id, pendingReq);
+      $("btn-inc-reject").onclick = async () => {
+        if (pendingReq) await updateDoc(doc(db,"rides",pendingReq.id),{ rejectedBy:arrayUnion(user.uid), status:"rejected" });
+        closeIncomingPopup();
+      };
+
       onAuthStateChanged(auth, u => {
         user=u;
-        if(!u) { $("auth-modal").classList.remove("hidden"); $("otp-step-code").classList.add("hidden"); $("otp-step-phone").classList.remove("hidden"); syncWithdrawButton(); }
+        if(!u){ $("auth-modal").classList.remove("hidden"); $("otp-step-code").classList.add("hidden"); $("otp-step-phone").classList.remove("hidden"); syncWithdrawButton(); }
         else {
           $("auth-modal").classList.add("hidden");
+          const nm=u.displayName||(u.phoneNumber||u.email||"Captain").split("@")[0];
+          $("prof-name").textContent=nm; $("prof-avatar").textContent=(nm[0]||"C").toUpperCase();
           $("prof-email").textContent=u.email||u.phoneNumber||"Verified Account";
-          $("prof-name").textContent=u.displayName||(u.phoneNumber||u.email||"Captain").split("@")[0];
           $("cap-ref-code").value="JHMZ-C-"+u.uid.slice(0,5).toUpperCase();
           ui.showTab("duty"); ui.setMapVisibility(false);
 
           if(unsubUser) unsubUser();
-          unsubUser = onSnapshot(doc(db,"users",u.uid), s => {
-            const p = s.data() || {}; capVehName = p.vehicleName || ""; capVehNum = p.vehicle || "";
-            $("prof-vehicle-name").value = capVehName; $("prof-vehicle").value = capVehNum;
-          });
+          unsubUser=onSnapshot(doc(db,"users",u.uid),s=>{ const p=s.data()||{}; capVehName=p.vehicleName||""; capVehNum=p.vehicle||""; $("prof-vehicle-name").value=capVehName; $("prof-vehicle").value=capVehNum; });
           if(unsubKyc) unsubKyc();
-          unsubKyc = onSnapshot(doc(db,"captain_kyc",u.uid), s=>applyKycState(s.data()), ()=>applyKycState(null));
+          unsubKyc=onSnapshot(doc(db,"captain_kyc",u.uid),s=>applyKycState(s.data()),()=>applyKycState(null));
           if(unsubBank) unsubBank();
-          unsubBank = onSnapshot(doc(db,"captain_bank",u.uid), s=>{
-            const b = s.data(); hasBankDetails = Boolean(b?.accountNo && b?.ifsc);
-            lastPayoutMs = b?.lastPayoutAt?.toMillis ? b.lastPayoutAt.toMillis() : 0;
-            capUpiId = b?.upiId || ""; capQrDataUrl = b?.qrDataUrl || "";
-            $("bank-badge").className = hasBankDetails ? "badge-ok" : "badge-warn";
-            $("bank-badge").textContent = b?.status==="verified"?"VERIFIED":(hasBankDetails?"SAVED":"NOT SAVED");
+          unsubBank=onSnapshot(doc(db,"captain_bank",u.uid),s=>{
+            const b=s.data(); hasBankDetails=Boolean(b?.accountNo&&b?.ifsc);
+            lastPayoutMs=b?.lastPayoutAt?.toMillis?b.lastPayoutAt.toMillis():0;
+            capUpiId=b?.upiId||""; capQrDataUrl=b?.qrDataUrl||"";
+            $("bank-badge").className=hasBankDetails?"badge-ok":"badge-warn";
+            $("bank-badge").textContent=b?.status==="verified"?"VERIFIED":(hasBankDetails?"SAVED":"NOT SAVED");
             if(b){
               $("bank-holder").value=b.holder||""; $("bank-acct").value=b.accountNo||""; $("bank-ifsc").value=b.ifsc||""; $("cap-upi-id").value=b.upiId||"";
-              if (b.qrDataUrl) $("cap-qr-preview").innerHTML = `<img src="${b.qrDataUrl}" style="width:120px;height:120px;object-fit:contain;border-radius:10px;border:1px solid var(--border);" />`;
+              if(b.qrDataUrl) $("cap-qr-preview").innerHTML=`<img src="${b.qrDataUrl}" style="width:120px;height:120px;object-fit:contain;border-radius:10px;border:1px solid var(--border);" />`;
             }
             syncWithdrawButton();
           });
           if(unsubPerf) unsubPerf();
-          unsubPerf = onSnapshot(query(collection(db,"rides"),where("driverId","==",u.uid)), snap => {
-            let gross=0, deduct=0, net=0, paidCount=0;
+          unsubPerf=onSnapshot(query(collection(db,"rides"),where("driverId","==",u.uid)),snap=>{
+            let gross=0, deduct=0, net=0, paidCount=0; const hist=[];
             snap.forEach(s=>{
               const d=s.data();
-              if(d.status==="completed" && d.paymentStatus==="paid"){
+              if(d.status==="completed"&&d.paymentStatus==="paid"){
                 paidCount++;
                 const f=Number(d.fare||0), c=Number(d.commission??Math.round(f*cfg.commissionRate)), cg=Number(d.cgst??+(f*cfg.cgstRate).toFixed(2)), sg=Number(d.sgst??+(f*cfg.sgstRate).toFixed(2));
                 gross+=f; deduct+=(c+cg+sg); net+=(f-c-cg-sg);
               }
+              hist.push(`<div class="card"><strong>${d.vehicle||"Ride"} • ₹${d.fare||0}</strong><div style="font-size:11.5px;color:var(--muted)">${d.pickupName||""} → ${d.dropName||""} • ${(d.status||"").toUpperCase()}</div></div>`);
             });
-            walletBalance = +net.toFixed(2);
+            walletBalance=+net.toFixed(2);
             $("w-gross").textContent=`₹${gross.toFixed(0)}`; $("w-deduct").textContent=`₹${deduct.toFixed(2)}`; $("w-balance").textContent=`₹${walletBalance.toFixed(2)}`;
-            $("streak-lbl").textContent = `${Math.min(8, paidCount)} / 8`;
-            $("streak-bar").style.width = `${Math.min(100, (paidCount/8)*100)}%`;
+            $("cp-rides").textContent=String(paidCount); $("cp-earn").textContent=`₹${walletBalance.toFixed(0)}`;
+            $("streak-lbl").textContent=`${Math.min(8,paidCount)} / 8`; $("streak-bar").style.width=`${Math.min(100,(paidCount/8)*100)}%`;
+            $("cap-history-list").innerHTML=hist.join("")||"No rides completed yet.";
             setDoc(doc(db,"captain_wallets",u.uid),{captainId:u.uid,gross,deductions:deduct,balance:walletBalance,updatedAt:serverTimestamp()},{merge:true});
             syncWithdrawButton();
-          }, ()=>{});
+          },()=>{});
         }
       });
 
-      $("btn-save-fuel").onclick = () => {
-        const val = Number($("fuel-exp-inp").value || 0);
-        localStorage.setItem("jhoomzy_fuel_today", String(Math.max(0, val)));
-        updateNetProfit(); toast("Fuel expense saved!");
+      $("btn-save-fuel").onclick=()=>{ localStorage.setItem("jhoomzy_fuel_today",String(Math.max(0,Number($("fuel-exp-inp").value||0)))); updateNetProfit(); toast("Fuel expense saved!"); };
+      $("btn-google").onclick=async()=>{ try{ const c=await signInWithPopup(auth,googleProvider); await saveUserProfile(c.user); }catch(e){ toast(e?.message||"Use Email login."); } };
+      $("btn-email-login").onclick=async()=>{ try{ const c=await signInWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value); await saveUserProfile(c.user); }catch(e){ toast(e.message||"Login failed"); } };
+      $("btn-email-signup").onclick=async()=>{ try{ const c=await createUserWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value); await saveUserProfile(c.user); }catch(e){ toast(e.message||"Signup failed"); } };
+      $("btn-send-otp").onclick=async()=>{
+        try{ const cc=($("auth-cc").value||"+91").trim(), digits=($("auth-phone").value||"").replace(/\D/g,""); if(digits.length!==10)return toast("Enter valid 10-digit number.");
+          const fullPhone=`${cc.startsWith("+")?cc:"+"+cc}${digits}`; $("btn-send-otp").disabled=true;
+          confirmationResult=await signInWithPhoneNumber(auth,fullPhone,ensureRecaptcha());
+          $("otp-sent-lbl").textContent=`OTP sent to ${fullPhone}`; $("otp-step-phone").classList.add("hidden"); $("otp-step-code").classList.remove("hidden"); toast("OTP sent!");
+        }catch(e){ resetRecaptcha(); toast(e?.code==="auth/billing-not-enabled"?"Phone OTP needs billing. Use Email login.":(e.message||"OTP failed")); }finally{ $("btn-send-otp").disabled=false; }
       };
-      $("btn-google").onclick = async () => { try { const c = await signInWithPopup(auth, googleProvider); await saveUserProfile(c.user); } catch (e) { toast(e?.message||"Use Email login."); } };
-      $("btn-email-login").onclick = async () => { try { const c = await signInWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value); await saveUserProfile(c.user); } catch (e) { toast(e.message||"Login failed"); } };
-      $("btn-email-signup").onclick = async () => { try { const c = await createUserWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-pass").value); await saveUserProfile(c.user); } catch (e) { toast(e.message||"Signup failed"); } };
-      $("btn-send-otp").onclick = async () => {
-        try {
-          const cc=($("auth-cc").value||"+91").trim(), digits=($("auth-phone").value||"").replace(/\D/g,"");
-          if (digits.length!==10) return toast("Enter valid 10-digit mobile number.");
-          const fullPhone = `${cc.startsWith("+")?cc:"+"+cc}${digits}`;
-          $("btn-send-otp").disabled = true; confirmationResult = await signInWithPhoneNumber(auth, fullPhone, ensureRecaptcha());
-          $("otp-sent-lbl").textContent = `OTP sent to ${fullPhone}`; $("otp-step-phone").classList.add("hidden"); $("otp-step-code").classList.remove("hidden"); toast("OTP sent!");
-        } catch (e) { resetRecaptcha(); toast(e?.code==="auth/billing-not-enabled"?"Phone OTP needs billing. Use Email login.":(e.message||"OTP failed")); }
-        finally { $("btn-send-otp").disabled = false; }
+      $("btn-verify-otp").onclick=async()=>{ try{ const code=($("auth-otp").value||"").trim(); if(code.length<4||!confirmationResult)return toast("Enter valid OTP."); $("btn-verify-otp").disabled=true; const c=await confirmationResult.confirm(code); await saveUserProfile(c.user); }catch(e){ toast(e.message||"Invalid OTP"); }finally{ $("btn-verify-otp").disabled=false; } };
+      $("cap-qr-file").onchange=e=>{ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{ capQrDataUrl=String(ev.target?.result||""); $("cap-qr-preview").innerHTML=`<img src="${capQrDataUrl}" style="width:120px;height:120px;object-fit:contain;border-radius:10px;border:1px solid var(--border);" />`; }; r.readAsDataURL(f); };
+      $("btn-save-upi").onclick=async()=>{ if(!user)return toast("Login first."); const upi=$("cap-upi-id").value.trim(); if(!upi&&!capQrDataUrl)return toast("Enter UPI ID or upload QR."); capUpiId=upi; await setDoc(doc(db,"captain_bank",user.uid),{captainId:user.uid,upiId:upi,qrDataUrl:capQrDataUrl,updatedAt:serverTimestamp()},{merge:true}); await alertCaptain("UPI / QR Saved","Rider will see this QR on completion."); };
+      $("btn-save-bank").onclick=async()=>{
+        if(!user)return; const holder=$("bank-holder").value.trim(), accountNo=$("bank-acct").value.replace(/\s+/g,""), ifsc=$("bank-ifsc").value.trim().toUpperCase();
+        if(holder.length<3)return toast("Enter valid Account Holder Name.");
+        if(!JHOOMZY_VALIDATORS.accountNo(accountNo))return toast("Enter valid 9-18 digit Account Number.");
+        if(!JHOOMZY_VALIDATORS.ifsc(ifsc))return toast("Enter valid 11-char IFSC code.");
+        let bankMeta={validIfsc:false}; try{ const res=await fetch(`https://ifsc.razorpay.com/${ifsc}`); if(res.ok){ const info=await res.json(); bankMeta={validIfsc:true,bank:info.BANK||"",branch:info.BRANCH||"",city:info.CITY||""}; } }catch{}
+        await setDoc(doc(db,"captain_bank",user.uid),{captainId:user.uid,holder,accountLast4:accountNo.slice(-4),accountNo,ifsc,bankMeta,status:"saved",updatedAt:serverTimestamp()},{merge:true});
+        await alertCaptain("Bank Saved",bankMeta.validIfsc?`${bankMeta.bank} (${bankMeta.branch}) saved.`:"Bank details saved.");
       };
-      $("btn-verify-otp").onclick = async () => {
-        try {
-          const code=($("auth-otp").value||"").trim(); if (code.length<4||!confirmationResult) return toast("Enter valid OTP.");
-          $("btn-verify-otp").disabled = true; const c = await confirmationResult.confirm(code); await saveUserProfile(c.user);
-        } catch (e) { toast(e.message||"Invalid OTP"); } finally { $("btn-verify-otp").disabled = false; }
-      };
-      $("cap-qr-file").onchange = e => {
-        const f = e.target.files?.[0]; if (!f) return;
-        const r = new FileReader(); r.onload = ev => { capQrDataUrl = String(ev.target?.result||""); $("cap-qr-preview").innerHTML = `<img src="${capQrDataUrl}" style="width:120px;height:120px;object-fit:contain;border-radius:10px;border:1px solid var(--border);" />`; }; r.readAsDataURL(f);
-      };
-      $("btn-save-upi").onclick = async () => {
-        if (!user) return toast("Login first.");
-        const upi = $("cap-upi-id").value.trim(); if (!upi && !capQrDataUrl) return toast("Enter UPI ID or upload QR.");
-        capUpiId = upi; await setDoc(doc(db,"captain_bank",user.uid),{ captainId:user.uid, upiId:upi, qrDataUrl:capQrDataUrl, updatedAt:serverTimestamp() },{merge:true});
-        await alertCaptain("UPI / QR Saved", "Rider will see this QR on completion.", "success");
-      };
-      $("btn-save-bank").onclick = async () => {
-        if(!user) return;
-        const holder=$("bank-holder").value.trim(), accountNo=$("bank-acct").value.replace(/\s+/g,""), ifsc=$("bank-ifsc").value.trim().toUpperCase();
-        if(holder.length<3) return toast("Enter valid Account Holder Name.");
-        if(!JHOOMZY_VALIDATORS.accountNo(accountNo)) return toast("Enter valid 9-18 digit Account Number.");
-        if(!JHOOMZY_VALIDATORS.ifsc(ifsc)) return toast("Enter valid 11-char IFSC code.");
-        let bankMeta = { validIfsc:false };
-        try { const res = await fetch(`https://ifsc.razorpay.com/${ifsc}`); if(res.ok){ const info=await res.json(); bankMeta={validIfsc:true,bank:info.BANK||"",branch:info.BRANCH||"",city:info.CITY||""}; } } catch {}
-        await setDoc(doc(db,"captain_bank",user.uid),{ captainId:user.uid, holder, accountLast4:accountNo.slice(-4), accountNo, ifsc, bankMeta, status:"saved", updatedAt:serverTimestamp() },{merge:true});
-        await alertCaptain("Bank Saved", bankMeta.validIfsc?`${bankMeta.bank} (${bankMeta.branch}) saved.`:"Bank details saved.", "success");
-      };
-      $("btn-transfer-bank").onclick = async () => {
-        try {
-          if(!user) return toast("Please login first.");
-          if(!hasBankDetails) return toast("Pehle Bank Account details save karein.");
-          if(walletBalance <= 0) return toast("Abhi Wallet balance ₹0 hai.");
-          const hrsSince = lastPayoutMs ? ((Date.now() - lastPayoutMs) / 3600000) : 99;
-          if(hrsSince < 24) return toast(`24h limit active. Try again in ${(24-hrsSince).toFixed(1)} hrs.`);
-          $("btn-transfer-bank").disabled = true;
+      $("btn-transfer-bank").onclick=async()=>{
+        try{
+          if(!user)return toast("Please login first.");
+          if(!hasBankDetails)return toast("Pehle Bank Account details save karein.");
+          if(walletBalance<=0)return toast("Abhi Wallet balance ₹0 hai.");
+          const hrsSince=lastPayoutMs?((Date.now()-lastPayoutMs)/3600000):99;
+          if(hrsSince<24)return toast(`24h limit active. Try again in ${(24-hrsSince).toFixed(1)} hrs.`);
+          $("btn-transfer-bank").disabled=true;
           await addDoc(collection(db,"payout_requests"),{captainId:user.uid,amount:walletBalance,status:"requested",createdAt:serverTimestamp()});
           await setDoc(doc(db,"captain_bank",user.uid),{lastPayoutAt:serverTimestamp()},{merge:true});
-          await alertCaptain("Withdrawal Requested", `₹${walletBalance.toFixed(2)} payout initiated.`, "success");
-        } catch (e) { toast(e?.message || "Withdrawal request failed."); } finally { $("btn-transfer-bank").disabled = false; }
+          await alertCaptain("Withdrawal Requested",`₹${walletBalance.toFixed(2)} payout initiated to your bank.`);
+        }catch(e){ toast(e?.message||"Withdrawal request failed."); }finally{ $("btn-transfer-bank").disabled=false; }
       };
-      $("btn-submit-kyc").onclick = async () => {
+      $("btn-submit-kyc").onclick=async()=>{
         try{
-          if(!user) return toast("Please login first.");
+          if(!user)return toast("Please login first.");
           const panNo=$("kyc-pan-no").value.trim().toUpperCase(), dlNo=$("kyc-dl-no").value.trim().toUpperCase(), aadhaarNo=$("kyc-aadhaar-no").value.replace(/\D/g,"");
-          if(!JHOOMZY_VALIDATORS.pan(panNo)) return toast("Enter valid PAN format (ABCDE1234F).");
-          if(!JHOOMZY_VALIDATORS.dl(dlNo)) return toast("Enter valid Driving Licence number.");
-          if(!JHOOMZY_VALIDATORS.aadhaarChecksum(aadhaarNo)) return toast("Invalid ID number (checksum failed).");
+          if(!JHOOMZY_VALIDATORS.pan(panNo))return toast("Enter valid PAN format (ABCDE1234F).");
+          if(!JHOOMZY_VALIDATORS.dl(dlNo))return toast("Enter valid Driving Licence number.");
+          if(!JHOOMZY_VALIDATORS.aadhaarChecksum(aadhaarNo))return toast("Invalid ID number (checksum failed).");
           const dl=$("kyc-dl").files[0],rc=$("kyc-rc").files[0],pan=$("kyc-pan").files[0],aad=$("kyc-aadhaar").files[0];
-          for (const [lbl, f] of [["DL",dl],["RC",rc],["PAN",pan],["ID",aad]]) { const err=JHOOMZY_VALIDATORS.fileCheck(f); if(err) return toast(`${lbl}: ${err}`); }
-          await setDoc(doc(db,"captain_kyc",user.uid),{
-            captainId:user.uid, phone:user.phoneNumber||user.email||"", panNo, dlNo, idLast4:aadhaarNo.slice(-4), idChecksumValid:true,
-            expDl:$("exp-dl").value||null, expIns:$("exp-ins").value||null,
-            docs:{dl:dl.name,rc:rc.name,pan:pan.name,aadhaar:aad.name}, status:"submitted_pending_admin", updatedAt:serverTimestamp()
-          },{merge:true});
-          await alertCaptain("KYC Submitted","Checks passed. Pending verification.", "success");
-        }catch(e){toast(e.message);}
+          for(const [lbl,f] of [["DL",dl],["RC",rc],["PAN",pan],["ID",aad]]){ const err=JHOOMZY_VALIDATORS.fileCheck(f); if(err)return toast(`${lbl}: ${err}`); }
+          await setDoc(doc(db,"captain_kyc",user.uid),{captainId:user.uid,phone:user.phoneNumber||user.email||"",panNo,dlNo,idLast4:aadhaarNo.slice(-4),idChecksumValid:true,expDl:$("exp-dl").value||null,expIns:$("exp-ins").value||null,docs:{dl:dl.name,rc:rc.name,pan:pan.name,aadhaar:aad.name},status:"submitted_pending_admin",updatedAt:serverTimestamp()},{merge:true});
+          await alertCaptain("KYC Submitted","Checks passed. Pending verification.");
+        }catch(e){ toast(e.message); }
       };
-      $("btn-logout").onclick=()=>signOut(auth);
-      $("btn-save-prof").onclick=async()=>{
-        if(!user)return; capVehName=$("prof-vehicle-name").value.trim(); capVehNum=$("prof-vehicle").value.trim().toUpperCase();
-        await setDoc(doc(db,"users",user.uid),{ vehicleName:capVehName, vehicle:capVehNum },{merge:true}); toast("Vehicle details saved!");
-      };
+      $("btn-logout").onclick=()=>{ closeIncomingPopup(); signOut(auth); };
+      $("btn-save-prof").onclick=async()=>{ if(!user)return; capVehName=$("prof-vehicle-name").value.trim(); capVehNum=$("prof-vehicle").value.trim().toUpperCase(); await setDoc(doc(db,"users",user.uid),{vehicleName:capVehName,vehicle:capVehNum},{merge:true}); toast("Vehicle details saved!"); };
+
       function startLiveGpsTracking(){
-        if(watchId) return;
+        if(watchId)return;
         watchId=navigator.geolocation?.watchPosition(pos=>{
-          const ll=[pos.coords.latitude,pos.coords.longitude]; capLastLL = ll;
+          const ll=[pos.coords.latitude,pos.coords.longitude]; capLastLL=ll;
           ui.initMapIfNeeded(ll); ui.map?.setView(ll,15); ui.capMarker?.setLatLng(ll);
           setDoc(doc(db,"drivers_live",user.uid),{lat:ll[0],lng:ll[1],online:true,verified:true,updatedAt:serverTimestamp()},{merge:true});
-          if(activeTrip) {
+          if(activeTrip){
             updateDoc(doc(db,"rides",activeTrip.id),{driverLat:ll[0],driverLng:ll[1]});
-            const destLL = activeTrip.status==="ongoing"?[activeTrip.dropLat,activeTrip.dropLng]:[activeTrip.pickupLat,activeTrip.pickupLng];
-            if (destLL[0] && destLL[1]) ui.drawRoute(ll, destLL, activeTrip.status==="ongoing"?"Heading to Destination":"Heading to Rider Pickup");
+            const destLL=activeTrip.status==="ongoing"?[activeTrip.dropLat,activeTrip.dropLng]:[activeTrip.pickupLat,activeTrip.pickupLng];
+            if(destLL[0]&&destLL[1]) ui.drawRoute(ll,destLL,activeTrip.status==="ongoing"?"Heading to Destination":"Heading to Rider Pickup");
           }
         },()=>{},{enableHighAccuracy:true,maximumAge:1000,timeout:10000});
       }
+
       $("btn-duty").onclick=async()=>{
-        if(!kycVerified) return toast("KYC verification required.");
+        if(!kycVerified)return toast("KYC verification required.");
         online=!online; $("btn-duty").textContent=online?"Go Offline":"Go Online"; $("duty-status").textContent=online?"Online • Listening for ride alerts":"Offline";
+        $("duty-bubble").classList.toggle("hidden",!online);
+        $("bubble-txt").textContent = "ONLINE • Duty";
         if(online){
           startLiveGpsTracking();
           unsubReqs=onSnapshot(query(collection(db,"rides"),where("status","==","searching")), async snap=>{
             const box=$("alerts"); box.innerHTML=""; let count=0;
             for(const s of snap.docs){
-              const d=s.data(); if((d.rejectedBy||[]).includes(user.uid)) continue;
+              const d=s.data(); if((d.rejectedBy||[]).includes(user.uid))continue;
               count++;
-              if(!seenIds.has(s.id)){seenIds.add(s.id);await alertCaptain("New Ride Request",`${d.vehicle} • ₹${d.fare}`);}
+              if(!seenIds.has(s.id)){
+                seenIds.add(s.id);
+                await alertCaptain("New Ride Request",`${d.vehicle} • ₹${d.fare}`, true);
+                showIncomingPopup(s.id, d);
+              }
               const card=document.createElement("div"); card.className="req";
               card.innerHTML=`<strong>${d.vehicle} • ₹${d.fare}</strong><div style="font-size:12px;margin:4px 0">${d.pickupName} → ${d.dropName}</div><div style="display:flex;gap:8px"><button class="btn acc" type="button">Accept</button><button class="btn danger rej" type="button">Reject</button></div>`;
-              card.querySelector(".acc").onclick=async()=>{
-                activeTrip={id:s.id,...d,status:"accepted"};
-                await updateDoc(doc(db,"rides",s.id),{
-                  status:"accepted", driverId:user.uid, driverPhone:user.phoneNumber||user.email||"", driverName:user.displayName||"Captain",
-                  driverVehicleName:capVehName||d.vehicle||"Auto", driverVehicleNumber:capVehNum||"MH 48",
-                  driverLat:capLastLL[0], driverLng:capLastLL[1], driverUpiId:capUpiId||null, driverQrDataUrl:capQrDataUrl||null
-                });
-                $("trip-desc").textContent=`Pickup: ${d.pickupName} → Drop: ${d.dropName} (₹${d.fare})`;
-                $("otp-inp").value=""; $("swipe-otp").value="0"; $("swipe-complete").value="0";
-                $("otp-section").classList.remove("hidden"); $("complete-section").classList.add("hidden"); $("active-trip").classList.remove("hidden");
-                ui.setMapVisibility(true); ui.drawRoute(capLastLL, [d.pickupLat, d.pickupLng], "Heading to Rider Pickup");
-              };
-              card.querySelector(".rej").onclick=()=>updateDoc(doc(db,"rides",s.id),{rejectedBy:arrayUnion(user.uid),status:"rejected"});
+              card.querySelector(".acc").onclick=()=>acceptRideByData(s.id,d);
+              card.querySelector(".rej").onclick=()=>{ if(pendingReq?.id===s.id) closeIncomingPopup(); updateDoc(doc(db,"rides",s.id),{rejectedBy:arrayUnion(user.uid),status:"rejected"}); };
               box.appendChild(card);
             }
-            $("zone-demand").textContent = count > 0 ? `Live Demand: ${count} ride request(s) nearby!` : "Live Demand: Watching MMR zones...";
+            $("zone-demand").textContent=count>0?`Live Demand: ${count} ride request(s) nearby!`:"Live Demand: Watching MMR zones...";
           });
         } else {
+          closeIncomingPopup();
           if(unsubReqs) unsubReqs(); if(watchId){navigator.geolocation?.clearWatch(watchId);watchId=null;}
           ui.setMapVisibility(false); $("alerts").innerHTML=""; $("zone-demand").textContent="Live Demand: Go Online to see active zones.";
         }
       };
-      $("swipe-otp").addEventListener("change", async e => {
-        if (Number(e.target.value)<88||!activeTrip) { e.target.value="0"; return; }
-        if ($("otp-inp").value.trim()!==String(activeTrip.otp)) { e.target.value="0"; return toast("Wrong OTP!"); }
-        activeTrip.status = "ongoing"; await updateDoc(doc(db,"rides",activeTrip.id),{status:"ongoing"});
+
+      $("swipe-otp").addEventListener("change", async e=>{
+        if(Number(e.target.value)<88||!activeTrip){ e.target.value="0"; return; }
+        if($("otp-inp").value.trim()!==String(activeTrip.otp)){ e.target.value="0"; return toast("Wrong OTP!"); }
+        activeTrip.status="ongoing"; await updateDoc(doc(db,"rides",activeTrip.id),{status:"ongoing"});
         $("otp-section").classList.add("hidden"); $("complete-section").classList.remove("hidden");
         ui.setMapVisibility(true); ui.drawRoute([activeTrip.pickupLat,activeTrip.pickupLng],[activeTrip.dropLat,activeTrip.dropLng],"Heading to Destination");
-        await alertCaptain("Ride Started","Follow route to Destination.", "success");
+        await alertCaptain("Ride Started","Follow route to Destination.");
       });
-      $("swipe-complete").addEventListener("change", async e => {
-        if (Number(e.target.value)<88||!activeTrip) { e.target.value="0"; return; }
-        await updateDoc(doc(db,"rides",activeTrip.id),{ status:"completed", completedAt:serverTimestamp(), driverUpiId:capUpiId||null, driverQrDataUrl:capQrDataUrl||null });
-        $("active-trip").classList.add("hidden"); ui.setMapVisibility(false);
-        $("cap-comp-summary").textContent = `Ride marked completed! Rider will get your GPay/PhonePe QR popup in 10 seconds.`;
+      $("swipe-complete").addEventListener("change", async e=>{
+        if(Number(e.target.value)<88||!activeTrip){ e.target.value="0"; return; }
+        await updateDoc(doc(db,"rides",activeTrip.id),{status:"completed",completedAt:serverTimestamp(),driverUpiId:capUpiId||null,driverQrDataUrl:capQrDataUrl||null});
+        $("active-trip").classList.add("hidden"); ui.setMapVisibility(false); $("bubble-txt").textContent="ONLINE • Duty";
+        $("cap-comp-summary").textContent=`Ride marked completed! Rider will get your GPay/PhonePe QR popup in 10 seconds.`;
         $("cap-complete-modal").classList.remove("hidden");
-        await alertCaptain("Ride Completed","Waiting for Rider payment.", "success"); activeTrip = null;
+        await alertCaptain("Ride Completed","Waiting for Rider payment."); activeTrip=null;
       });
     } catch (err) { toast(`Init error: ${err.message}`); }
   </script>
