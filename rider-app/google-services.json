@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "242551217755",
+    "project_id": "jhoomzy-9601d",
+    "storage_bucket": "jhoomzy-9601d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:242551217755:android:70fc809e09ae35f43b297e",
+        "android_client_info": {
+          "package_name": "com.jhoomzy.rider"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "242551217755-0r5ap7k6kljj7eq4npqb5aqm54pejc6f.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEljSPOMjR5ATMwFUGRNh52dRuOqky6cM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "242551217755-0r5ap7k6kljj7eq4npqb5aqm54pejc6f.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
