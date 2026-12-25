@@ -7,135 +7,98 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root{
-      --bg:#090D12;--panel:#111822;--panel2:#182230;--ink:#F8FAFC;--muted:#94A3B8;
-      --line:rgba(148,163,184,.18);--accent:#F59E0B;--accent2:#10B981;--danger:#EF4444;
-      --glass:rgba(17,24,34,.88)
+      --bg:#06090F;--card:#0E1522;--card2:#162033;--ink:#F8FAFC;--muted:#94A3B8;
+      --line:rgba(255,183,3,.24);--amber:#FFB703;--cyan:#00E5FF;--mint:#10B981;--red:#FF3B5C
     }
     *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-    html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
+    html,body{height:100%;width:100%;overflow:hidden;background:radial-gradient(circle at 85% 0%,rgba(255,183,3,.16),transparent 45%),radial-gradient(circle at 10% 20%,rgba(16,185,129,.12),transparent 45%),var(--bg);color:var(--ink)}
     .hidden{display:none!important}
 
-    .app{display:flex;flex-direction:column;height:100dvh;max-width:540px;margin:0 auto;background:var(--bg);position:relative;overflow:hidden}
-    .topbar{
-      position:absolute;top:12px;left:12px;right:12px;z-index:700;
+    .app{display:flex;flex-direction:column;height:100dvh;max-width:540px;margin:0 auto;position:relative;overflow:hidden}
+    .hud{
+      position:absolute;top:12px;left:12px;right:12px;z-index:800;
       display:flex;align-items:center;justify-content:space-between;gap:8px;
-      padding:10px 12px;border-radius:999px;background:var(--glass);backdrop-filter:blur(14px);
-      border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.35)
+      padding:9px 12px;border-radius:18px;background:rgba(10,16,28,.86);
+      backdrop-filter:blur(16px);border:1px solid var(--line)
     }
-    .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px}
-    .badge{font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(245,158,11,.16);color:var(--accent);font-weight:800}
-    .duty-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:7px 14px;border-radius:999px;font-size:11.5px;font-weight:800;cursor:pointer}
-    .duty-btn.on{background:var(--accent2);color:#062016;border-color:transparent}
+    .logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px}
+    .chip{font-size:10px;padding:3px 8px;border-radius:999px;background:rgba(0,229,255,.16);color:var(--cyan);font-weight:900}
+    .duty{border:0;background:var(--card2);color:var(--ink);padding:8px 14px;border-radius:999px;font-size:11.5px;font-weight:900;cursor:pointer}
+    .duty.on{background:linear-gradient(90deg,var(--mint),#34D399);color:#041A12}
 
-    .subnav{
-      margin-top:66px;padding:0 12px 8px;z-index:650;
-      display:flex;gap:6px
-    }
-    .subnav button{
-      flex:1;border:1px solid var(--line);background:var(--panel);color:var(--muted);
-      padding:7px 8px;border-radius:12px;font-size:11.5px;font-weight:800;cursor:pointer
-    }
-    .subnav button.active{background:var(--accent);color:#090D12;border-color:var(--accent)}
+    .subnav{margin-top:68px;padding:0 12px 8px;display:flex;gap:6px;z-index:700}
+    .subnav button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);padding:7px;border-radius:12px;font-size:11.5px;font-weight:800;cursor:pointer}
+    .subnav button.active{background:var(--amber);color:#06090F;border-color:transparent}
 
-    .map-stage{position:relative;flex:0 0 34dvh;min-height:175px}
-    #map{height:100%;width:100%;filter:saturate(.9) contrast(1.04)}
-    .gps-fab{
-      position:absolute;right:12px;bottom:24px;z-index:600;
-      width:42px;height:42px;border-radius:14px;border:1px solid var(--line);
-      background:var(--glass);backdrop-filter:blur(10px);color:var(--accent);
-      font-weight:800;font-size:11px;cursor:pointer
-    }
+    .stage{position:relative;flex:0 0 34dvh;min-height:175px}
+    #map{height:100%;width:100%;filter:contrast(1.08) saturate(.88) brightness(.9)}
+    .gps{position:absolute;right:12px;bottom:22px;z-index:650;width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:rgba(14,21,34,.92);color:var(--amber);font-weight:900;font-size:11px;cursor:pointer}
 
-    .sheet{
-      flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
-      background:var(--panel);border-top-left-radius:26px;border-top-right-radius:26px;
-      border-top:1px solid var(--line);padding:10px 14px 28px;margin-top:-16px;z-index:650
-    }
-    .sheet.full{margin-top:0;border-radius:22px;border:1px solid var(--line)}
-    .grab{width:42px;height:4px;border-radius:999px;background:rgba(148,163,184,.35);margin:2px auto 12px}
+    .drawer{flex:1 1 auto;min-height:0;overflow-y:auto;background:linear-gradient(180deg,#101929 0%,#0A101B 100%);border-top-left-radius:28px;border-top-right-radius:28px;border-top:1px solid var(--line);padding:10px 14px 28px;margin-top:-16px;z-index:700}
+    .drawer.full{margin-top:0;border-radius:24px;border:1px solid var(--line)}
+    .bar{width:44px;height:4px;border-radius:999px;background:rgba(148,163,184,.35);margin:2px auto 12px}
 
     .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-    .stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 8px;text-align:center}
-    .stat strong{display:block;font-size:16px;color:var(--accent)}
+    .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+    .stat strong{display:block;font-size:16px;color:var(--amber)}
     .stat small{font-size:10.5px;color:var(--muted);font-weight:700}
 
-    .card{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:10px}
-    .tag{display:inline-block;padding:3px 9px;border-radius:999px;font-weight:800;font-size:10.5px;background:rgba(245,158,11,.16);color:var(--accent)}
-    .tag.ok{background:rgba(16,185,129,.16);color:#34D399}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px;margin-bottom:10px}
+    .pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:800;background:rgba(255,183,3,.18);color:var(--amber)}
+    .pill.ok{background:rgba(16,185,129,.18);color:#34D399}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .inp{width:100%;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:13px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:8px;outline:none}
+    .btn{width:100%;height:46px;border:0;border-radius:14px;font-size:13.5px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+    .btn.amber{background:linear-gradient(90deg,var(--amber),#FF8C00);color:#06090F}
+    .btn.mint{background:var(--mint);color:#041A12}
+    .btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
 
-    .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .inp{
-      width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
-      border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:8px;outline:none
-    }
-    .inp::placeholder{color:var(--muted)}
-    .btn{
-      width:100%;height:46px;border:0;border-radius:14px;font-size:13.5px;font-weight:800;
-      cursor:pointer;display:inline-flex;align-items:center;justify-content:center
-    }
-    .btn.gold{background:var(--accent);color:#090D12}
-    .btn.mint{background:var(--accent2);color:#062016}
-    .btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
-
-    .quick-msg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
-    .qbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer}
-
-    .modal{position:fixed;inset:0;background:rgba(4,7,11,.8);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
-    .modal-card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;text-align:center;max-height:90dvh;overflow-y:auto}
-    .auth-tabs{display:flex;gap:6px;margin:12px 0}
-    .auth-tabs button{flex:1;height:36px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
-    .auth-tabs button.active{background:var(--accent);color:#090D12;border-color:var(--accent)}
-
-    .toast{
-      position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
-      background:#090D12;color:var(--ink);border:1px solid var(--accent);
-      padding:10px 16px;border-radius:999px;font-size:12px;font-weight:700;
-      z-index:3000;max-width:92vw;text-align:center;word-break:break-word;box-shadow:0 12px 28px rgba(0,0,0,.5)
-    }
+    .overlay{position:fixed;inset:0;background:rgba(3,6,12,.84);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2500}
+    .pop{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;text-align:center;max-height:90dvh;overflow-y:auto}
+    .atabs{display:flex;gap:6px;margin:12px 0}
+    .atabs button{flex:1;height:36px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-weight:800;font-size:12px;cursor:pointer}
+    .atabs button.active{background:var(--amber);color:#06090F;border-color:transparent}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#06090F;color:var(--ink);border:1px solid var(--amber);padding:10px 16px;border-radius:999px;font-size:12px;font-weight:800;z-index:3500;max-width:92vw;text-align:center;word-break:break-word}
   </style>
 </head>
 <body>
-  <div id="auth-modal" class="modal hidden">
-    <div class="modal-card">
-      <div class="badge" style="display:inline-block;margin-bottom:6px;">JHOOMZY FLEET</div>
-      <h2>Captain Login</h2>
-      <p style="font-size:12px;color:var(--muted);margin-top:4px;">Sign in with Google, Email, or Mobile OTP</p>
-      <div class="auth-tabs">
-        <button id="m-google" class="active" type="button">Google</button>
+  <div id="auth-modal" class="overlay hidden">
+    <div class="pop">
+      <span class="pill">JHOOMZY FLEET</span>
+      <h2 style="margin-top:8px;">Captain Sign In</h2>
+      <div class="atabs">
+        <button id="m-google" class="active" type="button">Gmail</button>
         <button id="m-email" type="button">Email</button>
         <button id="m-otp" type="button">OTP</button>
       </div>
       <div id="box-google">
-        <button id="btn-google" class="btn gold" type="button">Continue with Native Google</button>
+        <button id="btn-google" class="btn amber" type="button" style="margin-bottom:8px;">Continue with Gmail / Google</button>
+        <button id="btn-google-web" class="btn ghost" type="button">Google Popup Fallback</button>
       </div>
       <div id="box-email" class="hidden">
-        <input id="a-name" class="inp" placeholder="Captain Name (for signup)" />
-        <input id="a-email" class="inp" type="email" placeholder="Email" />
-        <input id="a-pass" class="inp" type="password" placeholder="Password (min 6 chars)" />
+        <input id="a-name" class="inp" placeholder="Captain Name" />
+        <input id="a-email" class="inp" type="email" placeholder="Gmail / Email" />
+        <input id="a-pass" class="inp" type="password" placeholder="Password (6+ chars)" />
         <button id="btn-login" class="btn mint" type="button" style="margin-bottom:8px;">Login</button>
         <button id="btn-signup" class="btn ghost" type="button">Create Account</button>
       </div>
       <div id="box-otp" class="hidden">
         <input id="a-phone" class="inp" type="tel" maxlength="10" placeholder="10-digit Mobile (+91)" />
         <div id="recaptcha-box" style="margin:6px 0;"></div>
-        <button id="btn-send-otp" class="btn gold" type="button" style="margin-bottom:8px;">Send OTP</button>
+        <button id="btn-send-otp" class="btn amber" type="button" style="margin-bottom:8px;">Send OTP</button>
         <div id="otp-verify-wrap" class="hidden">
-          <input id="a-otp" class="inp" type="tel" maxlength="6" placeholder="Enter 6-digit OTP" />
-          <button id="btn-verify-otp" class="btn mint" type="button">Verify &amp; Login</button>
+          <input id="a-otp" class="inp" type="tel" maxlength="6" placeholder="6-digit OTP" />
+          <button id="btn-verify-otp" class="btn mint" type="button">Verify &amp; Enter</button>
         </div>
       </div>
     </div>
   </div>
 
   <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <span>JHOOMZY</span>
-        <span class="badge">CAPTAIN</span>
-      </div>
-      <button id="btn-duty" class="duty-btn" type="button">OFF DUTY</button>
+    <header class="hud">
+      <div class="logo"><span>JHOOMZY</span><span class="chip">CAPTAIN</span></div>
+      <button id="btn-duty" class="duty" type="button">OFF DUTY</button>
     </header>
-
     <div class="subnav">
       <button id="t-duty" class="active" type="button">Duty</button>
       <button id="t-wallet" type="button">Wallet</button>
@@ -143,80 +106,68 @@
       <button id="t-prof" type="button">Profile</button>
     </div>
 
-    <div id="map-wrap" class="map-stage">
+    <div id="map-wrap" class="stage">
       <div id="map"></div>
-      <button id="btn-center" class="gps-fab" type="button">GPS</button>
+      <button id="btn-center" class="gps" type="button">GPS</button>
     </div>
 
-    <section id="sheet" class="sheet">
-      <div class="grab"></div>
-
+    <section id="sheet" class="drawer">
+      <div class="bar"></div>
       <div id="v-duty">
         <div class="grid3">
-          <div class="stat"><strong id="earn-amt">₹0</strong><small>Net Earnings</small></div>
+          <div class="stat"><strong id="earn-amt">₹0</strong><small>Earnings</small></div>
           <div class="stat"><strong id="earn-cnt">0</strong><small>Paid Trips</small></div>
           <div class="stat"><strong id="earn-avg">₹0</strong><small>Avg Fare</small></div>
         </div>
-
         <div id="req-card" class="card hidden">
-          <span class="tag">INCOMING REQUEST</span>
+          <span class="pill">NEW RIDE ALERT</span>
           <strong id="req-veh" style="display:block;font-size:16px;margin-top:6px;">New Ride Request</strong>
           <div id="req-route" style="font-size:12.5px;color:var(--muted);margin:4px 0 6px;">—</div>
-          <div id="req-meta" style="font-size:11.5px;color:#34D399;margin-bottom:10px;">—</div>
-          <div class="opts">
+          <div id="req-meta" style="font-size:11.5px;color:var(--cyan);margin-bottom:10px;">—</div>
+          <div class="grid2">
             <button id="btn-accept" class="btn mint" type="button">Accept</button>
             <button id="btn-reject" class="btn ghost" type="button">Reject</button>
           </div>
         </div>
-
         <div id="act-card" class="card hidden">
-          <span class="tag ok" id="act-badge">ACCEPTED</span>
+          <span class="pill ok" id="act-badge">ACCEPTED</span>
           <strong id="act-status" style="display:block;font-size:15px;margin-top:6px;">Ride Accepted</strong>
           <div id="act-route" style="font-size:12.5px;color:var(--muted);margin:4px 0 8px;">—</div>
-          <div class="quick-msg">
-            <button class="qbtn" type="button" data-m="Heading to pickup">Heading to pickup</button>
-            <button class="qbtn" type="button" data-m="Arrived at gate">Arrived at gate</button>
-          </div>
-          <div id="otp-box" style="margin-bottom:8px;">
-            <input id="inp-otp" class="inp" type="tel" maxlength="4" placeholder="Enter 4-digit Rider PIN" style="margin-bottom:6px;" />
-            <button id="btn-start" class="btn gold" type="button">Verify PIN &amp; Start Trip</button>
+          <div id="otp-box">
+            <input id="inp-otp" class="inp" type="tel" maxlength="4" placeholder="Enter 4-digit Rider PIN" />
+            <button id="btn-start" class="btn amber" type="button">Verify PIN &amp; Start</button>
           </div>
           <button id="btn-complete" class="btn mint hidden" type="button">Complete Ride</button>
         </div>
-
-        <div id="idle-msg" class="card" style="text-align:center;color:var(--muted);font-size:12.5px;">Go ON DUTY to receive live ride requests.</div>
+        <div id="idle-msg" class="card" style="text-align:center;color:var(--muted);font-size:12.5px;">Go ON DUTY for floating bubble + sound alerts.</div>
       </div>
 
       <div id="v-wallet" class="hidden">
         <div class="card">
-          <strong>UPI ID &amp; QR for Rider Payment</strong>
+          <strong>UPI ID &amp; QR for Rider Popup</strong>
           <input id="w-upi" class="inp" placeholder="yourupi@okaxis" style="margin-top:8px;" />
           <input id="w-qr" type="file" accept="image/*" class="inp" />
           <div id="w-qr-prev" style="margin-bottom:8px;"></div>
-          <button id="btn-save-wallet" class="btn gold" type="button">Save UPI &amp; QR</button>
+          <button id="btn-save-wallet" class="btn amber" type="button">Save UPI &amp; QR</button>
         </div>
       </div>
 
       <div id="v-kyc" class="hidden">
         <div class="card">
-          <strong>Vehicle &amp; KYC Details</strong>
-          <input id="k-veh" class="inp" placeholder="Vehicle Name (e.g. Bajaj Auto / Activa)" style="margin-top:8px;" />
-          <input id="k-num" class="inp" placeholder="Vehicle Number (e.g. MH48AB1234)" />
-          <input id="k-dl" class="inp" placeholder="Driving Licence No." />
+          <strong>Vehicle &amp; KYC</strong>
+          <input id="k-veh" class="inp" placeholder="Vehicle Name" style="margin-top:8px;" />
+          <input id="k-num" class="inp" placeholder="Vehicle Number" />
+          <input id="k-dl" class="inp" placeholder="DL Number" />
           <button id="btn-save-kyc" class="btn mint" type="button">Save KYC</button>
         </div>
       </div>
 
       <div id="v-prof" class="hidden">
-        <div class="card">
-          <strong id="p-name" style="font-size:16px;">Captain</strong>
-          <div id="p-email" style="font-size:12px;color:var(--muted);margin-top:3px;">—</div>
-        </div>
-        <button id="btn-logout" class="btn ghost" type="button" style="color:#FCA5A5;border-color:rgba(239,68,68,.35);">Logout</button>
+        <div class="card"><strong id="p-name">Captain</strong><div id="p-email" style="font-size:12px;color:var(--muted);">—</div></div>
+        <button id="btn-logout" class="btn ghost" type="button" style="color:#FDA4AF;">Logout</button>
       </div>
     </section>
   </div>
-
   <div id="toast" class="toast hidden"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -224,36 +175,40 @@
   <script>
     const $ = id => document.getElementById(id);
     const toast = m => { const t=$("toast"); t.textContent=m; t.classList.remove("hidden"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.add("hidden"),4500); };
-    window.CAP = {
-      pos:[19.3832,72.8311], duty:false, activeId:null, reqId:null, qrData:"", map:null, m:null, gpsWatch:null,
-      tab(t){
-        ["duty","wallet","kyc","prof"].forEach(x=>{$(`v-${x}`).classList.toggle("hidden",x!==t);$(`t-${x}`).classList.toggle("active",x===t);});
-        $("map-wrap").classList.toggle("hidden",t!=="duty"); $("sheet").classList.toggle("full",t!=="duty");
-        if(t==="duty"&&this.map)setTimeout(()=>this.map.invalidateSize(),120);
-      },
-      initMap(){
-        if(this.map||!window.L)return;
-        this.map=L.map("map",{zoomControl:false}).setView(this.pos,13);
-        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19}).addTo(this.map);
-        this.m=L.circleMarker(this.pos,{radius:9,color:"#F59E0B",fillColor:"#090D12",fillOpacity:1}).addTo(this.map);
-      }
+    function playSiren(){
+      try{
+        navigator.vibrate?.([220,90,220,90,320]);
+        const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+        const ctx=new AC();
+        [780,1040,780].forEach((f,i)=>{
+          const o=ctx.createOscillator(), g=ctx.createGain();
+          o.type="sawtooth"; o.frequency.value=f;
+          g.gain.setValueAtTime(0.14,ctx.currentTime+i*.16);
+          g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*.16+.15);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(ctx.currentTime+i*.16); o.stop(ctx.currentTime+i*.16+.15);
+        });
+      }catch{}
+    }
+    window.CAP={
+      pos:[19.3832,72.8311],duty:false,activeId:null,reqId:null,seenReqId:"",qrData:"",map:null,m:null,gpsWatch:null,
+      tab(t){["duty","wallet","kyc","prof"].forEach(x=>{$(`v-${x}`).classList.toggle("hidden",x!==t);$(`t-${x}`).classList.toggle("active",x===t);});$("map-wrap").classList.toggle("hidden",t!=="duty");$("sheet").classList.toggle("full",t!=="duty");if(t==="duty"&&this.map)setTimeout(()=>this.map.invalidateSize(),120);},
+      initMap(){if(this.map||!window.L)return;this.map=L.map("map",{zoomControl:false}).setView(this.pos,13);L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19}).addTo(this.map);this.m=L.circleMarker(this.pos,{radius:9,color:"#FFB703",fillColor:"#06090F",fillOpacity:1}).addTo(this.map);}
     };
     document.addEventListener("DOMContentLoaded",()=>{
       const c=window.CAP; c.initMap();
       ["duty","wallet","kyc","prof"].forEach(t=>$(`t-${t}`).onclick=()=>c.tab(t));
       $("btn-center").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{c.pos=[p.coords.latitude,p.coords.longitude];c.m?.setLatLng(c.pos);c.map?.setView(c.pos,15);},()=>toast("Enable GPS"));
-      document.querySelectorAll(".qbtn").forEach(b=>b.onclick=()=>toast(`Sent to Rider: ${b.dataset.m}`));
       $("w-qr").onchange=e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{c.qrData=String(r.result||"");$("w-qr-prev").innerHTML=`<img src="${c.qrData}" style="width:120px;height:120px;object-fit:contain;border-radius:12px;" />`;};r.readAsDataURL(f);};
       ["google","email","otp"].forEach(m=>$(`m-${m}`).onclick=()=>{["google","email","otp"].forEach(x=>{$(`m-${x}`).classList.toggle("active",x===m);$(`box-${x}`).classList.toggle("hidden",x!==m);});});
     });
   </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithCredential, signInWithEmailAndPassword, createUserWithEmailAndPassword, RecaptchaVerifier, signInWithPhoneNumber, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithCredential, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, RecaptchaVerifier, signInWithPhoneNumber, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, onSnapshot, query, where, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const GOOGLE_WEB_CLIENT_ID = "YAHAN_APNA_WEB_CLIENT_ID_DAALEIN";
-
     const c=window.CAP, app=initializeApp(window.JHOOMZY_FIREBASE_CONFIG), auth=getAuth(app), db=getFirestore(app);
     let user=null, conf=null, rv=null, uRides=null, uActive=null, prof={};
     const saveProf=u=>setDoc(doc(db,"users",u.uid),{name:$("a-name").value.trim()||u.displayName||"Captain",role:"driver",email:u.email||"",phone:u.phoneNumber||"",updatedAt:serverTimestamp()},{merge:true});
@@ -269,65 +224,43 @@
       $("k-veh").value=prof.vehicleName||""; $("k-num").value=prof.vehicleNumber||""; $("k-dl").value=prof.dlNumber||"";
       onSnapshot(query(collection(db,"rides"),where("driverId","==",u.uid),where("paymentStatus","==","paid")),s=>{
         let sum=0; s.forEach(d=>sum+=Number(d.data().fare||0));
-        const cnt=s.size;
-        $("earn-amt").textContent=`₹${sum}`;
-        $("earn-cnt").textContent=String(cnt);
-        $("earn-avg").textContent=`₹${cnt?Math.round(sum/cnt):0}`;
+        $("earn-amt").textContent=`₹${sum}`; $("earn-cnt").textContent=String(s.size); $("earn-avg").textContent=`₹${s.size?Math.round(sum/s.size):0}`;
       },()=>{});
     });
 
     $("btn-login").onclick=async()=>{try{await saveProf((await signInWithEmailAndPassword(auth,$("a-email").value.trim(),$("a-pass").value)).user);}catch(e){toast(e.message);}};
     $("btn-signup").onclick=async()=>{try{await saveProf((await createUserWithEmailAndPassword(auth,$("a-email").value.trim(),$("a-pass").value)).user);}catch(e){toast(e.message);}};
-
     $("btn-google").onclick=async()=>{
       const g=window.Capacitor?.Plugins?.GoogleAuth;
-      if(!g){toast("Native GoogleAuth plugin sync nahi hai. Email ya OTP use karein.");$("m-email").click();return;}
+      if(!g){$("btn-google-web").click();return;}
       try{
-        const initOpts={scopes:["profile","email"],grantOfflineAccess:true};
-        if(GOOGLE_WEB_CLIENT_ID && !GOOGLE_WEB_CLIENT_ID.includes("242551217755-0r5ap7k6kljj7eq4npqb5aqm54pejc6f.apps.googleusercontent.com")) initOpts.clientId=GOOGLE_WEB_CLIENT_ID;
-        await g.initialize?.(initOpts);
-      }catch(e){toast("Init Error: "+(e?.message||e?.errorMessage||JSON.stringify(e)));return;}
-      try{
+        const opts={scopes:["profile","email"],grantOfflineAccess:true};
+        if(GOOGLE_WEB_CLIENT_ID && !GOOGLE_WEB_CLIENT_ID.includes("242551217755-0r5ap7k6kljj7eq4npqb5aqm54pejc6f.apps.googleusercontent.com")) opts.clientId=GOOGLE_WEB_CLIENT_ID;
+        await g.initialize?.(opts);
         const gu=await g.signIn();
         const idToken=gu?.authentication?.idToken;
-        if(!idToken)throw new Error("Google ID token nahi mila.");
+        if(!idToken)throw new Error("No ID token");
         await saveProf((await signInWithCredential(auth,GoogleAuthProvider.credential(idToken))).user);
-      }catch(e){toast("SignIn Error: "+(e?.message||e?.errorMessage||JSON.stringify(e)));}
+      }catch(e){toast("Gmail Native: "+(e?.message||e?.errorMessage||JSON.stringify(e)));}
     };
+    $("btn-google-web").onclick=async()=>{try{const r=await signInWithPopup(auth,new GoogleAuthProvider());await saveProf(r.user);}catch(e){toast("Gmail Popup: "+e.message);}};
 
-    $("btn-send-otp").onclick=async()=>{try{const ph=$("a-phone").value.replace(/\D/g,"");if(ph.length!==10)return toast("10-digit number daalein");if(rv)try{rv.clear();}catch{};$("recaptcha-box").innerHTML="";rv=new RecaptchaVerifier(auth,"recaptcha-box",{size:"invisible"});conf=await signInWithPhoneNumber(auth,"+91"+ph,rv);$("otp-verify-wrap").classList.remove("hidden");toast("OTP sent!");}catch(e){toast(e.message);}};
+    $("btn-send-otp").onclick=async()=>{try{const ph=$("a-phone").value.replace(/\D/g,"");if(ph.length!==10)return toast("10-digit mobile");if(rv)try{rv.clear();}catch{};$("recaptcha-box").innerHTML="";rv=new RecaptchaVerifier(auth,"recaptcha-box",{size:"invisible"});conf=await signInWithPhoneNumber(auth,"+91"+ph,rv);$("otp-verify-wrap").classList.remove("hidden");toast("OTP sent!");}catch(e){toast(e.message);}};
     $("btn-verify-otp").onclick=async()=>{try{await saveProf((await conf.confirm($("a-otp").value.trim())).user);}catch(e){toast(e.message);}};
-    $("btn-logout").onclick=async()=>{
-      const bubble = window.Capacitor?.Plugins?.Bubble;
-      if (bubble) await bubble.hideBubble?.().catch(()=>{});
-      signOut(auth);
-    };
+    $("btn-logout").onclick=async()=>{const b=window.Capacitor?.Plugins?.Bubble;if(b)await b.hideBubble?.().catch(()=>{});signOut(auth);};
 
     $("btn-save-wallet").onclick=async()=>{if(!user)return;prof.upiId=$("w-upi").value.trim();prof.qrDataUrl=c.qrData;await setDoc(doc(db,"users",user.uid),{upiId:prof.upiId,qrDataUrl:prof.qrDataUrl},{merge:true});toast("Saved UPI & QR");};
     $("btn-save-kyc").onclick=async()=>{if(!user)return;prof.vehicleName=$("k-veh").value.trim();prof.vehicleNumber=$("k-num").value.trim();prof.dlNumber=$("k-dl").value.trim();await setDoc(doc(db,"users",user.uid),{vehicleName:prof.vehicleName,vehicleNumber:prof.vehicleNumber,dlNumber:prof.dlNumber},{merge:true});toast("Saved KYC");};
 
     $("btn-duty").onclick=async()=>{
       if(!user)return $("auth-modal").classList.remove("hidden");
-      c.duty=!c.duty;
-      $("btn-duty").textContent=c.duty?"ON DUTY":"OFF DUTY";
-      $("btn-duty").classList.toggle("on",c.duty);
-
-      const bubble = window.Capacitor?.Plugins?.Bubble;
-      if (c.duty && bubble) {
-        try {
-          const perm = await bubble.hasPermission?.();
-          if (perm && !perm.granted) {
-            await bubble.requestPermission?.();
-            toast("Overlay permission allow karein");
-          } else {
-            await bubble.showBubble?.();
-          }
-        } catch (err) {
-          toast("Bubble error: " + (err?.message || err));
-        }
-      } else if (!c.duty && bubble) {
-        await bubble.hideBubble?.().catch(()=>{});
-      }
+      c.duty=!c.duty; $("btn-duty").textContent=c.duty?"ON DUTY":"OFF DUTY"; $("btn-duty").classList.toggle("on",c.duty);
+      const b=window.Capacitor?.Plugins?.Bubble;
+      if(c.duty && b){
+        const perm=await b.hasPermission?.();
+        if(perm && !perm.granted){await b.requestPermission?.();toast("Allow Display over other apps");}
+        else{await b.showBubble?.().catch(()=>{});}
+      }else if(!c.duty && b){await b.hideBubble?.().catch(()=>{});}
 
       if(c.duty){
         c.gpsWatch=navigator.geolocation?.watchPosition(p=>{c.pos=[p.coords.latitude,p.coords.longitude];c.m?.setLatLng(c.pos);if(c.activeId)updateDoc(doc(db,"rides",c.activeId),{driverLat:c.pos[0],driverLng:c.pos[1]}).catch(()=>{});},()=>{},{enableHighAccuracy:true});
@@ -338,16 +271,14 @@
           const d=docSnap.data(); c.reqId=docSnap.id;
           $("req-veh").textContent=`${d.vehicle} • ₹${d.fare}`;
           $("req-route").textContent=`${d.pickupName} → ${d.dropName}`;
-          const meta=[d.payment||"UPI", d.promoCode?`Promo ${d.promoCode}`:null, d.note?`Note: ${d.note}`:null].filter(Boolean).join(" • ");
-          $("req-meta").textContent=meta||"Instant ride";
+          $("req-meta").textContent=[d.payment||"UPI",d.promoCode?`Promo ${d.promoCode}`:null,d.note?`Note: ${d.note}`:null].filter(Boolean).join(" • ");
           $("req-card").classList.remove("hidden"); $("idle-msg").classList.add("hidden");
+          if(c.seenReqId!==docSnap.id){
+            c.seenReqId=docSnap.id; playSiren();
+            b?.notifyAlert?.({title:`Jhoomzy • ₹${d.fare}`,body:`${d.pickupName} → ${d.dropName}`}).catch(()=>{});
+          }
         });
-      }else{
-        if(c.gpsWatch)navigator.geolocation.clearWatch(c.gpsWatch);
-        if(uRides)uRides();
-        $("req-card").classList.add("hidden");
-        $("idle-msg").classList.remove("hidden");
-      }
+      }else{if(c.gpsWatch)navigator.geolocation.clearWatch(c.gpsWatch);if(uRides)uRides();$("req-card").classList.add("hidden");$("idle-msg").classList.remove("hidden");}
     };
 
     $("btn-accept").onclick=async()=>{
@@ -365,7 +296,7 @@
     };
     $("btn-reject").onclick=async()=>{if(c.reqId&&user)await updateDoc(doc(db,"rides",c.reqId),{rejectedBy:arrayUnion(user.uid)});$("req-card").classList.add("hidden");};
     $("btn-start").onclick=async()=>{if(!c.activeId)return;const s=await getDoc(doc(db,"rides",c.activeId));if($("inp-otp").value.trim()!==String(s.data()?.otp||""))return toast("Wrong PIN");await updateDoc(doc(db,"rides",c.activeId),{status:"ongoing"});};
-    $("btn-complete").onclick=async()=>{if(!c.activeId)return;await updateDoc(doc(db,"rides",c.activeId),{status:"completed"});toast("Trip completed! Rider QR opening.");};
+    $("btn-complete").onclick=async()=>{if(!c.activeId)return;await updateDoc(doc(db,"rides",c.activeId),{status:"completed"});toast("Trip completed! Rider QR popup opened.");};
   </script>
 </body>
 </html>
