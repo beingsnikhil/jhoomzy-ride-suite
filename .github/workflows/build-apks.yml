@@ -10,6 +10,8 @@ on:
       - 'captain-app/www/**'
       - 'rider-app/capacitor.config.*'
       - 'captain-app/capacitor.config.*'
+      - 'rider-app/google-services.json'
+      - 'captain-app/google-services.json'
 
 permissions:
   contents: read
@@ -36,7 +38,7 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Prepare Rider App (GoogleAuth + Cap Sync)
+      - name: Prepare Rider App (GoogleAuth + Config + Cap Sync)
         working-directory: rider-app
         run: |
           if [ ! -f package.json ]; then
@@ -45,9 +47,13 @@ jobs:
           else
             npm install @codetrix-studio/capacitor-google-auth --no-save
           fi
+          mkdir -p android/app
+          if [ -f google-services.json ]; then
+            cp google-services.json android/app/google-services.json
+          fi
           npx cap sync android
 
-      - name: Prepare Captain App (GoogleAuth + Cap Sync)
+      - name: Prepare Captain App (GoogleAuth + Config + Cap Sync)
         working-directory: captain-app
         run: |
           if [ ! -f package.json ]; then
@@ -55,6 +61,10 @@ jobs:
             npm install @capacitor/core@6 @capacitor/android@6 @codetrix-studio/capacitor-google-auth --no-save
           else
             npm install @codetrix-studio/capacitor-google-auth --no-save
+          fi
+          mkdir -p android/app
+          if [ -f google-services.json ]; then
+            cp google-services.json android/app/google-services.json
           fi
           npx cap sync android
 
