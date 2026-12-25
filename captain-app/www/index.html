@@ -1,376 +1,268 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Jhoomzy Captain</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>
-:root{--teal:#0F6B63;--ink:#0B2524;--yellow:#FFC424;--bg:#F4F7F6;--border:#DCE6E4;--muted:#64748B;--danger:#DC2626;--ok:#15803D}
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
-.hidden{display:none!important}
-.app{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto;background:#fff}
-.hdr{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px;border-bottom:1px solid var(--border)}
-.nav{display:flex;gap:4px}
-.chip{border:1px solid var(--border);background:#fff;color:var(--ink);padding:6px 9px;border-radius:99px;font-size:11.5px;font-weight:700;cursor:pointer}
-.chip.active{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
-#b-duty.on{background:#DCFCE7;border-color:var(--ok);color:var(--ok)}
-#offline{background:var(--danger);color:#fff;text-align:center;font-size:12px;font-weight:700;padding:5px}
-.map-wrap{flex:0 0 36dvh;min-height:200px}
-#map{height:100%}
-.sheet{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 30px}
-.card{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
-.req{background:#EDF7F6;border:2px solid var(--teal);border-radius:14px;padding:12px;margin-bottom:10px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.stat{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center}
-.stat strong{display:block;font-size:18px;color:var(--teal)}
-.muted{color:var(--muted);font-size:12px}
-.btn{width:100%;min-height:44px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:8px}
-.btn.yellow{background:var(--yellow);color:var(--ink)}
-.btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--border)}
-.btn.danger{background:var(--danger)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.inp{width:100%;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:11px 12px;font-size:14px;font-weight:600;margin-bottom:8px;outline:none}
-.modal{position:fixed;inset:0;background:rgba(11,37,36,.8);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
-.mc{width:100%;max-width:390px;max-height:92dvh;overflow-y:auto;background:#fff;border-radius:20px;padding:20px;text-align:center}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;font-weight:700;z-index:3000;width:max-content;max-width:92vw;text-align:center}
-img.qr{width:120px;height:120px;object-fit:contain;display:block;margin:0 auto 8px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jhoomzy Captain</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root{--teal:#0F6B63;--ink:#0B2524;--yellow:#FFC424;--bg:#F4F7F6;--border:#DCE6E4;--muted:#64748B;--danger:#DC2626;--ok:#15803D}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
+    .hidden{display:none!important}
+    .app{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto;background:#fff;overflow:hidden}
+    .hdr{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--border);background:#fff;gap:8px}
+    .duty-btn{height:36px;padding:0 14px;border-radius:99px;border:2px solid var(--border);background:#F3F4F6;font-size:11.5px;font-weight:800;cursor:pointer}
+    .duty-btn.on{background:#DCFCE7;border-color:var(--ok);color:var(--ok)}
+    .duty-btn.locked{background:#FEF3C7;border-color:#D97706;color:#92400E}
+    .nav{display:flex;gap:5px}
+    .nav button{border:1px solid var(--border);background:#fff;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:700;cursor:pointer}
+    .nav button.active{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
+    .map-wrap{position:relative;flex:0 0 42dvh;min-height:220px}
+    #map{height:100%;width:100%}
+    .nav-pill{position:absolute;top:10px;left:10px;right:10px;z-index:500;background:var(--ink);color:#fff;padding:8px 12px;border-radius:12px;display:flex;justify-content:space-between;font-size:12px;font-weight:700}
+    .sheet{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 70px;background:#fff}
+    .card{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
+    .req{background:#EDF7F6;border:2px solid var(--teal);border-radius:14px;padding:12px;margin-bottom:10px}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+    .stat{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center}
+    .stat strong{font-size:18px;display:block;color:var(--teal)}
+    .stat small{font-size:11px;color:var(--muted)}
+    .btn{width:100%;height:42px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+    .btn.yellow{background:var(--yellow);color:var(--ink)}
+    .btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--border)}
+    .btn.danger{background:var(--danger)}
+    .btn:disabled{opacity:.45}
+    .inp{width:100%;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:8px;outline:none}
+    .swipe{position:relative;height:46px;background:#DCE6E4;border-radius:99px;padding:4px;margin-top:8px}
+    .swipe span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;pointer-events:none}
+    .swipe input{position:relative;z-index:2;width:100%;height:100%;-webkit-appearance:none;background:transparent}
+    .swipe input::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:38px;border-radius:99px;background:var(--teal);border:2px solid #fff}
+    .swipe.done input::-webkit-slider-thumb{background:var(--ok)}
+    .bubble{position:fixed;right:14px;bottom:18px;z-index:1500;background:var(--teal);color:#fff;border:2px solid #fff;border-radius:99px;padding:9px 14px;font-size:11.5px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.28);cursor:pointer}
+    .modal{position:fixed;inset:0;background:rgba(11,37,36,.8);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
+    .modal-card{width:100%;max-width:390px;background:#fff;border-radius:20px;padding:20px;text-align:center}
+    .inc{background:linear-gradient(135deg,#0B2524,#0F6B63);color:#fff;border:3px solid var(--yellow)}
+    .auth-tabs{display:flex;gap:6px;margin:10px 0}
+    .auth-tabs button{flex:1;height:34px;border-radius:99px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:700}
+    .auth-tabs button.active{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:700;z-index:3000}
+  </style>
 </head>
 <body>
-<div id="auth" class="modal hidden"><div class="mc">
-  <h2 style="margin-bottom:10px">Jhoomzy Captain</h2>
-  <input id="a-name" class="inp" placeholder="Captain name (register ke liye)">
-  <input id="a-email" class="inp" type="email" placeholder="Email">
-  <input id="a-pass" class="inp" type="password" placeholder="Password (min 6)">
-  <button id="b-login" class="btn">Login</button>
-  <button id="b-signup" class="btn sec">Register</button>
-  <button id="b-reset" class="btn sec" style="border:0">Password bhool gaye?</button>
-  <button id="b-google" class="btn sec">Continue with Google</button>
-</div></div>
+  <button id="bubble" class="bubble hidden" type="button">ON DUTY</button>
 
-<div id="offer" class="modal hidden"><div class="mc">
-  <div class="muted">NEW RIDE • <span id="o-sec">25</span>s</div>
-  <h1 id="o-fare" style="color:var(--teal)"></h1>
-  <p id="o-info" style="margin:8px 0 14px"></p>
-  <div class="two"><button id="o-no" class="btn danger">Reject</button><button id="o-yes" class="btn yellow">ACCEPT</button></div>
-</div></div>
-
-<div class="app">
-  <header class="hdr">
-    <button id="b-duty" class="chip">OFF DUTY</button>
-    <nav class="nav">
-      <button class="chip active" data-tab="duty">Duty</button>
-      <button class="chip" data-tab="wallet">Wallet</button>
-      <button class="chip" data-tab="kyc">KYC</button>
-      <button class="chip" data-tab="prof">Profile</button>
-    </nav>
-  </header>
-  <div id="offline" class="hidden">Internet nahi hai</div>
-  <div id="map-wrap" class="map-wrap"><div id="map"></div></div>
-  <section class="sheet">
-    <div id="v-duty">
-      <div class="stats">
-        <div class="stat"><strong id="s-today">₹0</strong><span class="muted">Aaj ki kamai</span></div>
-        <div class="stat"><strong id="s-trips">0</strong><span class="muted">Aaj trips</span></div>
-        <div class="stat"><strong id="s-rate">–</strong><span class="muted">Rating</span></div>
+  <div id="auth-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2>Jhoomzy Captain</h2>
+      <div class="auth-tabs">
+        <button id="m-email" class="active" type="button">Email</button>
+        <button id="m-google" type="button">Google</button>
       </div>
-      <div id="trip" class="req hidden">
-        <strong id="t-title"></strong>
-        <p id="t-info" style="margin:6px 0 10px"></p>
-        <div class="two">
-          <a id="b-nav" class="btn sec" target="_blank" rel="noopener">Navigate</a>
-          <a id="b-call" class="btn sec">Call Rider</a>
+      <div id="box-email">
+        <input id="a-name" class="inp" placeholder="Captain Name" />
+        <input id="a-email" class="inp" type="email" placeholder="Email" />
+        <input id="a-pass" class="inp" type="password" placeholder="Password (min 6 chars)" />
+        <button id="btn-login" class="btn" type="button" style="margin-bottom:8px;">Login</button>
+        <button id="btn-signup" class="btn sec" type="button">Register</button>
+      </div>
+      <div id="box-google" class="hidden">
+        <button id="btn-google" class="btn" type="button">Continue with Native Google</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="inc-modal" class="modal hidden">
+    <div class="modal-card inc">
+      <div style="font-size:12px;font-weight:800;color:var(--yellow);">NEW RIDE • <span id="inc-sec">25</span>s</div>
+      <h2 id="inc-fare" style="font-size:32px;margin:8px 0;">₹0</h2>
+      <p id="inc-route" style="font-size:13px;margin-bottom:14px;"></p>
+      <div style="display:flex;gap:8px;">
+        <button id="btn-inc-rej" class="btn danger" type="button">Reject</button>
+        <button id="btn-inc-acc" class="btn yellow" type="button">ACCEPT</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+    <header class="hdr">
+      <button id="btn-duty" class="duty-btn" type="button">OFF DUTY</button>
+      <nav class="nav">
+        <button id="t-duty" class="active" type="button">Duty</button>
+        <button id="t-wallet" type="button">Wallet</button>
+        <button id="t-kyc" type="button">KYC</button>
+        <button id="t-prof" type="button">Profile</button>
+      </nav>
+    </header>
+
+    <div id="map-wrap" class="map-wrap hidden">
+      <div id="map"></div>
+      <div class="nav-pill"><span id="nav-lbl">Navigating...</span><span id="nav-eta">—</span></div>
+    </div>
+
+    <section class="sheet">
+      <div id="v-duty">
+        <div class="stats">
+          <div class="stat"><strong id="s-earn">₹0</strong><small>Net Earnings</small></div>
+          <div class="stat"><strong id="s-trips">0</strong><small>Paid Trips</small></div>
         </div>
-        <button id="b-arrived" class="btn">Main pahunch gaya</button>
-        <div id="start-wrap">
-          <input id="t-otp" class="inp" maxlength="4" inputmode="numeric" placeholder="Rider ka 4-digit OTP">
-          <button id="b-start" class="btn yellow">Start Ride</button>
+        <div id="trip-box" class="req hidden">
+          <strong>Active Trip (Offline Locked)</strong>
+          <p id="trip-txt" style="font-size:12.5px;margin:4px 0 8px;"></p>
+          <button id="btn-ext-nav" class="btn sec" type="button" style="height:36px;margin-bottom:8px;">Open Navigation Map</button>
+          <div id="otp-wrap">
+            <input id="otp-inp" class="inp" maxlength="4" inputmode="numeric" placeholder="Enter Customer 4-digit OTP" />
+            <div class="swipe"><span>Swipe Right → Start Ride</span><input id="sw-otp" type="range" min="0" max="100" value="0" /></div>
+          </div>
+          <div id="done-wrap" class="hidden">
+            <div class="swipe done"><span>Swipe Right → Complete Ride</span><input id="sw-done" type="range" min="0" max="100" value="0" /></div>
+          </div>
         </div>
-        <button id="b-done" class="btn yellow">Complete Ride</button>
-        <button id="b-release" class="btn sec" style="color:var(--danger)">Ride chhod dein</button>
+        <div id="alerts"></div>
       </div>
-      <div id="dues"></div>
-      <div id="alerts"></div>
-    </div>
 
-    <div id="v-wallet" class="hidden">
-      <div class="card">
-        <strong>Jhoomzy hisaab</strong>
-        <h2 id="w-bal">₹0</h2>
-        <div id="w-note" class="muted" style="margin-bottom:8px"></div>
-        <a id="b-settle" class="btn hidden">Commission UPI se bharein</a>
+      <div id="v-wallet" class="hidden">
+        <div class="card">
+          <strong>GPay / PhonePe UPI &amp; QR</strong>
+          <input id="w-upi" class="inp" style="margin-top:6px;" placeholder="UPI ID (name@okaxis)" />
+          <input id="w-qr" type="file" accept="image/*" style="font-size:12px;margin-bottom:8px;" />
+          <div id="qr-prev" style="text-align:center;margin-bottom:8px;"></div>
+          <button id="btn-save-upi" class="btn sec" type="button">Save UPI / QR</button>
+        </div>
+        <div class="card">
+          <strong>Bank Payout (24h Cooldown)</strong>
+          <input id="b-holder" class="inp" style="margin-top:6px;" placeholder="Account Holder Name" />
+          <input id="b-acct" class="inp" placeholder="Account Number" />
+          <input id="b-ifsc" class="inp" placeholder="IFSC Code" />
+          <button id="btn-save-bank" class="btn sec" type="button" style="margin-bottom:8px;">Save Bank</button>
+          <button id="btn-withdraw" class="btn" type="button">Withdraw Wallet Balance</button>
+        </div>
       </div>
-      <div class="card">
-        <strong>Aapka UPI / QR (rider yahan pay karega)</strong>
-        <input id="w-upi" class="inp" style="margin-top:8px" placeholder="UPI ID (name@bank)">
-        <input id="w-qr" type="file" accept="image/*" style="margin-bottom:8px;width:100%">
-        <div id="qr-prev"></div>
-        <button id="b-upi-save" class="btn sec">Save</button>
+
+      <div id="v-kyc" class="hidden">
+        <div class="card">
+          <strong>KYC Status: <span id="kyc-lbl">PENDING</span></strong>
+          <input id="k-pan" class="inp" style="margin-top:8px;" placeholder="PAN Number" />
+          <input id="k-dl" class="inp" placeholder="Driving Licence No." />
+          <button id="btn-kyc" class="btn" type="button">Submit KYC</button>
+        </div>
       </div>
-      <div id="history"></div>
-    </div>
 
-    <div id="v-kyc" class="hidden"><div class="card">
-      <strong>KYC: <span id="kyc-lbl">NOT SUBMITTED</span></strong>
-      <input id="k-pan" class="inp" style="margin-top:8px" maxlength="10" placeholder="PAN number">
-      <input id="k-dl" class="inp" placeholder="Driving licence number">
-      <button id="b-kyc" class="btn">Submit KYC</button>
-    </div></div>
+      <div id="v-prof" class="hidden">
+        <div class="card">
+          <strong id="p-name">Captain</strong>
+          <div id="p-email" style="font-size:12px;color:var(--muted);">—</div>
+        </div>
+        <input id="v-name" class="inp" placeholder="Vehicle Name (e.g. Bajaj Auto)" />
+        <input id="v-num" class="inp" placeholder="Vehicle Number (e.g. MH 48 AZ 6617)" />
+        <button id="btn-save-veh" class="btn" type="button" style="margin-bottom:8px;">Save Vehicle Details</button>
+        <button id="btn-logout" class="btn sec" type="button" style="color:var(--danger);">Logout</button>
+      </div>
+    </section>
+  </div>
 
-    <div id="v-prof" class="hidden">
-      <div class="card"><strong id="p-name">Captain</strong><div id="p-email" class="muted"></div></div>
-      <input id="p-phone" class="inp" type="tel" maxlength="10" placeholder="Mobile number">
-      <select id="p-type" class="inp"><option value="bike">Bike</option><option value="auto">Auto</option><option value="mini">Mini</option></select>
-      <input id="p-veh" class="inp" placeholder="Vehicle name (e.g. Bajaj Auto)">
-      <input id="p-num" class="inp" placeholder="Vehicle number (MH 48 AB 1234)">
-      <button id="b-save" class="btn">Save</button>
-      <button id="b-logout" class="btn sec" style="color:var(--danger)">Logout</button>
-    </div>
-  </section>
-</div>
-<div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="firebase-config.js"></script>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithCredential, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, runTransaction, onSnapshot, query, where, arrayUnion, deleteField, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="firebase-config.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const toast = m => { const t=$("toast"); t.textContent=m; t.classList.remove("hidden"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.add("hidden"),3200); };
+    let aInt=null, aCtx=null;
+    const startAlarm=()=>{stopAlarm();const ring=()=>{try{aCtx=aCtx||new(window.AudioContext||window.webkitAudioContext)();if(aCtx.state==="suspended")aCtx.resume();[880,1175,880].forEach((f,i)=>{const o=aCtx.createOscillator(),g=aCtx.createGain();o.type="square";o.frequency.value=f;g.gain.setValueAtTime(0.24,aCtx.currentTime+i*.14);g.gain.exponentialRampToValueAtTime(.01,aCtx.currentTime+i*.14+.13);o.connect(g);g.connect(aCtx.destination);o.start(aCtx.currentTime+i*.14);o.stop(aCtx.currentTime+i*.14+.14);});navigator.vibrate?.([250,100,250]);}catch{}};ring();aInt=setInterval(ring,1300);};
+    const stopAlarm=()=>{if(aInt){clearInterval(aInt);aInt=null;}try{navigator.vibrate?.(0);}catch{}};
+    const compressQr=file=>new Promise((res,rej)=>{const r=new FileReader();r.onload=ev=>{const img=new Image();img.onload=()=>{const s=Math.min(1,280/Math.max(img.width||280,img.height||280)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.78));};img.onerror=rej;img.src=String(ev.target?.result||"");};r.onerror=rej;r.readAsDataURL(file);});
 
-const COMMISSION=0.2, RADIUS_KM=5, FRESH_MS=180000, OFFER_SEC=25;
-const app=initializeApp(window.JHOOMZY_FIREBASE_CONFIG), auth=getAuth(app), db=getFirestore(app);
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let tt; const toast=m=>{const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(tt);tt=setTimeout(()=>t.classList.add("hidden"),3500);};
-const show=(id,on)=>$(id).classList.toggle("hidden",!on);
-const safe=fn=>async(...a)=>{try{await fn(...a);}catch(e){console.error(e);toast(e.code==="permission-denied"?"Allowed nahi. Ride le li gayi ho, OTP galat ho ya rules check karein.":e.message);}};
-const distKm=(a,b)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(b[0]-a[0])/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(r(b[1]-a[1])/2)**2;return 12742*Math.asin(Math.sqrt(h));};
-const ms=(d,k="createdAt")=>d[k]?.toMillis?.()??Date.now();
-
-let user=null, prof={}, wallet={}, kycOk=false, online=false, ll=null, rides=[], settled=0, active=null, open=[], offer=null, offerTimer=null, watchId=null, reqUnsub=null, lock=null, lastSent=0, busy=false;
-let subs=[]; const skipped=new Set();
-
-/* Map */
-const map=L.map("map",{zoomControl:false}).setView([19.3832,72.8311],13);
-L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Tiles © Esri"}).addTo(map);
-let me=null, goal=null;
-const target=()=>!active||active.status==="completed"?null:active.status==="ongoing"?[active.dropLat,active.dropLng]:[active.pickupLat,active.pickupLng];
-function drawMap(){
-  if(ll){if(!me)me=L.circleMarker(ll,{radius:9,color:"#FFC424",fillColor:"#0B2524",fillOpacity:1}).addTo(map);else me.setLatLng(ll);}
-  const t=target();
-  if(t){if(!goal)goal=L.marker(t).addTo(map);else goal.setLatLng(t);}else if(goal){goal.remove();goal=null;}
-  if(t&&ll)map.fitBounds([ll,t],{padding:[35,35],maxZoom:16});else if(ll)map.setView(ll,15);
-}
-
-function tab(t){
-  ["duty","wallet","kyc","prof"].forEach(x=>show("v-"+x,x===t));
-  show("map-wrap",t==="duty");
-  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));
-  if(t==="duty")setTimeout(()=>map.invalidateSize(),100);
-}
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-
-/* Alarm */
-let actx=null, alarm=null;
-function beep(){
-  if(!actx)return;
-  [880,1175,880].forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.15;o.type="square";o.frequency.value=f;g.gain.value=.2;o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.12);});
-  navigator.vibrate?.([250,100,250]);
-}
-
-/* GPS + screen awake */
-function track(){
-  if(watchId!==null)return;
-  if(!navigator.geolocation)return toast("GPS support nahi hai");
-  watchId=navigator.geolocation.watchPosition(p=>{
-    ll=[p.coords.latitude,p.coords.longitude];drawMap();renderOffers();
-    if(active&&["accepted","ongoing"].includes(active.status)&&Date.now()-lastSent>5000){
-      lastSent=Date.now();updateDoc(doc(db,"rides",active.id),{driverLat:ll[0],driverLng:ll[1]}).catch(()=>{});
-    }
-  },()=>toast("Location permission on karein"),{enableHighAccuracy:true});
-  keepAwake();
-}
-async function keepAwake(){try{lock=await navigator.wakeLock?.request("screen");}catch{}}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&watchId!==null)keepAwake();});
-function untrack(){if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;lock?.release().catch(()=>{});lock=null;}
-
-/* Duty */
-function syncDuty(){$("b-duty").classList.toggle("on",online||Boolean(active));$("b-duty").textContent=active&&active.status!=="completed"?"ON TRIP":online?"ON DUTY":"OFF DUTY";}
-function goOffline(){online=false;reqUnsub?.();reqUnsub=null;open=[];closeOffer();if(!active)untrack();renderOffers();syncDuty();}
-$("b-duty").onclick=()=>{
-  if(!user)return;
-  if(active)return toast("Ride chalu hai!");
-  if(online)return goOffline();
-  if(!kycOk){tab("kyc");return toast("KYC verification pending hai");}
-  if(!prof.phone||!prof.vehicleNumber){tab("prof");return toast("Pehle profile poori karein");}
-  actx??=new(window.AudioContext||window.webkitAudioContext)();actx.resume();
-  online=true;track();syncDuty();
-  reqUnsub=onSnapshot(query(collection(db,"rides"),where("status","==","searching")),s=>{open=s.docs.map(d=>({id:d.id,...d.data()}));renderOffers();},e=>toast("Requests load nahi hui: "+e.code));
-};
-
-/* Sirf aapki vehicle type, paas wali aur taazi requests */
-const eligible=()=>!online||active||!ll?[]:open.filter(r=>r.type===prof.vehicleType&&r.riderId!==user.uid&&!(r.rejectedBy||[]).includes(user.uid)&&Date.now()-ms(r,r.releasedAt?"releasedAt":"createdAt")<FRESH_MS&&distKm(ll,[r.pickupLat,r.pickupLng])<=RADIUS_KM).sort((a,b)=>distKm(ll,[a.pickupLat,a.pickupLng])-distKm(ll,[b.pickupLat,b.pickupLng]));
-const info=r=>`${r.pickupName} → ${r.dropName} • ${r.km} km trip • pickup ${distKm(ll,[r.pickupLat,r.pickupLng]).toFixed(1)} km door`;
-function renderOffers(){
-  const list=eligible();
-  $("alerts").innerHTML=list.map((r,i)=>`<div class="req"><strong>₹${esc(r.fare)} • ${esc(r.payment)}</strong><div style="margin:4px 0 8px">${esc(info(r))}</div><div class="two"><button class="btn yellow" data-yes="${i}">Accept</button><button class="btn danger" data-no="${i}">Reject</button></div></div>`).join("")||(online&&!active?`<p class="muted">${ll?`${RADIUS_KM} km mein abhi koi request nahi.`:"GPS location ka wait..."}</p>`:"");
-  document.querySelectorAll("[data-yes]").forEach(b=>b.onclick=()=>accept(list[b.dataset.yes]));
-  document.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>reject(list[b.dataset.no]));
-  if(offer&&!list.some(r=>r.id===offer.id))closeOffer();
-  if(!offer){const n=list.find(r=>!skipped.has(r.id));if(n)showOffer(n);}
-}
-function showOffer(r){
-  offer=r;skipped.add(r.id);let s=OFFER_SEC;
-  $("o-fare").textContent="₹"+r.fare;$("o-info").textContent=info(r);$("o-sec").textContent=s;show("offer",true);beep();
-  offerTimer=setInterval(()=>{$("o-sec").textContent=--s;if(s<=0)closeOffer();},1000);
-  alarm=setInterval(beep,1300);
-}
-function closeOffer(){clearInterval(offerTimer);clearInterval(alarm);navigator.vibrate?.(0);offer=null;show("offer",false);}
-$("o-yes").onclick=()=>offer&&accept(offer);
-$("o-no").onclick=()=>offer&&reject(offer);
-setInterval(()=>{if(online)renderOffers();},15000);
-
-const reject=safe(async r=>{skipped.add(r.id);closeOffer();await updateDoc(doc(db,"rides",r.id),{rejectedBy:arrayUnion(user.uid)});});
-
-/* Transaction: ek ride sirf ek captain le sakta hai */
-const accept=safe(async r=>{
-  if(busy||active)return;
-  busy=true;closeOffer();
-  try{
-    const ref=doc(db,"rides",r.id);
-    await runTransaction(db,async tx=>{
-      const s=await tx.get(ref);
-      if(!s.exists()||s.data().status!=="searching")throw new Error("Ride ab available nahi hai");
-      tx.update(ref,{status:"accepted",driverId:user.uid,driverName:prof.name,driverPhone:prof.phone,driverVehicle:prof.vehicleName||prof.vehicleType,driverVehicleNumber:prof.vehicleNumber,driverLat:ll[0],driverLng:ll[1],driverUpiId:wallet.upiId||"",driverQr:wallet.qrDataUrl||"",acceptedAt:serverTimestamp()});
+    window.CAP = {
+      map:null, m1:null, m2:null, line:null, autoFollow:true, navUrl:"",
+      tab(t){["duty","wallet","kyc","prof"].forEach(x=>{$(`v-${x}`).classList.toggle("hidden",x!==t);$(`t-${x}`).classList.toggle("active",x===t);});},
+      showMap(s){$("map-wrap").classList.toggle("hidden",!s);if(s&&this.map)setTimeout(()=>this.map.invalidateSize(),120);},
+      initMap(ll=[19.3832,72.8311]){if(this.map||!window.L)return;this.map=L.map("map",{zoomControl:false}).setView(ll,14);L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19}).addTo(this.map);this.map.on("dragstart zoomstart",()=>this.autoFollow=false);this.m1=L.marker(ll).addTo(this.map);this.m2=L.marker(ll).addTo(this.map);this.line=L.polyline([],{color:"#0F6B63",weight:5}).addTo(this.map);},
+      async route(a,b,lbl){this.initMap(a);this.m1?.setLatLng(a);this.m2?.setLatLng(b);$("nav-lbl").textContent=lbl;this.navUrl=`https://www.google.com/maps/dir/?api=1&destination=${b[0]},${b[1]}&travelmode=driving`;try{const d=await(await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`)).json();if(d.routes?.[0]){$("nav-eta").textContent=`${(d.routes[0].distance/1000).toFixed(1)} km • ${Math.max(1,Math.round(d.routes[0].duration/60))} min`;this.line?.setLatLngs(d.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]));if(this.autoFollow)this.map?.fitBounds(this.line.getBounds(),{padding:[28,28]});return;}}catch{}this.line?.setLatLngs([a,b]);}
+    };
+    document.addEventListener("DOMContentLoaded",()=>{
+      ["duty","wallet","kyc","prof"].forEach(t=>$(`t-${t}`).onclick=()=>window.CAP.tab(t));
+      $("bubble").onclick=()=>window.CAP.tab("duty");
+      ["email","google"].forEach(m=>$(`m-${m}`).onclick=()=>{["email","google"].forEach(x=>{$(`m-${x}`).classList.toggle("active",x===m);$(`box-${x}`).classList.toggle("hidden",x!==m);});});
+      $("btn-ext-nav").onclick=()=>{if(!window.CAP.navUrl)return;const w=window.open(window.CAP.navUrl,"_blank","noopener");if(!w)location.href=window.CAP.navUrl;};
     });
-    tab("duty");
-  }finally{busy=false;}
-});
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithCredential, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, onSnapshot, query, where, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-/* Active trip */
-let shownId=null;
-function sync(){
-  const prev=active;
-  active=rides.find(r=>["accepted","ongoing"].includes(r.status))||null;
-  if(prev&&!active){
-    const now=rides.find(r=>r.id===prev.id);
-    if(now?.status==="cancelled")toast("Rider ne ride cancel kar di");
-    if(!online)untrack();
-  }
-  show("trip",Boolean(active));syncDuty();
-  if(active){
-    track();closeOffer();
-    const s=active.status, t=target();
-    $("t-title").textContent=s==="ongoing"?"Ride chalu • Drop par jaayein":"Pickup par jaayein";
-    $("t-info").textContent=`${active.riderName||"Rider"}: ${active.pickupName} → ${active.dropName} • ₹${active.fare} (${active.payment})`;
-    $("b-nav").href=`https://www.google.com/maps/dir/?api=1&destination=${t[0]},${t[1]}&travelmode=driving`;
-    show("b-arrived",s==="accepted"&&!active.arrived);show("start-wrap",s==="accepted");show("b-release",s==="accepted");show("b-done",s==="ongoing");show("b-call",false);
-    if(shownId!==active.id){shownId=active.id;$("t-otp").value="";}
-    const id=active.id;
-    getDoc(doc(db,"rides",id,"private","contact")).then(c=>{if(active?.id===id&&c.data()?.phone){$("b-call").href="tel:+91"+c.data().phone;show("b-call",true);}}).catch(()=>{});
-  }
-  drawMap();renderDues();renderStats();renderOffers();
-}
-const upd=data=>updateDoc(doc(db,"rides",active.id),data);
-$("b-arrived").onclick=safe(()=>upd({arrived:true}));
-$("b-start").onclick=safe(async()=>{
-  const code=$("t-otp").value.trim();if(!/^\d{4}$/.test(code))return toast("4-digit OTP daalein");
-  try{await upd({status:"ongoing",startCode:code});}catch(e){if(e.code==="permission-denied")return toast("Wrong OTP!");throw e;}
-});
-$("b-done").onclick=safe(async()=>{if(confirm("Rider drop ho gaya?"))await upd({status:"completed",completedAt:serverTimestamp()});});
-$("b-release").onclick=safe(async()=>{
-  if(!confirm("Ride chhodni hai? Dusre captain ko chali jaayegi."))return;
-  await upd({status:"searching",releasedAt:serverTimestamp(),rejectedBy:arrayUnion(user.uid),arrived:deleteField(),driverId:deleteField(),driverName:deleteField(),driverPhone:deleteField(),driverVehicle:deleteField(),driverVehicleNumber:deleteField(),driverLat:deleteField(),driverLng:deleteField(),driverUpiId:deleteField(),driverQr:deleteField(),acceptedAt:deleteField()});
-});
+    const ui=window.CAP, app=initializeApp(window.JHOOMZY_FIREBASE_CONFIG), auth=getAuth(app), db=getFirestore(app);
+    let user=null, online=false, kycOk=false, hasBank=false, bal=0, lastPayout=0, upi="", qr="", vName="", vNum="", ll=[19.3832,72.8311];
+    let active=null, pend=null, pTimer=null, wId=null, uReqs=null, seen=new Set();
+    const syncDuty=()=>{$("btn-duty").classList.toggle("on",online);$("btn-duty").classList.toggle("locked",Boolean(active));$("btn-duty").textContent=active?"ON TRIP • LOCKED":(online?"ON DUTY":"OFF DUTY");$("bubble").classList.toggle("hidden",!online&&!active);$("bubble").textContent=active?"ON TRIP • LOCKED":"ON DUTY";};
+    const closeInc=()=>{stopAlarm();clearInterval(pTimer);$("inc-modal").classList.add("hidden");pend=null;};
+    const saveProf=u=>setDoc(doc(db,"users",u.uid),{name:$("a-name").value.trim()||u.displayName||"Captain",role:"captain",email:u.email||"",updatedAt:serverTimestamp()},{merge:true});
 
-/* Payment confirm captain karta hai */
-function renderDues(){
-  const list=rides.filter(r=>r.status==="completed"&&r.paymentStatus!=="paid");
-  $("dues").innerHTML=list.map((r,i)=>`<div class="card"><strong>₹${esc(r.fare)} lena hai • ${esc(r.riderName)}</strong><div class="muted" style="margin-bottom:8px">${r.paymentStatus==="claimed"?`Rider: ${esc(r.paymentMethod)} se de diya. Check karke confirm karein.`:"Rider ne abhi pay nahi kiya"}</div><button class="btn" data-paid="${i}">Paisa mil gaya</button></div>`).join("");
-  document.querySelectorAll("[data-paid]").forEach(b=>b.onclick=safe(async()=>{const r=list[b.dataset.paid];if(confirm(`₹${r.fare} mil gaya?`))await updateDoc(doc(db,"rides",r.id),{paymentStatus:"paid",paymentMethod:r.paymentMethod||r.payment});}));
-}
+    async function accept(id,d){
+      closeInc(); active={id,...d,status:"accepted"}; ui.autoFollow=true; syncDuty();
+      await updateDoc(doc(db,"rides",id),{status:"accepted",driverId:user.uid,driverName:user.displayName||"Captain",driverVehicleName:vName||d.vehicle,driverVehicleNumber:vNum||"MH 48",driverLat:ll[0],driverLng:ll[1],driverUpiId:upi||null,driverQrDataUrl:qr||null});
+      $("trip-txt").textContent=`${d.pickupName} → ${d.dropName} (₹${d.fare})`;
+      $("otp-inp").value=""; $("sw-otp").value="0"; $("sw-done").value="0";
+      $("otp-wrap").classList.remove("hidden"); $("done-wrap").classList.add("hidden"); $("trip-box").classList.remove("hidden");
+      ui.tab("duty"); ui.showMap(true); ui.route(ll,[d.pickupLat,d.pickupLng],"Heading to Pickup");
+    }
 
-/* Kamai aur commission */
-function renderStats(){
-  const done=rides.filter(r=>r.status==="completed"), today=done.filter(r=>new Date(ms(r,"completedAt")).toDateString()===new Date().toDateString());
-  const net=r=>(r.rawFare??r.fare)*(1-COMMISSION);
-  $("s-today").textContent="₹"+Math.round(today.reduce((a,r)=>a+net(r),0));
-  $("s-trips").textContent=today.length;
-  const rated=done.filter(r=>r.rating);
-  $("s-rate").textContent=rated.length?(rated.reduce((a,r)=>a+r.rating,0)/rated.length).toFixed(1)+"★":"–";
-  /* + matlab captain ko dena hai; - matlab Jhoomzy ko (discount wapas) */
-  const bal=Math.round(done.reduce((a,r)=>a+(r.rawFare??r.fare)*COMMISSION-(r.discount||0),0)-settled);
-  $("w-bal").textContent="₹"+Math.abs(bal);
-  $("w-note").textContent=bal>0?"Aapko Jhoomzy ko commission dena hai":bal<0?"Jhoomzy aapko dega (rider discount)":"Hisaab clear hai";
-  const gw=window.JHOOMZY_PAYMENT_GATEWAY;
-  show("b-settle",bal>0&&Boolean(gw?.upiId));
-  if(gw?.upiId)$("b-settle").href=`upi://pay?pa=${encodeURIComponent(gw.upiId)}&pn=${encodeURIComponent(gw.merchantName||"Jhoomzy")}&am=${bal}&cu=INR&tn=${encodeURIComponent("Commission "+user.uid.slice(0,8))}`;
-  $("history").innerHTML=done.slice(0,30).map(r=>`<div class="card"><strong>₹${esc(r.fare)}</strong> <span class="muted">${new Date(ms(r)).toLocaleString("en-IN")} • ${esc(r.paymentStatus)}</span><div>${esc(r.pickupName)} → ${esc(r.dropName)}</div></div>`).join("");
-}
+    onAuthStateChanged(auth,u=>{
+      user=u; $("auth-modal").classList.toggle("hidden",Boolean(u)); if(!u)return;
+      $("p-name").textContent=u.displayName||(u.email||"Captain").split("@")[0]; $("p-email").textContent=u.email||"";
+      onSnapshot(doc(db,"users",u.uid),s=>{const p=s.data()||{};vName=p.vehicleName||"";vNum=p.vehicle||"";$("v-name").value=vName;$("v-num").value=vNum;});
+      onSnapshot(doc(db,"captain_kyc",u.uid),s=>{const k=s.data()||{};kycOk=k.status==="verified";$("kyc-lbl").textContent=kycOk?"VERIFIED":(k.status?"PENDING":"NOT SUBMITTED");});
+      onSnapshot(doc(db,"captain_bank",u.uid),s=>{const b=s.data()||{};hasBank=Boolean(b.accountNo&&b.ifsc);lastPayout=b.lastPayoutAt?.toMillis?b.lastPayoutAt.toMillis():0;upi=b.upiId||"";qr=b.qrDataUrl||"";$("w-upi").value=upi;$("b-holder").value=b.holder||"";$("b-acct").value=b.accountNo||"";$("b-ifsc").value=b.ifsc||"";if(qr)$("qr-prev").innerHTML=`<img src="${qr}" style="width:110px;height:110px;object-fit:contain;border-radius:10px;" />`;});
+      onSnapshot(query(collection(db,"rides"),where("driverId","==",u.uid)),snap=>{
+        let n=0,c=0; snap.forEach(s=>{const d=s.data();if(d.status==="completed"&&d.paymentStatus==="paid"){c++;n+=Number(d.fare||0)*0.8;}});
+        bal=+n.toFixed(2); $("s-earn").textContent=`₹${bal.toFixed(0)}`; $("s-trips").textContent=String(c);
+      });
+    });
 
-/* Wallet, KYC, profile */
-let qrData="";
-const preview=()=>{$("qr-prev").innerHTML="";if(qrData.startsWith("data:image/")){const i=new Image();i.src=qrData;i.className="qr";$("qr-prev").append(i);}};
-$("w-qr").onchange=safe(async e=>{
-  const f=e.target.files[0];if(!f)return;
-  const img=await createImageBitmap(f), k=Math.min(1,400/Math.max(img.width,img.height)), c=document.createElement("canvas");
-  c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-  qrData=c.toDataURL("image/png");preview();
-});
-$("b-upi-save").onclick=safe(async()=>{
-  const upiId=$("w-upi").value.trim();
-  if(upiId&&!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(upiId))return toast("UPI ID sahi nahi hai");
-  if(qrData.length>300000)return toast("QR image badi hai, sirf QR crop karke upload karein");
-  await setDoc(doc(db,"captain_bank",user.uid),{captainId:user.uid,upiId,qrDataUrl:qrData},{merge:true});toast("Saved!");
-});
-$("b-kyc").onclick=safe(async()=>{
-  if(kycOk)return toast("KYC already verified hai");
-  const panNo=$("k-pan").value.trim().toUpperCase(), dlNo=$("k-dl").value.trim().toUpperCase();
-  if(!/^[A-Z]{5}\d{4}[A-Z]$/.test(panNo)||dlNo.length<8)return toast("PAN ya DL number sahi nahi hai");
-  await setDoc(doc(db,"captain_kyc",user.uid),{captainId:user.uid,panNo,dlNo,status:"submitted",updatedAt:serverTimestamp()});toast("KYC submit ho gayi");
-});
-$("b-save").onclick=safe(async()=>{
-  const phone=$("p-phone").value.trim(), vehicleNumber=$("p-num").value.trim().toUpperCase();
-  if(!/^[6-9]\d{9}$/.test(phone)||!vehicleNumber)return toast("Mobile aur vehicle number sahi daalein");
-  await setDoc(doc(db,"captains",user.uid),{name:prof.name||user.displayName||"Captain",phone,vehicleType:$("p-type").value,vehicleName:$("p-veh").value.trim(),vehicleNumber},{merge:true});toast("Saved!");
-});
+    $("btn-login").onclick=async()=>{try{await saveProf((await signInWithEmailAndPassword(auth,$("a-email").value.trim(),$("a-pass").value)).user);}catch(e){toast(e.message);}};
+    $("btn-signup").onclick=async()=>{try{await saveProf((await createUserWithEmailAndPassword(auth,$("a-email").value.trim(),$("a-pass").value)).user);}catch(e){toast(e.message);}};
+    $("btn-google").onclick=async()=>{
+      try{
+        const g=window.Capacitor?.Plugins?.GoogleAuth;
+        if(!g){toast("Native GoogleAuth plugin APK mein sync nahi hai. Email use karein.");$("m-email").click();return;}
+        await g.initialize?.();
+        const gu=await g.signIn();
+        const idToken=gu?.authentication?.idToken;
+        if(!idToken)throw new Error("Google ID token nahi mila.");
+        await saveProf((await signInWithCredential(auth,GoogleAuthProvider.credential(idToken))).user);
+      }catch(e){toast(e?.message||"Google login failed. Email use karein.");}
+    };
+    $("btn-logout").onclick=()=>{if(active)return toast("Complete active ride first!");closeInc();signOut(auth);};
+    $("btn-save-veh").onclick=async()=>{vName=$("v-name").value.trim();vNum=$("v-num").value.trim().toUpperCase();await setDoc(doc(db,"users",user.uid),{vehicleName:vName,vehicle:vNum},{merge:true});toast("Vehicle saved!");};
+    $("w-qr").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;qr=await compressQr(f);$("qr-prev").innerHTML=`<img src="${qr}" style="width:110px;height:110px;object-fit:contain;border-radius:10px;" />`;};
+    $("btn-save-upi").onclick=async()=>{upi=$("w-upi").value.trim();await setDoc(doc(db,"captain_bank",user.uid),{captainId:user.uid,upiId:upi,qrDataUrl:qr,updatedAt:serverTimestamp()},{merge:true});toast("UPI / QR saved!");};
+    $("btn-save-bank").onclick=async()=>{await setDoc(doc(db,"captain_bank",user.uid),{captainId:user.uid,holder:$("b-holder").value.trim(),accountNo:$("b-acct").value.trim(),ifsc:$("b-ifsc").value.trim().toUpperCase(),updatedAt:serverTimestamp()},{merge:true});toast("Bank saved!");};
+    $("btn-withdraw").onclick=async()=>{if(!hasBank)return toast("Save bank details first.");if(bal<=0)return toast("Balance is ₹0.");if(lastPayout&&Date.now()-lastPayout<864e5)return toast("24h cooldown active.");await addDoc(collection(db,"payout_requests"),{captainId:user.uid,amount:bal,status:"requested",createdAt:serverTimestamp()});await setDoc(doc(db,"captain_bank",user.uid),{lastPayoutAt:serverTimestamp()},{merge:true});toast(`₹${bal} withdrawal requested!`);};
+    $("btn-kyc").onclick=async()=>{await setDoc(doc(db,"captain_kyc",user.uid),{captainId:user.uid,panNo:$("k-pan").value.trim().toUpperCase(),dlNo:$("k-dl").value.trim().toUpperCase(),status:"submitted_pending_admin",updatedAt:serverTimestamp()},{merge:true});toast("KYC submitted!");};
+    $("btn-inc-acc").onclick=()=>pend&&accept(pend.id,pend);
+    $("btn-inc-rej").onclick=async()=>{if(pend)await updateDoc(doc(db,"rides",pend.id),{rejectedBy:arrayUnion(user.uid)});closeInc();};
 
-/* Auth */
-const email=()=>$("a-email").value.trim(), pass=()=>$("a-pass").value;
-$("b-login").onclick=safe(()=>signInWithEmailAndPassword(auth,email(),pass()));
-$("b-signup").onclick=safe(async()=>{
-  const name=$("a-name").value.trim();if(!name)return toast("Naam daalein");
-  const {user:u}=await createUserWithEmailAndPassword(auth,email(),pass());
-  await updateProfile(u,{displayName:name});
-  await setDoc(doc(db,"captains",u.uid),{name},{merge:true});
-});
-$("b-reset").onclick=safe(async()=>{if(!email())return toast("Email daalein");await sendPasswordResetEmail(auth,email());toast("Reset link bhej diya");});
-$("b-google").onclick=safe(async()=>{
-  const g=window.Capacitor?.Plugins?.GoogleAuth;
-  if(g){await g.initialize?.();const u=await g.signIn();await signInWithCredential(auth,GoogleAuthProvider.credential(u.authentication.idToken));}
-  else await signInWithPopup(auth,new GoogleAuthProvider());
-});
-$("b-logout").onclick=safe(async()=>{if(active)return toast("Pehle ride complete karein");goOffline();await signOut(auth);});
+    $("btn-duty").onclick=()=>{
+      if(active) return toast("Ride chalu hai — offline nahi jaa sakte!");
+      if(!kycOk) return toast("KYC verification pending.");
+      online=!online; syncDuty();
+      if(online){
+        wId=navigator.geolocation?.watchPosition(p=>{ll=[p.coords.latitude,p.coords.longitude];ui.initMap(ll);if(ui.autoFollow)ui.map?.setView(ll,15);ui.m1?.setLatLng(ll);if(active){updateDoc(doc(db,"rides",active.id),{driverLat:ll[0],driverLng:ll[1]});const dst=active.status==="ongoing"?[active.dropLat,active.dropLng]:[active.pickupLat,active.pickupLng];ui.route(ll,dst,active.status==="ongoing"?"Heading to Drop":"Heading to Pickup");}},()=>{},{enableHighAccuracy:true});
+        uReqs=onSnapshot(query(collection(db,"rides"),where("status","==","searching")),snap=>{
+          const box=$("alerts"); box.innerHTML="";
+          snap.docs.forEach(s=>{
+            const d=s.data(); if((d.rejectedBy||[]).includes(user.uid))return;
+            if(!seen.has(s.id)&&!active&&!pend){seen.add(s.id);pend={id:s.id,...d};$("inc-fare").textContent=`₹${d.fare}`;$("inc-route").textContent=`${d.pickupName} → ${d.dropName}`;let sec=25;$("inc-sec").textContent=String(sec);$("inc-modal").classList.remove("hidden");startAlarm();pTimer=setInterval(()=>{sec--;$("inc-sec").textContent=String(Math.max(0,sec));if(sec<=0)closeInc();},1000);}
+            const c=document.createElement("div"); c.className="req"; c.innerHTML=`<strong>${d.vehicle} • ₹${d.fare}</strong><div style="font-size:12px;margin:4px 0">${d.pickupName} → ${d.dropName}</div><div style="display:flex;gap:8px"><button class="btn yellow a" type="button">Accept</button><button class="btn danger r" type="button">Reject</button></div>`;
+            c.querySelector(".a").onclick=()=>accept(s.id,d); c.querySelector(".r").onclick=()=>{if(pend?.id===s.id)closeInc();updateDoc(doc(db,"rides",s.id),{rejectedBy:arrayUnion(user.uid)});}; box.appendChild(c);
+          });
+        });
+      } else { closeInc(); if(uReqs)uReqs(); if(wId){navigator.geolocation?.clearWatch(wId);wId=null;} ui.showMap(false); $("alerts").innerHTML=""; }
+    };
 
-onAuthStateChanged(auth,u=>{
-  subs.forEach(f=>f());subs=[];if(online)goOffline();
-  user=u;show("auth",!u);prof={};wallet={};rides=[];settled=0;kycOk=false;active=null;qrData="";untrack();
-  ["p-phone","p-veh","p-num","w-upi","k-pan","k-dl"].forEach(i=>$(i).value="");preview();show("trip",false);syncDuty();
-  if(!u)return;
-  const err=e=>toast("Data load nahi hua: "+e.code);
-  $("p-email").textContent=u.email||"";
-  subs.push(
-    onSnapshot(doc(db,"captains",u.uid),s=>{prof=s.data()||{};prof.name??=u.displayName||"Captain";$("p-name").textContent=prof.name;$("p-phone").value=prof.phone||"";$("p-type").value=prof.vehicleType||"bike";$("p-veh").value=prof.vehicleName||"";$("p-num").value=prof.vehicleNumber||"";renderOffers();},err),
-    onSnapshot(doc(db,"captain_kyc",u.uid),s=>{const k=s.data()?.status;kycOk=k==="verified";$("kyc-lbl").textContent=kycOk?"VERIFIED":k?"PENDING":"NOT SUBMITTED";if(!kycOk&&online)goOffline();},err),
-    onSnapshot(doc(db,"captain_bank",u.uid),s=>{wallet=s.data()||{};$("w-upi").value=wallet.upiId||"";qrData=wallet.qrDataUrl||"";preview();},err),
-    onSnapshot(query(collection(db,"settlements"),where("captainId","==",u.uid)),s=>{settled=s.docs.reduce((a,d)=>a+Number(d.data().amount||0),0);renderStats();},err),
-    onSnapshot(query(collection(db,"rides"),where("driverId","==",u.uid)),s=>{rides=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ms(b)-ms(a));sync();},err)
-  );
-});
-
-addEventListener("offline",()=>show("offline",true));addEventListener("online",()=>show("offline",false));
-</script>
+    $("sw-otp").onchange=async e=>{if(+e.target.value<88||!active){e.target.value="0";return;}if($("otp-inp").value.trim()!==String(active.otp)){e.target.value="0";return toast("Wrong OTP!");}active.status="ongoing";ui.autoFollow=true;await updateDoc(doc(db,"rides",active.id),{status:"ongoing"});$("otp-wrap").classList.add("hidden");$("done-wrap").classList.remove("hidden");ui.route([active.pickupLat,active.pickupLng],[active.dropLat,active.dropLng],"Heading to Drop");};
+    $("sw-done").onchange=async e=>{if(+e.target.value<88||!active){e.target.value="0";return;}await updateDoc(doc(db,"rides",active.id),{status:"completed",completedAt:serverTimestamp(),driverUpiId:upi||null,driverQrDataUrl:qr||null});$("trip-box").classList.add("hidden");ui.showMap(false);active=null;syncDuty();toast("Ride completed! Rider will get QR in 10s.");};
+  </script>
 </body>
 </html>
