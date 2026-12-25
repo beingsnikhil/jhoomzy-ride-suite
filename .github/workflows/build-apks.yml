@@ -53,8 +53,6 @@ jobs:
           else
             npm install @codetrix-studio/capacitor-google-auth --no-save --legacy-peer-deps
           fi
-          echo "--- CHECK GOOGLE AUTH PACKAGE ---"
-          ls -la node_modules/@codetrix-studio/capacitor-google-auth/capacitor.config.json node_modules/@codetrix-studio/capacitor-google-auth/package.json || true
           if [ ! -d android ]; then
             npx cap add android
           fi
@@ -62,6 +60,23 @@ jobs:
           if [ -f google-services.json ]; then
             cp google-services.json android/app/google-services.json
           fi
+          MAIN_JAVA="android/app/src/main/java/com/jhoomzy/rider/MainActivity.java"
+          mkdir -p "$(dirname "$MAIN_JAVA")"
+          cat << 'EOF' > "$MAIN_JAVA"
+          package com.jhoomzy.rider;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+          import com.codetrixstudio.capacitorjs.plugins.googleauth.GoogleAuth;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(GoogleAuth.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          EOF
           npx cap update android
           npx cap sync android
           echo "--- RIDER PLUGINS ---"
@@ -83,6 +98,23 @@ jobs:
           if [ -f google-services.json ]; then
             cp google-services.json android/app/google-services.json
           fi
+          MAIN_JAVA="android/app/src/main/java/com/jhoomzy/captain/MainActivity.java"
+          mkdir -p "$(dirname "$MAIN_JAVA")"
+          cat << 'EOF' > "$MAIN_JAVA"
+          package com.jhoomzy.captain;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+          import com.codetrixstudio.capacitorjs.plugins.googleauth.GoogleAuth;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(GoogleAuth.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          EOF
           npx cap update android
           npx cap sync android
 
