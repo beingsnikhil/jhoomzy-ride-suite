@@ -52,7 +52,7 @@
     .auth-tabs{display:flex;gap:6px;margin:10px 0}
     .auth-tabs button{flex:1;height:34px;border-radius:99px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:700;cursor:pointer}
     .auth-tabs button.active{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
-    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:700;z-index:3000;max-width:92vw;text-align:center}
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:700;z-index:3000;max-width:92vw;text-align:center;word-break:break-word}
     .stars{display:flex;justify-content:center;gap:8px;margin:10px 0}
     .star{font-size:28px;border:0;background:transparent;opacity:.3;cursor:pointer}
     .star.on{opacity:1}
@@ -209,7 +209,7 @@
   <script src="firebase-config.js"></script>
   <script>
     const $ = id => document.getElementById(id);
-    const toast = m => { const t=$("toast"); t.textContent=m; t.classList.remove("hidden"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.add("hidden"),3200); };
+    const toast = m => { const t=$("toast"); t.textContent=m; t.classList.remove("hidden"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.add("hidden"),4500); };
     const distKm = (a,b,c,d)=>{const R=6371,r=x=>x*Math.PI/180,x=r(c-a),y=r(d-b),h=Math.sin(x/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));};
 
     window.RIDER = {
@@ -303,6 +303,8 @@
     import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithCredential, signInWithEmailAndPassword, createUserWithEmailAndPassword, RecaptchaVerifier, signInWithPhoneNumber, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, onSnapshot, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+    const GOOGLE_WEB_CLIENT_ID = "YAHAN_APNA_WEB_CLIENT_ID_DAALEIN";
+
     const ui=window.RIDER, app=initializeApp(window.JHOOMZY_FIREBASE_CONFIG), auth=getAuth(app), db=getFirestore(app);
     let user=null, conf=null, rv=null, uRide=null, uHist=null, pTimer=null, pStarted=false;
     const saveProf=u=>setDoc(doc(db,"users",u.uid),{name:$("a-name").value.trim()||u.displayName||"Rider",role:"rider",email:u.email||"",phone:u.phoneNumber||"",updatedAt:serverTimestamp()},{merge:true});
@@ -326,12 +328,19 @@
       try{
         const g=window.Capacitor?.Plugins?.GoogleAuth;
         if(!g){toast("Native GoogleAuth plugin APK mein sync nahi hai. Email ya OTP use karein.");$("m-email").click();return;}
-        await g.initialize?.();
+        const initOpts={scopes:["profile","email"],grantOfflineAccess:true};
+        if(GOOGLE_WEB_CLIENT_ID && !GOOGLE_WEB_CLIENT_ID.includes("242551217755-0r5ap7k6kljj7eq4npqb5aqm54pejc6f.apps.googleusercontent.com")){
+          initOpts.clientId=GOOGLE_WEB_CLIENT_ID;
+        }
+        await g.initialize?.(initOpts);
         const gu=await g.signIn();
         const idToken=gu?.authentication?.idToken;
         if(!idToken)throw new Error("Google ID token nahi mila.");
         await saveProf((await signInWithCredential(auth,GoogleAuthProvider.credential(idToken))).user);
-      }catch(e){toast(e?.message||"Google login failed. Email ya OTP use karein.");}
+      }catch(e){
+        const detail=(e&&(e.message||e.errorMessage||e.code))||(typeof e==="string"?e:JSON.stringify(e));
+        toast("Google Error: "+detail);
+      }
     };
     $("btn-send-otp").onclick=async()=>{try{const ph=$("a-phone").value.replace(/\D/g,"");if(ph.length!==10)return toast("10-digit number daalein");if(rv)try{rv.clear();}catch{};$("recaptcha-box").innerHTML="";rv=new RecaptchaVerifier(auth,"recaptcha-box",{size:"invisible"});conf=await signInWithPhoneNumber(auth,"+91"+ph,rv);$("otp-verify-wrap").classList.remove("hidden");toast("OTP sent!");}catch(e){toast(e.message);}};
     $("btn-verify-otp").onclick=async()=>{try{await saveProf((await conf.confirm($("a-otp").value.trim())).user);}catch(e){toast(e.message);}};
