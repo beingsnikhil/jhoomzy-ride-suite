@@ -61,6 +61,8 @@ jobs:
             cp google-services.json android/app/google-services.json
           fi
           npx cap sync android
+          echo "--- RIDER PLUGINS ---"
+          cat android/app/src/main/assets/capacitor.plugins.json || true
 
       - name: Prepare Captain App (GoogleAuth + Config + Cap Sync)
         working-directory: captain-app
