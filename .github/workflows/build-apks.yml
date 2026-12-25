@@ -420,8 +420,12 @@ jobs:
                 "<uses-permission android:name=\"android.permission.FOREGROUND_SERVICE\" />",
                 "<uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_SPECIAL_USE\" />"
               ];
-              for (const perm of perms) {
-                if (!xml.includes(perm)) xml = xml.replace("<manifest", "<manifest\n    " + perm.replace("<uses-permission ", ""));
+              const missingPerms = perms.filter(perm => !xml.includes(perm));
+              if (missingPerms.length) {
+                const match = xml.match(/<manifest\b[^>]*>/);
+                if (match) {
+                  xml = xml.replace(match[0], match[0] + "\n    " + missingPerms.join("\n    "));
+                }
               }
               if (!xml.includes("BubbleService")) {
                 xml = xml.replace(
