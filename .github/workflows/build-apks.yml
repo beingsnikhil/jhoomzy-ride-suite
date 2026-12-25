@@ -49,10 +49,12 @@ jobs:
         run: |
           if [ ! -f package.json ]; then
             npm init -y
-            npm install @capacitor/core@6 @capacitor/android@6 @codetrix-studio/capacitor-google-auth --no-save
+            npm install @capacitor/core@6 @capacitor/android@6 @capacitor/local-notifications@6 @codetrix-studio/capacitor-google-auth --no-save --legacy-peer-deps
           else
-            npm install @codetrix-studio/capacitor-google-auth --no-save
+            npm install @codetrix-studio/capacitor-google-auth --no-save --legacy-peer-deps
           fi
+          echo "--- CHECK GOOGLE AUTH PACKAGE ---"
+          ls -la node_modules/@codetrix-studio/capacitor-google-auth/capacitor.config.json node_modules/@codetrix-studio/capacitor-google-auth/package.json || true
           if [ ! -d android ]; then
             npx cap add android
           fi
@@ -60,6 +62,7 @@ jobs:
           if [ -f google-services.json ]; then
             cp google-services.json android/app/google-services.json
           fi
+          npx cap update android
           npx cap sync android
           echo "--- RIDER PLUGINS ---"
           cat android/app/src/main/assets/capacitor.plugins.json || true
@@ -69,9 +72,9 @@ jobs:
         run: |
           if [ ! -f package.json ]; then
             npm init -y
-            npm install @capacitor/core@6 @capacitor/android@6 @codetrix-studio/capacitor-google-auth --no-save
+            npm install @capacitor/core@6 @capacitor/android@6 @capacitor/local-notifications@6 @codetrix-studio/capacitor-google-auth --no-save --legacy-peer-deps
           else
-            npm install @codetrix-studio/capacitor-google-auth --no-save
+            npm install @codetrix-studio/capacitor-google-auth --no-save --legacy-peer-deps
           fi
           if [ ! -d android ]; then
             npx cap add android
@@ -80,6 +83,7 @@ jobs:
           if [ -f google-services.json ]; then
             cp google-services.json android/app/google-services.json
           fi
+          npx cap update android
           npx cap sync android
 
       - name: Build Rider Debug APK
