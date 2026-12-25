@@ -8,8 +8,13 @@
   "plugins": {
     "LocalNotifications": {
       "smallIcon": "ic_launcher",
-      "iconColor": "#0F1E3A",
+      "iconColor": "#0F6B63",
       "sound": "beep.wav"
+    },
+    "GoogleAuth": {
+      "scopes": ["profile", "email"],
+      "serverClientId": "242551217755-0r5ap7k6kljj7eq4npqb5aqm54pejc6f.apps.googleusercontent.com",
+      "forceCodeForRefreshToken": true
     }
   }
 }
