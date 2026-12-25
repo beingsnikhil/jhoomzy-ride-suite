@@ -23,6 +23,7 @@ jobs:
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
 
     steps:
       - name: Checkout repository
@@ -89,36 +90,27 @@ jobs:
           node -e '
             const fs = require("fs");
             const gsPath = "google-services.json";
-            let webClientId = "";
-            if (fs.existsSync(gsPath)) {
+            let webClientId = (process.env.GOOGLE_WEB_CLIENT_ID || "").trim();
+            if (!webClientId && fs.existsSync(gsPath)) {
               const gs = JSON.parse(fs.readFileSync(gsPath, "utf8"));
-              const clients = gs.client || [];
-              for (const c of clients) {
+              for (const c of (gs.client || [])) {
                 for (const k of (c.oauth_client || [])) {
-                  if (k.client_type === 3 && k.client_id) {
-                    webClientId = k.client_id;
-                    break;
-                  }
+                  if (k.client_type === 3 && k.client_id) { webClientId = k.client_id; break; }
                 }
                 if (webClientId) break;
               }
             }
             const cfgPath = "capacitor.config.json";
             let cfg = { appId: "com.jhoomzy.rider", appName: "Jhoomzy Rider", webDir: "www" };
-            if (fs.existsSync(cfgPath)) {
-              cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
-            }
+            if (fs.existsSync(cfgPath)) cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
             cfg.plugins = cfg.plugins || {};
             cfg.plugins.GoogleAuth = Object.assign(
-              {
-                scopes: ["profile", "email"],
-                forceCodeForRefreshToken: true
-              },
+              { scopes: ["profile", "email"], forceCodeForRefreshToken: true },
               cfg.plugins.GoogleAuth || {},
               webClientId ? { serverClientId: webClientId } : {}
             );
             fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2));
-            console.log("RIDER serverClientId set:", webClientId || "(not found in google-services.json)");
+            console.log("RIDER serverClientId set:", webClientId || "(not found)");
           '
 
           npx cap update android
@@ -142,13 +134,7 @@ jobs:
             cp -r /tmp/rider-res-backup/. android/app/src/main/res/
           fi
 
-          for icon_candidate in \
-            "www/assets/icon.png" \
-            "www/logo.png" \
-            "www/icon.png" \
-            "www/assets/logo.png" \
-            "assets/logo.png" \
-            "assets/icon.png"; do
+          for icon_candidate in "www/assets/icon.png" "www/logo.png" "www/icon.png" "www/assets/logo.png" "assets/logo.png" "assets/icon.png"; do
             if [ -f "$icon_candidate" ]; then
               rm -rf android/app/src/main/res/mipmap-anydpi-v26
               for mip in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
@@ -168,19 +154,12 @@ jobs:
             const p = "android/app/src/main/assets/capacitor.plugins.json";
             let list = [];
             try { list = JSON.parse(fs.readFileSync(p, "utf8")); } catch (_) {}
-            const entry = {
-              pkg: "@codetrix-studio/capacitor-google-auth",
-              classpath: "com.codetrixstudio.capacitor.GoogleAuth.GoogleAuth"
-            };
-            if (!list.some(x => x.classpath === entry.classpath)) {
-              list.push(entry);
-            }
+            const entry = { pkg: "@codetrix-studio/capacitor-google-auth", classpath: "com.codetrixstudio.capacitor.GoogleAuth.GoogleAuth" };
+            if (!list.some(x => x.classpath === entry.classpath)) list.push(entry);
             fs.writeFileSync(p, JSON.stringify(list, null, 2));
           '
-          echo "--- RIDER PLUGINS ---"
-          cat "$PLUGINS_JSON" || true
 
-      - name: Prepare Captain App (GoogleAuth + Icons + Config + Cap Sync)
+      - name: Prepare Captain App (GoogleAuth + Bubble + Icons + Config + Cap Sync)
         working-directory: captain-app
         run: |
           if [ ! -f package.json ]; then
@@ -204,9 +183,187 @@ jobs:
             cp google-services.json android/app/google-services.json
           fi
 
-          MAIN_JAVA="android/app/src/main/java/com/jhoomzy/captain/MainActivity.java"
-          mkdir -p "$(dirname "$MAIN_JAVA")"
-          cat << 'EOF' > "$MAIN_JAVA"
+          JAVA_DIR="android/app/src/main/java/com/jhoomzy/captain"
+          mkdir -p "$JAVA_DIR"
+
+          cat << 'EOF' > "$JAVA_DIR/BubbleService.java"
+          package com.jhoomzy.captain;
+
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.app.Service;
+          import android.content.Intent;
+          import android.graphics.PixelFormat;
+          import android.os.Build;
+          import android.os.IBinder;
+          import android.view.Gravity;
+          import android.view.MotionEvent;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.widget.ImageView;
+
+          public class BubbleService extends Service {
+              private WindowManager windowManager;
+              private View bubbleView;
+
+              @Override
+              public void onCreate() {
+                  super.onCreate();
+                  startForegroundNotification();
+                  windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+
+                  ImageView iv = new ImageView(this);
+                  iv.setImageResource(R.mipmap.ic_launcher);
+                  iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                  iv.setBackgroundResource(android.R.drawable.dialog_holo_dark_frame);
+                  int size = (int) (64 * getResources().getDisplayMetrics().density);
+
+                  int layoutFlag = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                      ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                      : WindowManager.LayoutParams.TYPE_PHONE;
+
+                  final WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+                      size, size, layoutFlag,
+                      WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                      PixelFormat.TRANSLUCENT
+                  );
+                  params.gravity = Gravity.TOP | Gravity.START;
+                  params.x = 24;
+                  params.y = 320;
+
+                  iv.setOnTouchListener(new View.OnTouchListener() {
+                      private int initialX, initialY;
+                      private float initialTouchX, initialTouchY;
+                      private boolean moved;
+
+                      @Override
+                      public boolean onTouch(View v, MotionEvent event) {
+                          switch (event.getAction()) {
+                              case MotionEvent.ACTION_DOWN:
+                                  initialX = params.x;
+                                  initialY = params.y;
+                                  initialTouchX = event.getRawX();
+                                  initialTouchY = event.getRawY();
+                                  moved = false;
+                                  return true;
+                              case MotionEvent.ACTION_MOVE:
+                                  int dx = (int) (event.getRawX() - initialTouchX);
+                                  int dy = (int) (event.getRawY() - initialTouchY);
+                                  if (Math.abs(dx) > 10 || Math.abs(dy) > 10) moved = true;
+                                  params.x = initialX + dx;
+                                  params.y = initialY + dy;
+                                  windowManager.updateViewLayout(bubbleView, params);
+                                  return true;
+                              case MotionEvent.ACTION_UP:
+                                  if (!moved) {
+                                      Intent open = new Intent(BubbleService.this, MainActivity.class);
+                                      open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                                      startActivity(open);
+                                  }
+                                  return true;
+                          }
+                          return false;
+                      }
+                  });
+
+                  bubbleView = iv;
+                  windowManager.addView(bubbleView, params);
+              }
+
+              private void startForegroundNotification() {
+                  String channelId = "jhoomzy_bubble_channel";
+                  NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      NotificationChannel ch = new NotificationChannel(
+                          channelId, "Jhoomzy Captain Bubble", NotificationManager.IMPORTANCE_LOW
+                      );
+                      nm.createNotificationChannel(ch);
+                  }
+                  Intent open = new Intent(this, MainActivity.class);
+                  PendingIntent pi = PendingIntent.getActivity(
+                      this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
+                  );
+                  Notification.Builder nb = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                      ? new Notification.Builder(this, channelId)
+                      : new Notification.Builder(this);
+                  Notification n = nb.setContentTitle("Jhoomzy Captain is ON DUTY")
+                      .setContentText("Tap bubble to open ride requests")
+                      .setSmallIcon(R.mipmap.ic_launcher)
+                      .setContentIntent(pi)
+                      .setOngoing(true)
+                      .build();
+                  startForeground(1001, n);
+              }
+
+              @Override
+              public void onDestroy() {
+                  if (bubbleView != null && windowManager != null) {
+                      try { windowManager.removeView(bubbleView); } catch (Exception ignored) {}
+                  }
+                  super.onDestroy();
+              }
+
+              @Override
+              public IBinder onBind(Intent intent) { return null; }
+          }
+          EOF
+
+          cat << 'EOF' > "$JAVA_DIR/BubblePlugin.java"
+          package com.jhoomzy.captain;
+
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.provider.Settings;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          @CapacitorPlugin(name = "Bubble")
+          public class BubblePlugin extends Plugin {
+              @PluginMethod
+              public void hasPermission(PluginCall call) {
+                  boolean ok = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(getContext());
+                  JSObject ret = new JSObject();
+                  ret.put("granted", ok);
+                  call.resolve(ret);
+              }
+
+              @PluginMethod
+              public void requestPermission(PluginCall call) {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(getContext())) {
+                      Intent i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                          Uri.parse("package:" + getContext().getPackageName()));
+                      i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                      getContext().startActivity(i);
+                  }
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void showBubble(PluginCall call) {
+                  Intent i = new Intent(getContext(), BubbleService.class);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      getContext().startForegroundService(i);
+                  } else {
+                      getContext().startService(i);
+                  }
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void hideBubble(PluginCall call) {
+                  getContext().stopService(new Intent(getContext(), BubbleService.class));
+                  call.resolve();
+              }
+          }
+          EOF
+
+          cat << 'EOF' > "$JAVA_DIR/MainActivity.java"
           package com.jhoomzy.captain;
 
           import android.os.Bundle;
@@ -217,6 +374,7 @@ jobs:
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(GoogleAuth.class);
+                  registerPlugin(BubblePlugin.class);
                   super.onCreate(savedInstanceState);
               }
           }
@@ -225,40 +383,55 @@ jobs:
           node -e '
             const fs = require("fs");
             const gsPath = "google-services.json";
-            let webClientId = "";
-            if (fs.existsSync(gsPath)) {
+            let webClientId = (process.env.GOOGLE_WEB_CLIENT_ID || "").trim();
+            if (!webClientId && fs.existsSync(gsPath)) {
               const gs = JSON.parse(fs.readFileSync(gsPath, "utf8"));
-              const clients = gs.client || [];
-              for (const c of clients) {
+              for (const c of (gs.client || [])) {
                 for (const k of (c.oauth_client || [])) {
-                  if (k.client_type === 3 && k.client_id) {
-                    webClientId = k.client_id;
-                    break;
-                  }
+                  if (k.client_type === 3 && k.client_id) { webClientId = k.client_id; break; }
                 }
                 if (webClientId) break;
               }
             }
             const cfgPath = "capacitor.config.json";
             let cfg = { appId: "com.jhoomzy.captain", appName: "Jhoomzy Captain", webDir: "www" };
-            if (fs.existsSync(cfgPath)) {
-              cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
-            }
+            if (fs.existsSync(cfgPath)) cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
             cfg.plugins = cfg.plugins || {};
             cfg.plugins.GoogleAuth = Object.assign(
-              {
-                scopes: ["profile", "email"],
-                forceCodeForRefreshToken: true
-              },
+              { scopes: ["profile", "email"], forceCodeForRefreshToken: true },
               cfg.plugins.GoogleAuth || {},
               webClientId ? { serverClientId: webClientId } : {}
             );
             fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2));
-            console.log("CAPTAIN serverClientId set:", webClientId || "(not found in google-services.json)");
+            console.log("CAPTAIN serverClientId set:", webClientId || "(not found)");
           '
 
           npx cap update android
           npx cap sync android
+
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            node -e '
+              const fs = require("fs");
+              const p = "android/app/src/main/AndroidManifest.xml";
+              let xml = fs.readFileSync(p, "utf8");
+              const perms = [
+                "<uses-permission android:name=\"android.permission.SYSTEM_ALERT_WINDOW\" />",
+                "<uses-permission android:name=\"android.permission.FOREGROUND_SERVICE\" />",
+                "<uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_SPECIAL_USE\" />"
+              ];
+              for (const perm of perms) {
+                if (!xml.includes(perm)) xml = xml.replace("<manifest", "<manifest\n    " + perm.replace("<uses-permission ", ""));
+              }
+              if (!xml.includes("BubbleService")) {
+                xml = xml.replace(
+                  "</application>",
+                  "  <service android:name=\".BubbleService\" android:enabled=\"true\" android:exported=\"false\" android:foregroundServiceType=\"specialUse\" />\n  </application>"
+                );
+              }
+              fs.writeFileSync(p, xml);
+            '
+          fi
 
           CAP_SETTINGS="android/capacitor.settings.gradle"
           if [ -f "$CAP_SETTINGS" ] && ! grep -q "capacitor-google-auth-plugin" "$CAP_SETTINGS"; then
@@ -278,13 +451,7 @@ jobs:
             cp -r /tmp/captain-res-backup/. android/app/src/main/res/
           fi
 
-          for icon_candidate in \
-            "www/assets/icon.png" \
-            "www/logo.png" \
-            "www/icon.png" \
-            "www/assets/logo.png" \
-            "assets/logo.png" \
-            "assets/icon.png"; do
+          for icon_candidate in "www/assets/icon.png" "www/logo.png" "www/icon.png" "www/assets/logo.png" "assets/logo.png" "assets/icon.png"; do
             if [ -f "$icon_candidate" ]; then
               rm -rf android/app/src/main/res/mipmap-anydpi-v26
               for mip in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
@@ -304,12 +471,12 @@ jobs:
             const p = "android/app/src/main/assets/capacitor.plugins.json";
             let list = [];
             try { list = JSON.parse(fs.readFileSync(p, "utf8")); } catch (_) {}
-            const entry = {
-              pkg: "@codetrix-studio/capacitor-google-auth",
-              classpath: "com.codetrixstudio.capacitor.GoogleAuth.GoogleAuth"
-            };
-            if (!list.some(x => x.classpath === entry.classpath)) {
-              list.push(entry);
+            const entries = [
+              { pkg: "@codetrix-studio/capacitor-google-auth", classpath: "com.codetrixstudio.capacitor.GoogleAuth.GoogleAuth" },
+              { pkg: "bubble", classpath: "com.jhoomzy.captain.BubblePlugin" }
+            ];
+            for (const entry of entries) {
+              if (!list.some(x => x.classpath === entry.classpath)) list.push(entry);
             }
             fs.writeFileSync(p, JSON.stringify(list, null, 2));
           '
@@ -317,34 +484,20 @@ jobs:
       - name: Build Rider Debug APK
         working-directory: rider-app/android
         run: |
-          if [ -f gradlew ]; then
-            chmod +x gradlew
-            ./gradlew assembleDebug --stacktrace
-          else
-            gradle assembleDebug --stacktrace
-          fi
+          if [ -f gradlew ]; then chmod +x gradlew && ./gradlew assembleDebug --stacktrace; else gradle assembleDebug --stacktrace; fi
 
       - name: Build Captain Debug APK
         working-directory: captain-app/android
         run: |
-          if [ -f gradlew ]; then
-            chmod +x gradlew
-            ./gradlew assembleDebug --stacktrace
-          else
-            gradle assembleDebug --stacktrace
-          fi
+          if [ -f gradlew ]; then chmod +x gradlew && ./gradlew assembleDebug --stacktrace; else gradle assembleDebug --stacktrace; fi
 
       - name: Print APK Signing SHA-1 and SHA-256
         run: |
-          for apk in \
-            "rider-app/android/app/build/outputs/apk/debug/app-debug.apk" \
-            "captain-app/android/app/build/outputs/apk/debug/app-debug.apk"; do
+          for apk in "rider-app/android/app/build/outputs/apk/debug/app-debug.apk" "captain-app/android/app/build/outputs/apk/debug/app-debug.apk"; do
             echo "=== $apk ==="
             if [ -f "$apk" ]; then
               CERT_FILE=$(unzip -Z1 "$apk" | grep -E '^META-INF/.*\.(RSA|DSA|EC)$' | head -n 1 || true)
-              if [ -n "$CERT_FILE" ]; then
-                unzip -p "$apk" "$CERT_FILE" | keytool -printcert | grep -E "SHA1:|SHA256:" || true
-              fi
+              if [ -n "$CERT_FILE" ]; then unzip -p "$apk" "$CERT_FILE" | keytool -printcert | grep -E "SHA1:|SHA256:" || true; fi
             fi
           done
 
