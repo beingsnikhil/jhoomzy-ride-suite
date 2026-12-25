@@ -53,8 +53,8 @@ jobs:
           else
             npm install @codetrix-studio/capacitor-google-auth --no-save --legacy-peer-deps
           fi
-          echo "--- GOOGLE AUTH ANDROID FILES ---"
-          find node_modules/@codetrix-studio/capacitor-google-auth -maxdepth 4 2>/dev/null || true
+          echo "--- GOOGLE AUTH JAVA AND GRADLE FILES ---"
+          find node_modules/@codetrix-studio/capacitor-google-auth/android -name "*.java" -o -name "build.gradle" || true
           if [ ! -d android ]; then
             npx cap add android
           fi
