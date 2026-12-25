@@ -44,7 +44,7 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           ls -la "$ANDROID_HOME" || true
 
-      - name: Prepare Rider App (GoogleAuth + Config + Cap Sync)
+      - name: Prepare Rider App (GoogleAuth + Icons + Config + Cap Sync)
         working-directory: rider-app
         run: |
           if [ ! -f package.json ]; then
@@ -53,8 +53,13 @@ jobs:
           else
             npm install @codetrix-studio/capacitor-google-auth --no-save --legacy-peer-deps
           fi
-          echo "--- GOOGLE AUTH JAVA AND GRADLE FILES ---"
-          find node_modules/@codetrix-studio/capacitor-google-auth/android -name "*.java" -o -name "build.gradle" || true
+
+          rm -rf /tmp/rider-res-backup
+          mkdir -p /tmp/rider-res-backup
+          if [ -d android/app/src/main/res ]; then
+            cp -r android/app/src/main/res/. /tmp/rider-res-backup/
+          fi
+
           if [ ! -d android ]; then
             npx cap add android
           fi
@@ -62,21 +67,70 @@ jobs:
           if [ -f google-services.json ]; then
             cp google-services.json android/app/google-services.json
           fi
+
           MAIN_JAVA="android/app/src/main/java/com/jhoomzy/rider/MainActivity.java"
           mkdir -p "$(dirname "$MAIN_JAVA")"
           cat << 'EOF' > "$MAIN_JAVA"
           package com.jhoomzy.rider;
 
+          import android.os.Bundle;
           import com.getcapacitor.BridgeActivity;
+          import com.codetrixstudio.capacitor.GoogleAuth.GoogleAuth;
 
-          public class MainActivity extends BridgeActivity {}
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(GoogleAuth.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
           EOF
+
           npx cap update android
           npx cap sync android
-          echo "--- RIDER PLUGINS ---"
-          cat android/app/src/main/assets/capacitor.plugins.json || true
 
-      - name: Prepare Captain App (GoogleAuth + Config + Cap Sync)
+          if [ -n "$(ls -A /tmp/rider-res-backup 2>/dev/null)" ]; then
+            cp -r /tmp/rider-res-backup/. android/app/src/main/res/
+          fi
+
+          for icon_candidate in \
+            "www/logo.png" \
+            "www/icon.png" \
+            "www/assets/logo.png" \
+            "www/assets/icon.png" \
+            "assets/logo.png" \
+            "assets/icon.png"; do
+            if [ -f "$icon_candidate" ]; then
+              for mip in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+                mkdir -p "android/app/src/main/res/$mip"
+                cp "$icon_candidate" "android/app/src/main/res/$mip/ic_launcher.png"
+                cp "$icon_candidate" "android/app/src/main/res/$mip/ic_launcher_round.png"
+                cp "$icon_candidate" "android/app/src/main/res/$mip/ic_launcher_foreground.png"
+              done
+              break
+            fi
+          done
+
+          PLUGINS_JSON="android/app/src/main/assets/capacitor.plugins.json"
+          mkdir -p "$(dirname "$PLUGINS_JSON")"
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/assets/capacitor.plugins.json";
+            let list = [];
+            try { list = JSON.parse(fs.readFileSync(p, "utf8")); } catch (_) {}
+            const entry = {
+              pkg: "@codetrix-studio/capacitor-google-auth",
+              classpath: "com.codetrixstudio.capacitor.GoogleAuth.GoogleAuth"
+            };
+            if (!list.some(x => x.classpath === entry.classpath)) {
+              list.push(entry);
+            }
+            fs.writeFileSync(p, JSON.stringify(list, null, 2));
+          '
+          echo "--- RIDER PLUGINS ---"
+          cat "$PLUGINS_JSON" || true
+
+      - name: Prepare Captain App (GoogleAuth + Icons + Config + Cap Sync)
         working-directory: captain-app
         run: |
           if [ ! -f package.json ]; then
@@ -85,6 +139,13 @@ jobs:
           else
             npm install @codetrix-studio/capacitor-google-auth --no-save --legacy-peer-deps
           fi
+
+          rm -rf /tmp/captain-res-backup
+          mkdir -p /tmp/captain-res-backup
+          if [ -d android/app/src/main/res ]; then
+            cp -r android/app/src/main/res/. /tmp/captain-res-backup/
+          fi
+
           if [ ! -d android ]; then
             npx cap add android
           fi
@@ -92,17 +153,66 @@ jobs:
           if [ -f google-services.json ]; then
             cp google-services.json android/app/google-services.json
           fi
+
           MAIN_JAVA="android/app/src/main/java/com/jhoomzy/captain/MainActivity.java"
           mkdir -p "$(dirname "$MAIN_JAVA")"
           cat << 'EOF' > "$MAIN_JAVA"
           package com.jhoomzy.captain;
 
+          import android.os.Bundle;
           import com.getcapacitor.BridgeActivity;
+          import com.codetrixstudio.capacitor.GoogleAuth.GoogleAuth;
 
-          public class MainActivity extends BridgeActivity {}
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(GoogleAuth.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
           EOF
+
           npx cap update android
           npx cap sync android
+
+          if [ -n "$(ls -A /tmp/captain-res-backup 2>/dev/null)" ]; then
+            cp -r /tmp/captain-res-backup/. android/app/src/main/res/
+          fi
+
+          for icon_candidate in \
+            "www/logo.png" \
+            "www/icon.png" \
+            "www/assets/logo.png" \
+            "www/assets/icon.png" \
+            "assets/logo.png" \
+            "assets/icon.png"; do
+            if [ -f "$icon_candidate" ]; then
+              for mip in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+                mkdir -p "android/app/src/main/res/$mip"
+                cp "$icon_candidate" "android/app/src/main/res/$mip/ic_launcher.png"
+                cp "$icon_candidate" "android/app/src/main/res/$mip/ic_launcher_round.png"
+                cp "$icon_candidate" "android/app/src/main/res/$mip/ic_launcher_foreground.png"
+              done
+              break
+            fi
+          done
+
+          PLUGINS_JSON="android/app/src/main/assets/capacitor.plugins.json"
+          mkdir -p "$(dirname "$PLUGINS_JSON")"
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/assets/capacitor.plugins.json";
+            let list = [];
+            try { list = JSON.parse(fs.readFileSync(p, "utf8")); } catch (_) {}
+            const entry = {
+              pkg: "@codetrix-studio/capacitor-google-auth",
+              classpath: "com.codetrixstudio.capacitor.GoogleAuth.GoogleAuth"
+            };
+            if (!list.some(x => x.classpath === entry.classpath)) {
+              list.push(entry);
+            }
+            fs.writeFileSync(p, JSON.stringify(list, null, 2));
+          '
 
       - name: Build Rider Debug APK
         working-directory: rider-app/android
