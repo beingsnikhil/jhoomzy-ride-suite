@@ -86,6 +86,41 @@ jobs:
           }
           EOF
 
+          node -e '
+            const fs = require("fs");
+            const gsPath = "google-services.json";
+            let webClientId = "";
+            if (fs.existsSync(gsPath)) {
+              const gs = JSON.parse(fs.readFileSync(gsPath, "utf8"));
+              const clients = gs.client || [];
+              for (const c of clients) {
+                for (const k of (c.oauth_client || [])) {
+                  if (k.client_type === 3 && k.client_id) {
+                    webClientId = k.client_id;
+                    break;
+                  }
+                }
+                if (webClientId) break;
+              }
+            }
+            const cfgPath = "capacitor.config.json";
+            let cfg = { appId: "com.jhoomzy.rider", appName: "Jhoomzy Rider", webDir: "www" };
+            if (fs.existsSync(cfgPath)) {
+              cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+            }
+            cfg.plugins = cfg.plugins || {};
+            cfg.plugins.GoogleAuth = Object.assign(
+              {
+                scopes: ["profile", "email"],
+                forceCodeForRefreshToken: true
+              },
+              cfg.plugins.GoogleAuth || {},
+              webClientId ? { serverClientId: webClientId } : {}
+            );
+            fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2));
+            console.log("RIDER serverClientId set:", webClientId || "(not found in google-services.json)");
+          '
+
           npx cap update android
           npx cap sync android
 
@@ -186,6 +221,41 @@ jobs:
               }
           }
           EOF
+
+          node -e '
+            const fs = require("fs");
+            const gsPath = "google-services.json";
+            let webClientId = "";
+            if (fs.existsSync(gsPath)) {
+              const gs = JSON.parse(fs.readFileSync(gsPath, "utf8"));
+              const clients = gs.client || [];
+              for (const c of clients) {
+                for (const k of (c.oauth_client || [])) {
+                  if (k.client_type === 3 && k.client_id) {
+                    webClientId = k.client_id;
+                    break;
+                  }
+                }
+                if (webClientId) break;
+              }
+            }
+            const cfgPath = "capacitor.config.json";
+            let cfg = { appId: "com.jhoomzy.captain", appName: "Jhoomzy Captain", webDir: "www" };
+            if (fs.existsSync(cfgPath)) {
+              cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+            }
+            cfg.plugins = cfg.plugins || {};
+            cfg.plugins.GoogleAuth = Object.assign(
+              {
+                scopes: ["profile", "email"],
+                forceCodeForRefreshToken: true
+              },
+              cfg.plugins.GoogleAuth || {},
+              webClientId ? { serverClientId: webClientId } : {}
+            );
+            fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2));
+            console.log("CAPTAIN serverClientId set:", webClientId || "(not found in google-services.json)");
+          '
 
           npx cap update android
           npx cap sync android
