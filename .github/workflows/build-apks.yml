@@ -53,6 +53,9 @@ jobs:
           else
             npm install @codetrix-studio/capacitor-google-auth --no-save
           fi
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
           mkdir -p android/app
           if [ -f google-services.json ]; then
             cp google-services.json android/app/google-services.json
@@ -68,6 +71,9 @@ jobs:
           else
             npm install @codetrix-studio/capacitor-google-auth --no-save
           fi
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
           mkdir -p android/app
           if [ -f google-services.json ]; then
             cp google-services.json android/app/google-services.json
@@ -77,14 +83,22 @@ jobs:
       - name: Build Rider Debug APK
         working-directory: rider-app/android
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug --stacktrace
+          else
+            gradle assembleDebug --stacktrace
+          fi
 
       - name: Build Captain Debug APK
         working-directory: captain-app/android
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug --stacktrace
+          else
+            gradle assembleDebug --stacktrace
+          fi
 
       - name: Print Debug Keystore SHA-1 and SHA-256
         run: |
