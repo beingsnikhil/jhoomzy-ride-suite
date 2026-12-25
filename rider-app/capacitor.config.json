@@ -10,6 +10,11 @@
       "smallIcon": "ic_launcher",
       "iconColor": "#0F6B63",
       "sound": "beep.wav"
+    },
+    "GoogleAuth": {
+      "scopes": ["profile", "email"],
+      "serverClientId": "YOUR_WEB_CLIENT_ID.apps.googleusercontent.com",
+      "forceCodeForRefreshToken": true
     }
   }
 }
