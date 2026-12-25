@@ -53,6 +53,8 @@ jobs:
           else
             npm install @codetrix-studio/capacitor-google-auth --no-save --legacy-peer-deps
           fi
+          echo "--- GOOGLE AUTH ANDROID FILES ---"
+          find node_modules/@codetrix-studio/capacitor-google-auth -maxdepth 4 2>/dev/null || true
           if [ ! -d android ]; then
             npx cap add android
           fi
@@ -65,17 +67,9 @@ jobs:
           cat << 'EOF' > "$MAIN_JAVA"
           package com.jhoomzy.rider;
 
-          import android.os.Bundle;
           import com.getcapacitor.BridgeActivity;
-          import com.codetrixstudio.capacitorjs.plugins.googleauth.GoogleAuth;
 
-          public class MainActivity extends BridgeActivity {
-              @Override
-              public void onCreate(Bundle savedInstanceState) {
-                  registerPlugin(GoogleAuth.class);
-                  super.onCreate(savedInstanceState);
-              }
-          }
+          public class MainActivity extends BridgeActivity {}
           EOF
           npx cap update android
           npx cap sync android
@@ -103,17 +97,9 @@ jobs:
           cat << 'EOF' > "$MAIN_JAVA"
           package com.jhoomzy.captain;
 
-          import android.os.Bundle;
           import com.getcapacitor.BridgeActivity;
-          import com.codetrixstudio.capacitorjs.plugins.googleauth.GoogleAuth;
 
-          public class MainActivity extends BridgeActivity {
-              @Override
-              public void onCreate(Bundle savedInstanceState) {
-                  registerPlugin(GoogleAuth.class);
-                  super.onCreate(savedInstanceState);
-              }
-          }
+          public class MainActivity extends BridgeActivity {}
           EOF
           npx cap update android
           npx cap sync android
