@@ -6,157 +6,143 @@
   <title>Jhoomzy Captain</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    :root{--teal:#0F6B63;--ink:#0B2524;--yellow:#FFC424;--bg:#F4F7F6;--border:#DCE6E4;--muted:#64748B;--danger:#DC2626;--ok:#15803D}
+    :root{--teal:#0F6B63;--ink:#0B2524;--yellow:#FFC424;--bg:#F4F7F6;--card:#fff;--border:#DCE6E4;--muted:#64748B;--danger:#DC2626;--ok:#15803D}
     *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
     html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
     .hidden{display:none!important}
     .app{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto;background:#fff;overflow:hidden}
-    .hdr{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--border);background:#fff;gap:8px}
-    .duty-btn{height:36px;padding:0 14px;border-radius:99px;border:2px solid var(--border);background:#F3F4F6;font-size:11.5px;font-weight:800;cursor:pointer}
-    .duty-btn.on{background:#DCFCE7;border-color:var(--ok);color:var(--ok)}
-    .duty-btn.locked{background:#FEF3C7;border-color:#D97706;color:#92400E}
-    .nav{display:flex;gap:5px}
-    .nav button{border:1px solid var(--border);background:#fff;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:700;cursor:pointer}
+    .hdr{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border);background:#fff}
+    .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
+    .brand span{font-size:10px;background:#EDF7F6;color:var(--teal);padding:2px 7px;border-radius:99px;font-weight:800}
+    .nav{display:flex;gap:6px}
+    .nav button{border:1px solid var(--border);background:#fff;color:var(--ink);padding:5px 10px;border-radius:99px;font-size:11.5px;font-weight:700;cursor:pointer}
     .nav button.active{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
-    .map-wrap{position:relative;flex:0 0 42dvh;min-height:220px}
+    .duty-btn{border:1px solid var(--border);background:#fff;color:var(--ink);padding:6px 12px;border-radius:99px;font-size:11.5px;font-weight:800;cursor:pointer}
+    .duty-btn.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+    .map-wrap{position:relative;flex:0 0 38dvh;min-height:190px}
     #map{height:100%;width:100%}
-    .nav-pill{position:absolute;top:10px;left:10px;right:10px;z-index:500;background:var(--ink);color:#fff;padding:8px 12px;border-radius:12px;display:flex;justify-content:space-between;font-size:12px;font-weight:700}
-    .sheet{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 70px;background:#fff}
+    .sheet{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 26px;background:#fff;border-top-left-radius:20px;border-top-right-radius:20px;box-shadow:0 -8px 24px rgba(11,37,36,.08)}
+    .sheet.full{border-radius:0;box-shadow:none}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+    .stat{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center}
+    .stat strong{display:block;font-size:20px;color:var(--teal)}
+    .stat small{font-size:11px;color:var(--muted);font-weight:700}
     .card{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
-    .req{background:#EDF7F6;border:2px solid var(--teal);border-radius:14px;padding:12px;margin-bottom:10px}
-    .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-    .stat{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center}
-    .stat strong{font-size:18px;display:block;color:var(--teal)}
-    .stat small{font-size:11px;color:var(--muted)}
-    .btn{width:100%;height:42px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+    .btn{width:100%;height:44px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
     .btn.yellow{background:var(--yellow);color:var(--ink)}
     .btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--border)}
     .btn.danger{background:var(--danger)}
-    .btn:disabled{opacity:.45}
-    .inp{width:100%;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:8px;outline:none}
-    .swipe{position:relative;height:46px;background:#DCE6E4;border-radius:99px;padding:4px;margin-top:8px}
-    .swipe span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;pointer-events:none}
-    .swipe input{position:relative;z-index:2;width:100%;height:100%;-webkit-appearance:none;background:transparent}
-    .swipe input::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:38px;border-radius:99px;background:var(--teal);border:2px solid #fff}
-    .swipe.done input::-webkit-slider-thumb{background:var(--ok)}
-    .bubble{position:fixed;right:14px;bottom:18px;z-index:1500;background:var(--teal);color:#fff;border:2px solid #fff;border-radius:99px;padding:9px 14px;font-size:11.5px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.28);cursor:pointer}
-    .modal{position:fixed;inset:0;background:rgba(11,37,36,.8);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
-    .modal-card{width:100%;max-width:390px;background:#fff;border-radius:20px;padding:20px;text-align:center}
-    .inc{background:linear-gradient(135deg,#0B2524,#0F6B63);color:#fff;border:3px solid var(--yellow)}
+    .inp{width:100%;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600;margin-bottom:8px;outline:none}
+    .modal{position:fixed;inset:0;background:rgba(11,37,36,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
+    .modal-card{width:100%;max-width:390px;background:#fff;border-radius:20px;padding:20px;text-align:center;max-height:90dvh;overflow-y:auto}
     .auth-tabs{display:flex;gap:6px;margin:10px 0}
-    .auth-tabs button{flex:1;height:34px;border-radius:99px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:700}
+    .auth-tabs button{flex:1;height:34px;border-radius:99px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:700;cursor:pointer}
     .auth-tabs button.active{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
-    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:700;z-index:3000}
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:700;z-index:3000;max-width:92vw;text-align:center;word-break:break-word}
   </style>
 </head>
 <body>
-  <button id="bubble" class="bubble hidden" type="button">ON DUTY</button>
-
   <div id="auth-modal" class="modal hidden">
     <div class="modal-card">
       <h2>Jhoomzy Captain</h2>
+      <p style="font-size:12px;color:var(--muted);margin-top:4px;">Sign in with Email / OTP (or Native Google in APK)</p>
       <div class="auth-tabs">
         <button id="m-email" class="active" type="button">Email</button>
         <button id="m-google" type="button">Google</button>
+        <button id="m-otp" type="button">OTP</button>
       </div>
       <div id="box-email">
-        <input id="a-name" class="inp" placeholder="Captain Name" />
+        <input id="a-name" class="inp" placeholder="Captain Name (for signup)" />
         <input id="a-email" class="inp" type="email" placeholder="Email" />
         <input id="a-pass" class="inp" type="password" placeholder="Password (min 6 chars)" />
         <button id="btn-login" class="btn" type="button" style="margin-bottom:8px;">Login</button>
-        <button id="btn-signup" class="btn sec" type="button">Register</button>
+        <button id="btn-signup" class="btn sec" type="button">Create Account</button>
       </div>
       <div id="box-google" class="hidden">
         <button id="btn-google" class="btn" type="button">Continue with Native Google</button>
       </div>
-    </div>
-  </div>
-
-  <div id="inc-modal" class="modal hidden">
-    <div class="modal-card inc">
-      <div style="font-size:12px;font-weight:800;color:var(--yellow);">NEW RIDE • <span id="inc-sec">25</span>s</div>
-      <h2 id="inc-fare" style="font-size:32px;margin:8px 0;">₹0</h2>
-      <p id="inc-route" style="font-size:13px;margin-bottom:14px;"></p>
-      <div style="display:flex;gap:8px;">
-        <button id="btn-inc-rej" class="btn danger" type="button">Reject</button>
-        <button id="btn-inc-acc" class="btn yellow" type="button">ACCEPT</button>
+      <div id="box-otp" class="hidden">
+        <input id="a-phone" class="inp" type="tel" maxlength="10" placeholder="10-digit Mobile (+91)" />
+        <div id="recaptcha-box" style="margin:6px 0;"></div>
+        <button id="btn-send-otp" class="btn" type="button" style="margin-bottom:8px;">Send OTP</button>
+        <div id="otp-verify-wrap" class="hidden">
+          <input id="a-otp" class="inp" type="tel" maxlength="6" placeholder="Enter 6-digit OTP" />
+          <button id="btn-verify-otp" class="btn yellow" type="button">Verify &amp; Login</button>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="app">
     <header class="hdr">
+      <div class="brand">Jhoomzy <span>CAPTAIN</span></div>
       <button id="btn-duty" class="duty-btn" type="button">OFF DUTY</button>
-      <nav class="nav">
-        <button id="t-duty" class="active" type="button">Duty</button>
-        <button id="t-wallet" type="button">Wallet</button>
-        <button id="t-kyc" type="button">KYC</button>
-        <button id="t-prof" type="button">Profile</button>
-      </nav>
     </header>
-
-    <div id="map-wrap" class="map-wrap hidden">
-      <div id="map"></div>
-      <div class="nav-pill"><span id="nav-lbl">Navigating...</span><span id="nav-eta">—</span></div>
+    <div style="padding:8px 14px;border-bottom:1px solid var(--border);background:#fff;display:flex;gap:6px;">
+      <nav class="nav" style="width:100%;">
+        <button id="t-duty" class="active" type="button" style="flex:1;">Duty</button>
+        <button id="t-wallet" type="button" style="flex:1;">Wallet</button>
+        <button id="t-kyc" type="button" style="flex:1;">KYC</button>
+        <button id="t-prof" type="button" style="flex:1;">Profile</button>
+      </nav>
     </div>
 
-    <section class="sheet">
+    <div id="map-wrap" class="map-wrap">
+      <div id="map"></div>
+    </div>
+
+    <section id="sheet" class="sheet">
       <div id="v-duty">
-        <div class="stats">
-          <div class="stat"><strong id="s-earn">₹0</strong><small>Net Earnings</small></div>
-          <div class="stat"><strong id="s-trips">0</strong><small>Paid Trips</small></div>
+        <div class="grid2">
+          <div class="stat"><strong id="earn-amt">₹0</strong><small>Net Earnings</small></div>
+          <div class="stat"><strong id="earn-cnt">0</strong><small>Paid Trips</small></div>
         </div>
-        <div id="trip-box" class="req hidden">
-          <strong>Active Trip (Offline Locked)</strong>
-          <p id="trip-txt" style="font-size:12.5px;margin:4px 0 8px;"></p>
-          <button id="btn-ext-nav" class="btn sec" type="button" style="height:36px;margin-bottom:8px;">Open Navigation Map</button>
-          <div id="otp-wrap">
-            <input id="otp-inp" class="inp" maxlength="4" inputmode="numeric" placeholder="Enter Customer 4-digit OTP" />
-            <div class="swipe"><span>Swipe Right → Start Ride</span><input id="sw-otp" type="range" min="0" max="100" value="0" /></div>
-          </div>
-          <div id="done-wrap" class="hidden">
-            <div class="swipe done"><span>Swipe Right → Complete Ride</span><input id="sw-done" type="range" min="0" max="100" value="0" /></div>
+        <div id="req-card" class="card hidden">
+          <strong id="req-veh">New Ride Request</strong>
+          <div id="req-route" style="font-size:12.5px;color:var(--muted);margin:4px 0 10px;">—</div>
+          <div style="display:flex;gap:8px;">
+            <button id="btn-accept" class="btn yellow" type="button">Accept</button>
+            <button id="btn-reject" class="btn sec" type="button">Reject</button>
           </div>
         </div>
-        <div id="alerts"></div>
+        <div id="act-card" class="card hidden">
+          <strong id="act-status">Ride Accepted</strong>
+          <div id="act-route" style="font-size:12.5px;color:var(--muted);margin:4px 0 8px;">—</div>
+          <div id="otp-box" style="margin-bottom:8px;">
+            <input id="inp-otp" class="inp" type="tel" maxlength="4" placeholder="Enter 4-digit Rider OTP" style="margin-bottom:6px;" />
+            <button id="btn-start" class="btn" type="button">Verify OTP &amp; Start Trip</button>
+          </div>
+          <button id="btn-complete" class="btn yellow hidden" type="button">Complete Ride</button>
+        </div>
+        <div id="idle-msg" class="card" style="text-align:center;color:var(--muted);font-size:12.5px;">Go ON DUTY to receive ride requests.</div>
       </div>
 
       <div id="v-wallet" class="hidden">
         <div class="card">
-          <strong>GPay / PhonePe UPI &amp; QR</strong>
-          <input id="w-upi" class="inp" style="margin-top:6px;" placeholder="UPI ID (name@okaxis)" />
-          <input id="w-qr" type="file" accept="image/*" style="font-size:12px;margin-bottom:8px;" />
-          <div id="qr-prev" style="text-align:center;margin-bottom:8px;"></div>
-          <button id="btn-save-upi" class="btn sec" type="button">Save UPI / QR</button>
-        </div>
-        <div class="card">
-          <strong>Bank Payout (24h Cooldown)</strong>
-          <input id="b-holder" class="inp" style="margin-top:6px;" placeholder="Account Holder Name" />
-          <input id="b-acct" class="inp" placeholder="Account Number" />
-          <input id="b-ifsc" class="inp" placeholder="IFSC Code" />
-          <button id="btn-save-bank" class="btn sec" type="button" style="margin-bottom:8px;">Save Bank</button>
-          <button id="btn-withdraw" class="btn" type="button">Withdraw Wallet Balance</button>
+          <strong>UPI ID &amp; QR for Rider Payment</strong>
+          <input id="w-upi" class="inp" placeholder="yourupi@okaxis" style="margin-top:8px;" />
+          <input id="w-qr" type="file" accept="image/*" class="inp" />
+          <div id="w-qr-prev" style="margin-bottom:8px;"></div>
+          <button id="btn-save-wallet" class="btn" type="button">Save UPI &amp; QR</button>
         </div>
       </div>
 
       <div id="v-kyc" class="hidden">
         <div class="card">
-          <strong>KYC Status: <span id="kyc-lbl">PENDING</span></strong>
-          <input id="k-pan" class="inp" style="margin-top:8px;" placeholder="PAN Number" />
+          <strong>Vehicle &amp; KYC Details</strong>
+          <input id="k-veh" class="inp" placeholder="Vehicle Name (e.g. Bajaj Auto / Activa)" style="margin-top:8px;" />
+          <input id="k-num" class="inp" placeholder="Vehicle Number (e.g. MH48AB1234)" />
           <input id="k-dl" class="inp" placeholder="Driving Licence No." />
-          <button id="btn-kyc" class="btn" type="button">Submit KYC</button>
+          <button id="btn-save-kyc" class="btn" type="button">Save KYC</button>
         </div>
       </div>
 
       <div id="v-prof" class="hidden">
         <div class="card">
-          <strong id="p-name">Captain</strong>
-          <div id="p-email" style="font-size:12px;color:var(--muted);">—</div>
+          <strong id="p-name" style="font-size:16px;">Captain</strong>
+          <div id="p-email" style="font-size:12px;color:var(--muted);margin-top:2px;">—</div>
         </div>
-        <input id="v-name" class="inp" placeholder="Vehicle Name (e.g. Bajaj Auto)" />
-        <input id="v-num" class="inp" placeholder="Vehicle Number (e.g. MH 48 AZ 6617)" />
-        <button id="btn-save-veh" class="btn" type="button" style="margin-bottom:8px;">Save Vehicle Details</button>
-        <button id="btn-logout" class="btn sec" type="button" style="color:var(--danger);">Logout</button>
+        <button id="btn-logout" class="btn sec" type="button" style="color:var(--danger);border-color:#fecaca;">Logout</button>
       </div>
     </section>
   </div>
@@ -167,57 +153,52 @@
   <script src="firebase-config.js"></script>
   <script>
     const $ = id => document.getElementById(id);
-    const toast = m => { const t=$("toast"); t.textContent=m; t.classList.remove("hidden"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.add("hidden"),3200); };
-    let aInt=null, aCtx=null;
-    const startAlarm=()=>{stopAlarm();const ring=()=>{try{aCtx=aCtx||new(window.AudioContext||window.webkitAudioContext)();if(aCtx.state==="suspended")aCtx.resume();[880,1175,880].forEach((f,i)=>{const o=aCtx.createOscillator(),g=aCtx.createGain();o.type="square";o.frequency.value=f;g.gain.setValueAtTime(0.24,aCtx.currentTime+i*.14);g.gain.exponentialRampToValueAtTime(.01,aCtx.currentTime+i*.14+.13);o.connect(g);g.connect(aCtx.destination);o.start(aCtx.currentTime+i*.14);o.stop(aCtx.currentTime+i*.14+.14);});navigator.vibrate?.([250,100,250]);}catch{}};ring();aInt=setInterval(ring,1300);};
-    const stopAlarm=()=>{if(aInt){clearInterval(aInt);aInt=null;}try{navigator.vibrate?.(0);}catch{}};
-    const compressQr=file=>new Promise((res,rej)=>{const r=new FileReader();r.onload=ev=>{const img=new Image();img.onload=()=>{const s=Math.min(1,280/Math.max(img.width||280,img.height||280)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.78));};img.onerror=rej;img.src=String(ev.target?.result||"");};r.onerror=rej;r.readAsDataURL(file);});
-
+    const toast = m => { const t=$("toast"); t.textContent=m; t.classList.remove("hidden"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.add("hidden"),4500); };
     window.CAP = {
-      map:null, m1:null, m2:null, line:null, autoFollow:true, navUrl:"",
-      tab(t){["duty","wallet","kyc","prof"].forEach(x=>{$(`v-${x}`).classList.toggle("hidden",x!==t);$(`t-${x}`).classList.toggle("active",x===t);});},
-      showMap(s){$("map-wrap").classList.toggle("hidden",!s);if(s&&this.map)setTimeout(()=>this.map.invalidateSize(),120);},
-      initMap(ll=[19.3832,72.8311]){if(this.map||!window.L)return;this.map=L.map("map",{zoomControl:false}).setView(ll,14);L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19}).addTo(this.map);this.map.on("dragstart zoomstart",()=>this.autoFollow=false);this.m1=L.marker(ll).addTo(this.map);this.m2=L.marker(ll).addTo(this.map);this.line=L.polyline([],{color:"#0F6B63",weight:5}).addTo(this.map);},
-      async route(a,b,lbl){this.initMap(a);this.m1?.setLatLng(a);this.m2?.setLatLng(b);$("nav-lbl").textContent=lbl;this.navUrl=`https://www.google.com/maps/dir/?api=1&destination=${b[0]},${b[1]}&travelmode=driving`;try{const d=await(await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`)).json();if(d.routes?.[0]){$("nav-eta").textContent=`${(d.routes[0].distance/1000).toFixed(1)} km • ${Math.max(1,Math.round(d.routes[0].duration/60))} min`;this.line?.setLatLngs(d.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]));if(this.autoFollow)this.map?.fitBounds(this.line.getBounds(),{padding:[28,28]});return;}}catch{}this.line?.setLatLngs([a,b]);}
+      pos:[19.3832,72.8311], duty:false, activeId:null, reqId:null, qrData:"", map:null, m:null, gpsWatch:null,
+      tab(t){
+        ["duty","wallet","kyc","prof"].forEach(x=>{$(`v-${x}`).classList.toggle("hidden",x!==t);$(`t-${x}`).classList.toggle("active",x===t);});
+        $("map-wrap").classList.toggle("hidden",t!=="duty"); $("sheet").classList.toggle("full",t!=="duty");
+        if(t==="duty"&&this.map)setTimeout(()=>this.map.invalidateSize(),120);
+      },
+      initMap(){
+        if(this.map||!window.L)return;
+        this.map=L.map("map",{zoomControl:false}).setView(this.pos,13);
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19}).addTo(this.map);
+        this.m=L.circleMarker(this.pos,{radius:9,color:"#FFC424",fillColor:"#0B2524",fillOpacity:1}).addTo(this.map);
+      }
     };
     document.addEventListener("DOMContentLoaded",()=>{
-      ["duty","wallet","kyc","prof"].forEach(t=>$(`t-${t}`).onclick=()=>window.CAP.tab(t));
-      $("bubble").onclick=()=>window.CAP.tab("duty");
-      ["email","google"].forEach(m=>$(`m-${m}`).onclick=()=>{["email","google"].forEach(x=>{$(`m-${x}`).classList.toggle("active",x===m);$(`box-${x}`).classList.toggle("hidden",x!==m);});});
-      $("btn-ext-nav").onclick=()=>{if(!window.CAP.navUrl)return;const w=window.open(window.CAP.navUrl,"_blank","noopener");if(!w)location.href=window.CAP.navUrl;};
+      const c=window.CAP; c.initMap();
+      ["duty","wallet","kyc","prof"].forEach(t=>$(`t-${t}`).onclick=()=>c.tab(t));
+      $("w-qr").onchange=e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{c.qrData=String(r.result||"");$("w-qr-prev").innerHTML=`<img src="${c.qrData}" style="width:120px;height:120px;object-fit:contain;border-radius:10px;" />`;};r.readAsDataURL(f);};
+      ["email","google","otp"].forEach(m=>$(`m-${m}`).onclick=()=>{["email","google","otp"].forEach(x=>{$(`m-${x}`).classList.toggle("active",x===m);$(`box-${x}`).classList.toggle("hidden",x!==m);});});
     });
   </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithCredential, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, onSnapshot, query, where, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithCredential, signInWithEmailAndPassword, createUserWithEmailAndPassword, RecaptchaVerifier, signInWithPhoneNumber, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, onSnapshot, query, where, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const ui=window.CAP, app=initializeApp(window.JHOOMZY_FIREBASE_CONFIG), auth=getAuth(app), db=getFirestore(app);
-    let user=null, online=false, kycOk=false, hasBank=false, bal=0, lastPayout=0, upi="", qr="", vName="", vNum="", ll=[19.3832,72.8311];
-    let active=null, pend=null, pTimer=null, wId=null, uReqs=null, seen=new Set();
-    const syncDuty=()=>{$("btn-duty").classList.toggle("on",online);$("btn-duty").classList.toggle("locked",Boolean(active));$("btn-duty").textContent=active?"ON TRIP • LOCKED":(online?"ON DUTY":"OFF DUTY");$("bubble").classList.toggle("hidden",!online&&!active);$("bubble").textContent=active?"ON TRIP • LOCKED":"ON DUTY";};
-    const closeInc=()=>{stopAlarm();clearInterval(pTimer);$("inc-modal").classList.add("hidden");pend=null;};
-    const saveProf=u=>setDoc(doc(db,"users",u.uid),{name:$("a-name").value.trim()||u.displayName||"Captain",role:"captain",email:u.email||"",updatedAt:serverTimestamp()},{merge:true});
+    const GOOGLE_WEB_CLIENT_ID = "YAHAN_APNA_WEB_CLIENT_ID_DAALEIN";
 
-    async function accept(id,d){
-      closeInc(); active={id,...d,status:"accepted"}; ui.autoFollow=true; syncDuty();
-      await updateDoc(doc(db,"rides",id),{status:"accepted",driverId:user.uid,driverName:user.displayName||"Captain",driverVehicleName:vName||d.vehicle,driverVehicleNumber:vNum||"MH 48",driverLat:ll[0],driverLng:ll[1],driverUpiId:upi||null,driverQrDataUrl:qr||null});
-      $("trip-txt").textContent=`${d.pickupName} → ${d.dropName} (₹${d.fare})`;
-      $("otp-inp").value=""; $("sw-otp").value="0"; $("sw-done").value="0";
-      $("otp-wrap").classList.remove("hidden"); $("done-wrap").classList.add("hidden"); $("trip-box").classList.remove("hidden");
-      ui.tab("duty"); ui.showMap(true); ui.route(ll,[d.pickupLat,d.pickupLng],"Heading to Pickup");
-    }
+    const c=window.CAP, app=initializeApp(window.JHOOMZY_FIREBASE_CONFIG), auth=getAuth(app), db=getFirestore(app);
+    let user=null, conf=null, rv=null, uRides=null, uActive=null, prof={};
+    const saveProf=u=>setDoc(doc(db,"users",u.uid),{name:$("a-name").value.trim()||u.displayName||"Captain",role:"driver",email:u.email||"",phone:u.phoneNumber||"",updatedAt:serverTimestamp()},{merge:true});
 
-    onAuthStateChanged(auth,u=>{
-      user=u; $("auth-modal").classList.toggle("hidden",Boolean(u)); if(!u)return;
-      $("p-name").textContent=u.displayName||(u.email||"Captain").split("@")[0]; $("p-email").textContent=u.email||"";
-      onSnapshot(doc(db,"users",u.uid),s=>{const p=s.data()||{};vName=p.vehicleName||"";vNum=p.vehicle||"";$("v-name").value=vName;$("v-num").value=vNum;});
-      onSnapshot(doc(db,"captain_kyc",u.uid),s=>{const k=s.data()||{};kycOk=k.status==="verified";$("kyc-lbl").textContent=kycOk?"VERIFIED":(k.status?"PENDING":"NOT SUBMITTED");});
-      onSnapshot(doc(db,"captain_bank",u.uid),s=>{const b=s.data()||{};hasBank=Boolean(b.accountNo&&b.ifsc);lastPayout=b.lastPayoutAt?.toMillis?b.lastPayoutAt.toMillis():0;upi=b.upiId||"";qr=b.qrDataUrl||"";$("w-upi").value=upi;$("b-holder").value=b.holder||"";$("b-acct").value=b.accountNo||"";$("b-ifsc").value=b.ifsc||"";if(qr)$("qr-prev").innerHTML=`<img src="${qr}" style="width:110px;height:110px;object-fit:contain;border-radius:10px;" />`;});
-      onSnapshot(query(collection(db,"rides"),where("driverId","==",u.uid)),snap=>{
-        let n=0,c=0; snap.forEach(s=>{const d=s.data();if(d.status==="completed"&&d.paymentStatus==="paid"){c++;n+=Number(d.fare||0)*0.8;}});
-        bal=+n.toFixed(2); $("s-earn").textContent=`₹${bal.toFixed(0)}`; $("s-trips").textContent=String(c);
-      });
+    onAuthStateChanged(auth,async u=>{
+      user=u; $("auth-modal").classList.toggle("hidden",Boolean(u));
+      if(!u)return;
+      $("p-name").textContent=u.displayName||(u.email||u.phoneNumber||"Captain").split("@")[0];
+      $("p-email").textContent=u.email||u.phoneNumber||"Verified";
+      const snap=await getDoc(doc(db,"users",u.uid)); prof=snap.exists()?snap.data():{};
+      $("w-upi").value=prof.upiId||""; c.qrData=prof.qrDataUrl||"";
+      if(c.qrData)$("w-qr-prev").innerHTML=`<img src="${c.qrData}" style="width:120px;height:120px;object-fit:contain;border-radius:10px;" />`;
+      $("k-veh").value=prof.vehicleName||""; $("k-num").value=prof.vehicleNumber||""; $("k-dl").value=prof.dlNumber||"";
+      onSnapshot(query(collection(db,"rides"),where("driverId","==",u.uid),where("paymentStatus","==","paid")),s=>{
+        let sum=0; s.forEach(d=>sum+=Number(d.data().fare||0));
+        $("earn-amt").textContent=`₹${sum}`; $("earn-cnt").textContent=String(s.size);
+      },()=>{});
     });
 
     $("btn-login").onclick=async()=>{try{await saveProf((await signInWithEmailAndPassword(auth,$("a-email").value.trim(),$("a-pass").value)).user);}catch(e){toast(e.message);}};
@@ -225,44 +206,59 @@
     $("btn-google").onclick=async()=>{
       try{
         const g=window.Capacitor?.Plugins?.GoogleAuth;
-        if(!g){toast("Native GoogleAuth plugin APK mein sync nahi hai. Email use karein.");$("m-email").click();return;}
-        await g.initialize?.();
+        if(!g){toast("Native GoogleAuth plugin APK mein sync nahi hai. Email ya OTP use karein.");$("m-email").click();return;}
+        const initOpts={scopes:["profile","email"],grantOfflineAccess:true};
+        if(GOOGLE_WEB_CLIENT_ID && !GOOGLE_WEB_CLIENT_ID.includes("242551217755-0r5ap7k6kljj7eq4npqb5aqm54pejc6f.apps.googleusercontent.com")){
+          initOpts.clientId=GOOGLE_WEB_CLIENT_ID;
+        }
+        await g.initialize?.(initOpts);
         const gu=await g.signIn();
         const idToken=gu?.authentication?.idToken;
         if(!idToken)throw new Error("Google ID token nahi mila.");
         await saveProf((await signInWithCredential(auth,GoogleAuthProvider.credential(idToken))).user);
-      }catch(e){toast(e?.message||"Google login failed. Email use karein.");}
+      }catch(e){
+        const detail=(e&&(e.message||e.errorMessage||e.code))||(typeof e==="string"?e:JSON.stringify(e));
+        toast("Google Error: "+detail);
+      }
     };
-    $("btn-logout").onclick=()=>{if(active)return toast("Complete active ride first!");closeInc();signOut(auth);};
-    $("btn-save-veh").onclick=async()=>{vName=$("v-name").value.trim();vNum=$("v-num").value.trim().toUpperCase();await setDoc(doc(db,"users",user.uid),{vehicleName:vName,vehicle:vNum},{merge:true});toast("Vehicle saved!");};
-    $("w-qr").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;qr=await compressQr(f);$("qr-prev").innerHTML=`<img src="${qr}" style="width:110px;height:110px;object-fit:contain;border-radius:10px;" />`;};
-    $("btn-save-upi").onclick=async()=>{upi=$("w-upi").value.trim();await setDoc(doc(db,"captain_bank",user.uid),{captainId:user.uid,upiId:upi,qrDataUrl:qr,updatedAt:serverTimestamp()},{merge:true});toast("UPI / QR saved!");};
-    $("btn-save-bank").onclick=async()=>{await setDoc(doc(db,"captain_bank",user.uid),{captainId:user.uid,holder:$("b-holder").value.trim(),accountNo:$("b-acct").value.trim(),ifsc:$("b-ifsc").value.trim().toUpperCase(),updatedAt:serverTimestamp()},{merge:true});toast("Bank saved!");};
-    $("btn-withdraw").onclick=async()=>{if(!hasBank)return toast("Save bank details first.");if(bal<=0)return toast("Balance is ₹0.");if(lastPayout&&Date.now()-lastPayout<864e5)return toast("24h cooldown active.");await addDoc(collection(db,"payout_requests"),{captainId:user.uid,amount:bal,status:"requested",createdAt:serverTimestamp()});await setDoc(doc(db,"captain_bank",user.uid),{lastPayoutAt:serverTimestamp()},{merge:true});toast(`₹${bal} withdrawal requested!`);};
-    $("btn-kyc").onclick=async()=>{await setDoc(doc(db,"captain_kyc",user.uid),{captainId:user.uid,panNo:$("k-pan").value.trim().toUpperCase(),dlNo:$("k-dl").value.trim().toUpperCase(),status:"submitted_pending_admin",updatedAt:serverTimestamp()},{merge:true});toast("KYC submitted!");};
-    $("btn-inc-acc").onclick=()=>pend&&accept(pend.id,pend);
-    $("btn-inc-rej").onclick=async()=>{if(pend)await updateDoc(doc(db,"rides",pend.id),{rejectedBy:arrayUnion(user.uid)});closeInc();};
+    $("btn-send-otp").onclick=async()=>{try{const ph=$("a-phone").value.replace(/\D/g,"");if(ph.length!==10)return toast("10-digit number daalein");if(rv)try{rv.clear();}catch{};$("recaptcha-box").innerHTML="";rv=new RecaptchaVerifier(auth,"recaptcha-box",{size:"invisible"});conf=await signInWithPhoneNumber(auth,"+91"+ph,rv);$("otp-verify-wrap").classList.remove("hidden");toast("OTP sent!");}catch(e){toast(e.message);}};
+    $("btn-verify-otp").onclick=async()=>{try{await saveProf((await conf.confirm($("a-otp").value.trim())).user);}catch(e){toast(e.message);}};
+    $("btn-logout").onclick=()=>signOut(auth);
+
+    $("btn-save-wallet").onclick=async()=>{if(!user)return;prof.upiId=$("w-upi").value.trim();prof.qrDataUrl=c.qrData;await setDoc(doc(db,"users",user.uid),{upiId:prof.upiId,qrDataUrl:prof.qrDataUrl},{merge:true});toast("Saved UPI & QR");};
+    $("btn-save-kyc").onclick=async()=>{if(!user)return;prof.vehicleName=$("k-veh").value.trim();prof.vehicleNumber=$("k-num").value.trim();prof.dlNumber=$("k-dl").value.trim();await setDoc(doc(db,"users",user.uid),{vehicleName:prof.vehicleName,vehicleNumber:prof.vehicleNumber,dlNumber:prof.dlNumber},{merge:true});toast("Saved KYC");};
 
     $("btn-duty").onclick=()=>{
-      if(active) return toast("Ride chalu hai — offline nahi jaa sakte!");
-      if(!kycOk) return toast("KYC verification pending.");
-      online=!online; syncDuty();
-      if(online){
-        wId=navigator.geolocation?.watchPosition(p=>{ll=[p.coords.latitude,p.coords.longitude];ui.initMap(ll);if(ui.autoFollow)ui.map?.setView(ll,15);ui.m1?.setLatLng(ll);if(active){updateDoc(doc(db,"rides",active.id),{driverLat:ll[0],driverLng:ll[1]});const dst=active.status==="ongoing"?[active.dropLat,active.dropLng]:[active.pickupLat,active.pickupLng];ui.route(ll,dst,active.status==="ongoing"?"Heading to Drop":"Heading to Pickup");}},()=>{},{enableHighAccuracy:true});
-        uReqs=onSnapshot(query(collection(db,"rides"),where("status","==","searching")),snap=>{
-          const box=$("alerts"); box.innerHTML="";
-          snap.docs.forEach(s=>{
-            const d=s.data(); if((d.rejectedBy||[]).includes(user.uid))return;
-            if(!seen.has(s.id)&&!active&&!pend){seen.add(s.id);pend={id:s.id,...d};$("inc-fare").textContent=`₹${d.fare}`;$("inc-route").textContent=`${d.pickupName} → ${d.dropName}`;let sec=25;$("inc-sec").textContent=String(sec);$("inc-modal").classList.remove("hidden");startAlarm();pTimer=setInterval(()=>{sec--;$("inc-sec").textContent=String(Math.max(0,sec));if(sec<=0)closeInc();},1000);}
-            const c=document.createElement("div"); c.className="req"; c.innerHTML=`<strong>${d.vehicle} • ₹${d.fare}</strong><div style="font-size:12px;margin:4px 0">${d.pickupName} → ${d.dropName}</div><div style="display:flex;gap:8px"><button class="btn yellow a" type="button">Accept</button><button class="btn danger r" type="button">Reject</button></div>`;
-            c.querySelector(".a").onclick=()=>accept(s.id,d); c.querySelector(".r").onclick=()=>{if(pend?.id===s.id)closeInc();updateDoc(doc(db,"rides",s.id),{rejectedBy:arrayUnion(user.uid)});}; box.appendChild(c);
-          });
+      if(!user)return $("auth-modal").classList.remove("hidden");
+      c.duty=!c.duty; $("btn-duty").textContent=c.duty?"ON DUTY":"OFF DUTY"; $("btn-duty").classList.toggle("on",c.duty);
+      if(c.duty){
+        c.gpsWatch=navigator.geolocation?.watchPosition(p=>{c.pos=[p.coords.latitude,p.coords.longitude];c.m?.setLatLng(c.pos);if(c.activeId)updateDoc(doc(db,"rides",c.activeId),{driverLat:c.pos[0],driverLng:c.pos[1]}).catch(()=>{});},()=>{},{enableHighAccuracy:true});
+        uRides=onSnapshot(query(collection(db,"rides"),where("status","==","searching")),snap=>{
+          if(c.activeId)return;
+          const docSnap=snap.docs.find(s=>!(s.data().rejectedBy||[]).includes(user.uid));
+          if(!docSnap){c.reqId=null;$("req-card").classList.add("hidden");$("idle-msg").classList.remove("hidden");return;}
+          const d=docSnap.data(); c.reqId=docSnap.id;
+          $("req-veh").textContent=`${d.vehicle} • ₹${d.fare}`; $("req-route").textContent=`${d.pickupName} → ${d.dropName}`;
+          $("req-card").classList.remove("hidden"); $("idle-msg").classList.add("hidden");
         });
-      } else { closeInc(); if(uReqs)uReqs(); if(wId){navigator.geolocation?.clearWatch(wId);wId=null;} ui.showMap(false); $("alerts").innerHTML=""; }
+      }else{if(c.gpsWatch)navigator.geolocation.clearWatch(c.gpsWatch);if(uRides)uRides();$("req-card").classList.add("hidden");$("idle-msg").classList.remove("hidden");}
     };
 
-    $("sw-otp").onchange=async e=>{if(+e.target.value<88||!active){e.target.value="0";return;}if($("otp-inp").value.trim()!==String(active.otp)){e.target.value="0";return toast("Wrong OTP!");}active.status="ongoing";ui.autoFollow=true;await updateDoc(doc(db,"rides",active.id),{status:"ongoing"});$("otp-wrap").classList.add("hidden");$("done-wrap").classList.remove("hidden");ui.route([active.pickupLat,active.pickupLng],[active.dropLat,active.dropLng],"Heading to Drop");};
-    $("sw-done").onchange=async e=>{if(+e.target.value<88||!active){e.target.value="0";return;}await updateDoc(doc(db,"rides",active.id),{status:"completed",completedAt:serverTimestamp(),driverUpiId:upi||null,driverQrDataUrl:qr||null});$("trip-box").classList.add("hidden");ui.showMap(false);active=null;syncDuty();toast("Ride completed! Rider will get QR in 10s.");};
+    $("btn-accept").onclick=async()=>{
+      if(!c.reqId||!user)return; const id=c.reqId; c.activeId=id; $("req-card").classList.add("hidden");
+      await updateDoc(doc(db,"rides",id),{status:"accepted",driverId:user.uid,driverName:prof.name||user.email||"Captain",driverVehicleName:prof.vehicleName||"Jhoomzy Vehicle",driverVehicleNumber:prof.vehicleNumber||"—",driverUpiId:prof.upiId||"jhoomzy@upi",driverQrDataUrl:c.qrData||"",driverLat:c.pos[0],driverLng:c.pos[1]});
+      if(uActive)uActive();
+      uActive=onSnapshot(doc(db,"rides",id),snap=>{
+        const d=snap.data(); if(!d)return;
+        $("act-card").classList.remove("hidden"); $("act-route").textContent=`${d.pickupName} → ${d.dropName} • ₹${d.fare}`;
+        if(d.status==="accepted"){$("act-status").textContent="Head to pickup & verify OTP";$("otp-box").classList.remove("hidden");$("btn-complete").classList.add("hidden");}
+        if(d.status==="ongoing"){$("act-status").textContent="Trip in progress";$("otp-box").classList.add("hidden");$("btn-complete").classList.remove("hidden");}
+        if(d.status==="completed"||d.status==="cancelled"){c.activeId=null;$("act-card").classList.add("hidden");$("idle-msg").classList.remove("hidden");}
+      });
+    };
+    $("btn-reject").onclick=async()=>{if(c.reqId&&user)await updateDoc(doc(db,"rides",c.reqId),{rejectedBy:arrayUnion(user.uid)});$("req-card").classList.add("hidden");};
+    $("btn-start").onclick=async()=>{if(!c.activeId)return;const s=await getDoc(doc(db,"rides",c.activeId));if($("inp-otp").value.trim()!==String(s.data()?.otp||""))return toast("Wrong OTP");await updateDoc(doc(db,"rides",c.activeId),{status:"ongoing"});};
+    $("btn-complete").onclick=async()=>{if(!c.activeId)return;await updateDoc(doc(db,"rides",c.activeId),{status:"completed"});toast("Trip completed! Rider QR opening.");};
   </script>
 </body>
 </html>
