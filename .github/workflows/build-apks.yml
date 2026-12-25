@@ -89,6 +89,20 @@ jobs:
           npx cap update android
           npx cap sync android
 
+          CAP_SETTINGS="android/capacitor.settings.gradle"
+          if [ -f "$CAP_SETTINGS" ] && ! grep -q "capacitor-google-auth-plugin" "$CAP_SETTINGS"; then
+            cat << 'EOF' >> "$CAP_SETTINGS"
+
+          include ':capacitor-google-auth-plugin'
+          project(':capacitor-google-auth-plugin').projectDir = new File('../node_modules/@codetrix-studio/capacitor-google-auth/android')
+          EOF
+          fi
+
+          APP_GRADLE="android/app/build.gradle"
+          if [ -f "$APP_GRADLE" ] && ! grep -q "capacitor-google-auth-plugin" "$APP_GRADLE"; then
+            sed -i "/dependencies {/a \    implementation project(':capacitor-google-auth-plugin')" "$APP_GRADLE"
+          fi
+
           if [ -n "$(ls -A /tmp/rider-res-backup 2>/dev/null)" ]; then
             cp -r /tmp/rider-res-backup/. android/app/src/main/res/
           fi
@@ -175,6 +189,20 @@ jobs:
 
           npx cap update android
           npx cap sync android
+
+          CAP_SETTINGS="android/capacitor.settings.gradle"
+          if [ -f "$CAP_SETTINGS" ] && ! grep -q "capacitor-google-auth-plugin" "$CAP_SETTINGS"; then
+            cat << 'EOF' >> "$CAP_SETTINGS"
+
+          include ':capacitor-google-auth-plugin'
+          project(':capacitor-google-auth-plugin').projectDir = new File('../node_modules/@codetrix-studio/capacitor-google-auth/android')
+          EOF
+          fi
+
+          APP_GRADLE="android/app/build.gradle"
+          if [ -f "$APP_GRADLE" ] && ! grep -q "capacitor-google-auth-plugin" "$APP_GRADLE"; then
+            sed -i "/dependencies {/a \    implementation project(':capacitor-google-auth-plugin')" "$APP_GRADLE"
+          fi
 
           if [ -n "$(ls -A /tmp/captain-res-backup 2>/dev/null)" ]; then
             cp -r /tmp/captain-res-backup/. android/app/src/main/res/
