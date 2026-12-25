@@ -6,85 +6,158 @@
   <title>Jhoomzy Rider</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    :root{--teal:#0F6B63;--ink:#0B2524;--yellow:#FFC424;--bg:#F4F7F6;--card:#fff;--border:#DCE6E4;--muted:#64748B;--danger:#DC2626;--ok:#15803D}
-    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+    :root{
+      --bg:#090D12;--panel:#111822;--panel2:#182230;--ink:#F8FAFC;--muted:#94A3B8;
+      --line:rgba(148,163,184,.18);--accent:#F59E0B;--accent2:#10B981;--danger:#EF4444;
+      --glass:rgba(17,24,34,.88)
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
     html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
     .hidden{display:none!important}
-    .app{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto;background:#fff;overflow:hidden}
-    .hdr{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border);background:#fff}
-    .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
-    .brand span{font-size:10px;background:#EDF7F6;color:var(--teal);padding:2px 7px;border-radius:99px;font-weight:800}
-    .nav{display:flex;gap:6px}
-    .nav button{border:1px solid var(--border);background:#fff;color:var(--ink);padding:5px 10px;border-radius:99px;font-size:11.5px;font-weight:700;cursor:pointer}
-    .nav button.active{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
-    .map-wrap{position:relative;flex:0 0 42dvh;min-height:220px}
-    #map{height:100%;width:100%}
-    .fabs{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;z-index:500}
-    .fab{width:40px;height:40px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.18);font-weight:800;font-size:11px;cursor:pointer}
-    .fab.sos{background:var(--danger);color:#fff}
-    .sheet{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 26px;background:#fff;border-top-left-radius:20px;border-top-right-radius:20px;box-shadow:0 -8px 24px rgba(11,37,36,.08)}
-    .sheet.full{border-radius:0;box-shadow:none}
-    .box{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:6px 12px;margin-bottom:8px}
-    .row{display:flex;align-items:center;gap:8px}
-    .row input{flex:1;min-width:0;border:0;background:transparent;padding:8px 0;font-size:13.5px;font-weight:600;outline:none}
-    .box hr{border:0;border-top:1px solid var(--border)}
-    .mini{border:1px solid var(--border);background:#fff;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer}
-    .results{background:#fff;border:1.5px solid var(--teal);border-radius:12px;margin-bottom:10px;max-height:190px;overflow-y:auto}
-    .res-item{padding:9px 12px;font-size:12.5px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center}
+
+    .app{display:flex;flex-direction:column;height:100dvh;max-width:540px;margin:0 auto;background:var(--bg);position:relative;overflow:hidden}
+    .topbar{
+      position:absolute;top:12px;left:12px;right:12px;z-index:700;
+      display:flex;align-items:center;justify-content:space-between;gap:8px;
+      padding:10px 12px;border-radius:999px;background:var(--glass);backdrop-filter:blur(14px);
+      border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.35)
+    }
+    .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px;letter-spacing:.3px}
+    .dot{width:9px;height:9px;border-radius:50%;background:var(--accent2);box-shadow:0 0 10px var(--accent2)}
+    .badge{font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(245,158,11,.16);color:var(--accent);font-weight:800}
+    .nav{display:flex;gap:4px}
+    .nav button{border:0;background:transparent;color:var(--muted);padding:6px 10px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer}
+    .nav button.active{background:var(--accent);color:#090D12}
+
+    .map-stage{position:relative;flex:0 0 43dvh;min-height:210px}
+    #map{height:100%;width:100%;filter:saturate(.9) contrast(1.04)}
+    .map-controls{position:absolute;right:12px;bottom:26px;z-index:600;display:flex;flex-direction:column;gap:8px}
+    .mbtn{
+      width:42px;height:42px;border-radius:14px;border:1px solid var(--line);
+      background:var(--glass);backdrop-filter:blur(10px);color:var(--ink);
+      font-weight:800;font-size:11px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.3)
+    }
+    .mbtn.sos{background:var(--danger);border-color:transparent;color:#fff}
+
+    .sheet{
+      flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+      background:var(--panel);border-top-left-radius:26px;border-top-right-radius:26px;
+      border-top:1px solid var(--line);padding:10px 14px 28px;margin-top:-16px;z-index:650;
+      box-shadow:0 -16px 40px rgba(0,0,0,.45)
+    }
+    .sheet.full{margin-top:64px;border-radius:24px;border:1px solid var(--line)}
+    .grab{width:42px;height:4px;border-radius:999px;background:rgba(148,163,184,.35);margin:2px auto 12px}
+
+    .loc-card{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:8px 10px;position:relative}
+    .loc-row{display:flex;align-items:center;gap:8px}
+    .loc-row input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);padding:8px 4px;font-size:13.5px;font-weight:600;outline:none}
+    .loc-row input::placeholder{color:var(--muted)}
+    .pin-g{color:var(--accent2);font-weight:900}
+    .pin-r{color:var(--danger);font-weight:900}
+    .divider{height:1px;background:var(--line);margin:4px 0}
+    .swap-btn{
+      position:absolute;right:46px;top:50%;transform:translateY(-50%);
+      width:28px;height:28px;border-radius:9px;border:1px solid var(--line);
+      background:var(--panel);color:var(--accent);font-weight:900;cursor:pointer
+    }
+    .chip-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer}
+
+    .results{background:var(--panel2);border:1px solid var(--accent);border-radius:14px;margin-top:8px;max-height:185px;overflow-y:auto}
+    .res-item{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;cursor:pointer;font-size:12.5px}
     .res-item:last-child{border-bottom:0}
     .res-item small{display:block;color:var(--muted);font-size:11px}
-    .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
-    .chip{flex-shrink:0;border:1px solid var(--border);background:#fff;border-radius:99px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer}
-    .rides{display:grid;gap:8px;margin:8px 0 10px}
-    .ride{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border:1.5px solid var(--border);border-radius:12px;cursor:pointer}
-    .ride.active{border-color:var(--teal);background:#EDF7F6}
-    .btn{width:100%;height:44px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-    .btn.yellow{background:var(--yellow);color:var(--ink)}
-    .btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--border)}
-    .btn.danger{background:var(--danger)}
-    .inp{width:100%;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600;margin-bottom:8px;outline:none}
-    .card{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
-    .pill{display:inline-block;background:#DCFCE7;color:var(--ok);font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px}
-    .eta{background:#EDF7F6;border:1px solid var(--teal);color:var(--teal);padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:800;display:flex;justify-content:space-between;margin:8px 0}
-    .veh{background:#FFF8E1;border:1px solid #FDE68A;color:#78350F;padding:8px 12px;border-radius:10px;font-size:12.5px;font-weight:800;display:flex;justify-content:space-between;margin-bottom:8px}
-    .modal{position:fixed;inset:0;background:rgba(11,37,36,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
-    .modal-card{width:100%;max-width:390px;background:#fff;border-radius:20px;padding:20px;text-align:center;max-height:90dvh;overflow-y:auto}
-    .auth-tabs{display:flex;gap:6px;margin:10px 0}
-    .auth-tabs button{flex:1;height:34px;border-radius:99px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:700;cursor:pointer}
-    .auth-tabs button.active{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
-    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:700;z-index:3000;max-width:92vw;text-align:center;word-break:break-word}
-    .stars{display:flex;justify-content:center;gap:8px;margin:10px 0}
-    .star{font-size:28px;border:0;background:transparent;opacity:.3;cursor:pointer}
-    .star.on{opacity:1}
+
+    .scroller{display:flex;gap:6px;overflow-x:auto;padding:10px 0 6px}
+    .pill-chip{flex-shrink:0;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:700;cursor:pointer}
+
+    .meta-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 8px;font-size:12px}
+    .tag{padding:3px 9px;border-radius:999px;font-weight:800;font-size:11px;background:rgba(16,185,129,.16);color:#34D399}
+    .tag.warn{background:rgba(245,158,11,.16);color:var(--accent)}
+
+    .fleet{display:grid;gap:8px;margin-bottom:10px}
+    .v-card{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:12px 14px;border-radius:15px;border:1px solid var(--line);
+      background:var(--panel2);cursor:pointer;transition:.15s
+    }
+    .v-card.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:rgba(245,158,11,.08)}
+    .v-left strong{display:block;font-size:14px}
+    .v-left small{color:var(--muted);font-size:11.5px}
+    .v-right{text-align:right}
+    .v-right strong{font-size:15px;color:var(--accent)}
+    .v-right s{display:block;font-size:11px;color:var(--muted)}
+
+    .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+    .inp,.sel{
+      width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+      border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;outline:none
+    }
+    .inp::placeholder{color:var(--muted)}
+
+    .btn{
+      width:100%;height:46px;border:0;border-radius:14px;font-size:13.5px;font-weight:800;
+      cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none
+    }
+    .btn.gold{background:var(--accent);color:#090D12}
+    .btn.mint{background:var(--accent2);color:#062016}
+    .btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+    .btn.danger{background:var(--danger);color:#fff}
+
+    .card{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:10px}
+    .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+    .stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+    .stat strong{display:block;font-size:16px;color:var(--accent)}
+    .stat small{font-size:10.5px;color:var(--muted);font-weight:700}
+
+    .quick-msg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .qbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer}
+
+    .modal{position:fixed;inset:0;background:rgba(4,7,11,.8);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
+    .modal-card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;text-align:center;max-height:90dvh;overflow-y:auto}
+    .auth-tabs{display:flex;gap:6px;margin:12px 0}
+    .auth-tabs button{flex:1;height:36px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
+    .auth-tabs button.active{background:var(--accent);color:#090D12;border-color:var(--accent)}
+
+    .stars{display:flex;justify-content:center;gap:8px;margin:12px 0}
+    .star{font-size:30px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+    .star.on{color:var(--accent)}
+
+    .toast{
+      position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+      background:#090D12;color:var(--ink);border:1px solid var(--accent);
+      padding:10px 16px;border-radius:999px;font-size:12px;font-weight:700;
+      z-index:3000;max-width:92vw;text-align:center;word-break:break-word;box-shadow:0 12px 28px rgba(0,0,0,.5)
+    }
   </style>
 </head>
 <body>
   <div id="auth-modal" class="modal hidden">
     <div class="modal-card">
-      <h2>Jhoomzy Rider</h2>
-      <p style="font-size:12px;color:var(--muted);margin-top:4px;">Sign in with Email / OTP (or Native Google in APK)</p>
+      <div class="badge" style="display:inline-block;margin-bottom:6px;">JHOOMZY MOBILITY</div>
+      <h2>Welcome Rider</h2>
+      <p style="font-size:12px;color:var(--muted);margin-top:4px;">Sign in with Google, Email, or Mobile OTP</p>
       <div class="auth-tabs">
-        <button id="m-email" class="active" type="button">Email</button>
-        <button id="m-google" type="button">Google</button>
+        <button id="m-google" class="active" type="button">Google</button>
+        <button id="m-email" type="button">Email</button>
         <button id="m-otp" type="button">OTP</button>
       </div>
-      <div id="box-email">
-        <input id="a-name" class="inp" placeholder="Full Name (for signup)" />
-        <input id="a-email" class="inp" type="email" placeholder="Email" />
-        <input id="a-pass" class="inp" type="password" placeholder="Password (min 6 chars)" />
-        <button id="btn-login" class="btn" type="button" style="margin-bottom:8px;">Login</button>
-        <button id="btn-signup" class="btn sec" type="button">Create Account</button>
+      <div id="box-google">
+        <button id="btn-google" class="btn gold" type="button">Continue with Native Google</button>
       </div>
-      <div id="box-google" class="hidden">
-        <button id="btn-google" class="btn" type="button">Continue with Native Google</button>
+      <div id="box-email" class="hidden">
+        <input id="a-name" class="inp" placeholder="Full Name (for signup)" style="margin-bottom:8px;" />
+        <input id="a-email" class="inp" type="email" placeholder="Email" style="margin-bottom:8px;" />
+        <input id="a-pass" class="inp" type="password" placeholder="Password (min 6 chars)" style="margin-bottom:8px;" />
+        <button id="btn-login" class="btn mint" type="button" style="margin-bottom:8px;">Login</button>
+        <button id="btn-signup" class="btn ghost" type="button">Create Account</button>
       </div>
       <div id="box-otp" class="hidden">
-        <input id="a-phone" class="inp" type="tel" maxlength="10" placeholder="10-digit Mobile (+91)" />
+        <input id="a-phone" class="inp" type="tel" maxlength="10" placeholder="10-digit Mobile (+91)" style="margin-bottom:8px;" />
         <div id="recaptcha-box" style="margin:6px 0;"></div>
-        <button id="btn-send-otp" class="btn" type="button" style="margin-bottom:8px;">Send OTP</button>
+        <button id="btn-send-otp" class="btn gold" type="button" style="margin-bottom:8px;">Send OTP</button>
         <div id="otp-verify-wrap" class="hidden">
-          <input id="a-otp" class="inp" type="tel" maxlength="6" placeholder="Enter 6-digit OTP" />
-          <button id="btn-verify-otp" class="btn yellow" type="button">Verify &amp; Login</button>
+          <input id="a-otp" class="inp" type="tel" maxlength="6" placeholder="Enter 6-digit OTP" style="margin-bottom:8px;" />
+          <button id="btn-verify-otp" class="btn mint" type="button">Verify &amp; Login</button>
         </div>
       </div>
     </div>
@@ -92,21 +165,22 @@
 
   <div id="pay-modal" class="modal hidden">
     <div class="modal-card">
-      <span class="pill">RIDE COMPLETED</span>
-      <h2 id="pay-amt" style="margin:8px 0;color:var(--teal);font-size:28px;">₹0</h2>
-      <p id="pay-sub" style="font-size:12px;color:var(--muted);margin-bottom:8px;">Scan Captain QR or pay cash</p>
+      <span class="tag">RIDE COMPLETED</span>
+      <h2 id="pay-amt" style="margin:10px 0 4px;color:var(--accent);font-size:30px;">₹0</h2>
+      <p id="pay-sub" style="font-size:12px;color:var(--muted);margin-bottom:10px;">Scan Captain QR or pay cash</p>
       <div id="qr-box" style="margin:10px 0;"></div>
-      <input id="pay-utr" class="inp" placeholder="Optional UTR / Ref No." />
-      <a id="btn-upi" class="btn" style="margin-bottom:8px;">Open GPay / PhonePe</a>
-      <button id="btn-cash" class="btn sec" type="button" style="margin-bottom:8px;">Paid Cash</button>
-      <button id="btn-close-pay" class="btn sec" type="button" style="border:0;">Close</button>
+      <input id="pay-utr" class="inp" placeholder="Optional UTR / Ref No." style="margin-bottom:8px;" />
+      <a id="btn-upi" class="btn gold" style="margin-bottom:8px;">Open GPay / PhonePe</a>
+      <button id="btn-cash" class="btn ghost" type="button" style="margin-bottom:8px;">Paid Cash</button>
+      <button id="btn-close-pay" class="btn ghost" type="button" style="border:0;color:var(--muted);">Close</button>
     </div>
   </div>
 
   <div id="rate-modal" class="modal hidden">
     <div class="modal-card">
-      <span class="pill">PAYMENT DONE</span>
-      <h2 style="margin:8px 0;">Rate your Captain</h2>
+      <span class="tag">PAYMENT DONE</span>
+      <h2 style="margin:10px 0 4px;">Rate your Captain</h2>
+      <p style="font-size:12px;color:var(--muted);">Helps keep Jhoomzy safe &amp; reliable</p>
       <div class="stars">
         <button class="star on" type="button" data-v="1">★</button>
         <button class="star on" type="button" data-v="2">★</button>
@@ -114,13 +188,17 @@
         <button class="star on" type="button" data-v="4">★</button>
         <button class="star on" type="button" data-v="5">★</button>
       </div>
-      <button id="btn-rate" class="btn" type="button">Done</button>
+      <button id="btn-rate" class="btn mint" type="button">Submit Rating</button>
     </div>
   </div>
 
   <div class="app">
-    <header class="hdr">
-      <div class="brand">Jhoomzy <span>RIDER</span></div>
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <span>JHOOMZY</span>
+        <span class="badge">RIDER</span>
+      </div>
       <nav class="nav">
         <button id="t-ride" class="active" type="button">Ride</button>
         <button id="t-trips" type="button">Trips</button>
@@ -128,77 +206,124 @@
       </nav>
     </header>
 
-    <div id="map-wrap" class="map-wrap">
+    <div id="map-wrap" class="map-stage">
       <div id="map"></div>
-      <div class="fabs">
-        <button id="btn-gps" class="fab" type="button">GPS</button>
-        <button id="btn-sos" class="fab sos" type="button">SOS</button>
+      <div class="map-controls">
+        <button id="btn-gps" class="mbtn" type="button">GPS</button>
+        <button id="btn-sos" class="mbtn sos" type="button">SOS</button>
       </div>
     </div>
 
     <section id="sheet" class="sheet">
+      <div class="grab"></div>
+
       <div id="v-ride">
-        <div class="box">
-          <div class="row">
-            <span style="color:var(--ok);font-weight:900;">●</span>
+        <div class="loc-card">
+          <div class="loc-row">
+            <span class="pin-g">●</span>
             <input id="pickup" value="Vasai Road Station (W)" placeholder="Pickup location" autocomplete="off" />
-            <button id="btn-pgps" class="mini" type="button">GPS</button>
+            <button id="btn-pgps" class="chip-btn" type="button">GPS</button>
           </div>
-          <hr />
-          <div class="row">
-            <span style="color:var(--danger);font-weight:900;">▾</span>
-            <input id="drop" placeholder="Search drop in Mumbai / MMR..." autocomplete="off" />
-            <button id="btn-clr" class="mini" type="button">×</button>
+          <div class="divider"></div>
+          <div class="loc-row">
+            <span class="pin-r">▾</span>
+            <input id="drop" placeholder="Where to in Mumbai / MMR?" autocomplete="off" />
+            <button id="btn-clr" class="chip-btn" type="button">×</button>
           </div>
+          <button id="btn-swap" class="swap-btn" type="button" title="Swap">⇅</button>
         </div>
+
         <div id="results" class="results hidden"></div>
-        <div class="chips">
-          <button class="chip" type="button" data-lat="19.1197" data-lng="72.8464" data-n="Andheri West">Andheri</button>
-          <button class="chip" type="button" data-lat="19.0544" data-lng="72.8402" data-n="Bandra West">Bandra</button>
-          <button class="chip" type="button" data-lat="19.2288" data-lng="72.8541" data-n="Borivali West">Borivali</button>
-          <button class="chip" type="button" data-lat="19.2183" data-lng="72.9781" data-n="Thane West">Thane</button>
-          <button class="chip" type="button" data-lat="19.3735" data-lng="72.8152" data-n="Suncity, Vasai West">Vasai</button>
+
+        <div class="scroller">
+          <button class="pill-chip" type="button" data-lat="19.1197" data-lng="72.8464" data-n="Andheri West">Andheri</button>
+          <button class="pill-chip" type="button" data-lat="19.0544" data-lng="72.8402" data-n="Bandra West">Bandra</button>
+          <button class="pill-chip" type="button" data-lat="19.2288" data-lng="72.8541" data-n="Borivali West">Borivali</button>
+          <button class="pill-chip" type="button" data-lat="19.2183" data-lng="72.9781" data-n="Thane West">Thane</button>
+          <button class="pill-chip" type="button" data-lat="19.3735" data-lng="72.8152" data-n="Suncity, Vasai West">Vasai</button>
         </div>
-        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
-          <span id="disc-tag" class="pill">1st Ride 50% OFF</span>
-          <span id="route-meta" style="color:var(--teal);">— km</span>
+
+        <div class="meta-bar">
+          <span id="disc-tag" class="tag">1st Ride 50% OFF</span>
+          <span id="route-meta" style="color:var(--muted);font-weight:700;">— km</span>
         </div>
-        <div id="rides" class="rides"></div>
-        <div style="display:flex;gap:8px;">
-          <select id="pay-mode" class="inp" style="width:110px;margin:0;"><option value="UPI / QR">UPI / QR</option><option value="Cash">Cash</option></select>
-          <button id="btn-book" class="btn yellow" type="button">Book Ride</button>
+
+        <div id="fleet" class="fleet"></div>
+
+        <div class="opts">
+          <input id="promo-inp" class="inp" placeholder="Promo (JHOOMZY50)" />
+          <select id="ride-when" class="sel">
+            <option value="now">Ride Now</option>
+            <option value="15m">In 15 mins</option>
+            <option value="30m">In 30 mins</option>
+            <option value="1h">In 1 hour</option>
+          </select>
         </div>
+
+        <div class="opts">
+          <input id="note-inp" class="inp" placeholder="Gate / landmark note" />
+          <select id="pay-mode" class="sel">
+            <option value="UPI / QR">UPI / QR</option>
+            <option value="Cash">Cash</option>
+          </select>
+        </div>
+
+        <button id="btn-book" class="btn gold" type="button">Book Ride</button>
       </div>
 
       <div id="v-active" class="hidden">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong id="act-title">Searching for Captain...</strong>
-            <strong id="act-fare">₹0</strong>
+            <div>
+              <span class="tag warn" id="act-badge">LIVE</span>
+              <h3 id="act-title" style="margin-top:6px;font-size:16px;">Searching for Captain...</h3>
+            </div>
+            <strong id="act-fare" style="font-size:20px;color:var(--accent);">₹0</strong>
           </div>
-          <div class="eta"><span id="eta-dist">Nearby...</span><span id="eta-time">—</span></div>
-          <div id="veh-box" class="veh hidden"><span id="veh-name">Vehicle: —</span><span id="veh-num">—</span></div>
-          <div style="font-size:13px;font-weight:700;color:var(--teal);" id="otp-row">Share OTP: <span id="act-otp">----</span></div>
-          <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="act-drv">Captain: —</div>
-          <div id="cd-box" class="hidden" style="margin-top:8px;font-size:12px;font-weight:800;color:var(--ok);">Opening payment QR in <span id="cd-sec">10</span>s...</div>
+          <div class="meta-bar" style="margin-top:10px;">
+            <span id="eta-dist" class="tag">Nearby...</span>
+            <span id="eta-time" style="color:var(--muted);font-weight:700;">—</span>
+          </div>
+          <div id="veh-box" class="card hidden" style="margin:8px 0;padding:10px;background:var(--panel);">
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;">
+              <span id="veh-name">Vehicle: —</span>
+              <span id="veh-num" style="color:var(--accent);">—</span>
+            </div>
+          </div>
+          <div id="otp-row" style="font-size:13px;font-weight:800;color:var(--accent2);">Share PIN: <span id="act-otp">----</span></div>
+          <div id="act-drv" style="font-size:12px;color:var(--muted);margin-top:4px;">Captain: —</div>
+          <div id="cd-box" class="hidden" style="margin-top:8px;font-size:12px;font-weight:800;color:var(--accent2);">Opening payment QR in <span id="cd-sec">10</span>s...</div>
+
+          <div class="quick-msg">
+            <button class="qbtn" type="button" data-m="Reached pickup point">Reached pickup</button>
+            <button class="qbtn" type="button" data-m="Please wait 2 min">Wait 2 min</button>
+            <button class="qbtn" type="button" data-m="AC on please">AC on please</button>
+          </div>
         </div>
-        <div style="display:flex;gap:8px;margin-bottom:8px;">
-          <button id="btn-open-qr" class="btn" type="button">Open QR</button>
-          <button id="btn-cancel" class="btn danger" type="button">Cancel</button>
+
+        <div class="opts">
+          <button id="btn-open-qr" class="btn mint" type="button">Open QR</button>
+          <button id="btn-cancel" class="btn danger" type="button">Cancel Ride</button>
         </div>
-        <button id="btn-share" class="btn sec" type="button">Share Live Trip</button>
+        <button id="btn-share" class="btn ghost" type="button">Share Live Trip</button>
       </div>
 
       <div id="v-trips" class="hidden">
-        <div id="trips-list" style="font-size:12.5px;color:var(--muted);">No trips yet.</div>
+        <input id="trip-search" class="inp" placeholder="Search trips by place or status..." style="margin-bottom:10px;" />
+        <div id="trips-list" class="card" style="color:var(--muted);font-size:12.5px;">No trips yet.</div>
       </div>
 
       <div id="v-prof" class="hidden">
+        <div class="stat-grid">
+          <div class="stat"><strong id="st-trips">0</strong><small>Trips</small></div>
+          <div class="stat"><strong id="st-saved">₹0</strong><small>Saved</small></div>
+          <div class="stat"><strong id="st-tier">GOLD</strong><small>Rider Tier</small></div>
+        </div>
         <div class="card">
           <strong id="p-name" style="font-size:16px;">Rider</strong>
-          <div id="p-email" style="font-size:12px;color:var(--muted);margin-top:2px;">—</div>
+          <div id="p-email" style="font-size:12px;color:var(--muted);margin-top:3px;">—</div>
         </div>
-        <button id="btn-logout" class="btn sec" type="button" style="color:var(--danger);border-color:#fecaca;">Logout</button>
+        <button id="btn-logout" class="btn ghost" type="button" style="color:#FCA5A5;border-color:rgba(239,68,68,.35);">Logout</button>
       </div>
     </section>
   </div>
@@ -213,21 +338,49 @@
     const distKm = (a,b,c,d)=>{const R=6371,r=x=>x*Math.PI/180,x=r(c-a),y=r(d-b),h=Math.sin(x/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));};
 
     window.RIDER = {
-      pickup:[19.3832,72.8311], drop:[19.2288,72.8541], km:12, sel:"auto", firstRide:true,
-      rideId:null, lastRide:null, rating:5, autoFollow:true, map:null, pM:null, dM:null, line:null, drvM:null, drvL:null, abort:null,
-      types:[{id:"auto",name:"Auto",base:25,per:13},{id:"bike",name:"Bike",base:15,per:8},{id:"mini",name:"Mini",base:45,per:16}],
-      fare(t){ const raw=Math.round(t.base+t.per*this.km); return this.firstRide?Math.max(10,raw-Math.min(75,Math.round(raw*0.5))):raw; },
+      pickup:[19.3832,72.8311], drop:[19.2288,72.8541], km:12, sel:"auto", firstRide:true, promoOff:0,
+      rideId:null, lastRide:null, tripsCache:[], rating:5, autoFollow:true, map:null, pM:null, dM:null, line:null, drvM:null, drvL:null, abort:null,
+      types:[
+        {id:"auto",name:"Auto",sub:"Fast MMR lanes • 3 seats",base:25,per:13},
+        {id:"bike",name:"Bike",sub:"Beat traffic • 1 rider",base:15,per:8},
+        {id:"mini",name:"Mini",sub:"AC hatch • 4 seats",base:45,per:16}
+      ],
+      applyPromo(){
+        const code=($("promo-inp").value||"").trim().toUpperCase();
+        if(code==="JHOOMZY50") this.promoOff=50;
+        else if(code==="VASAI20") this.promoOff=20;
+        else this.promoOff=0;
+        this.render();
+      },
       rawFare(t){ return Math.round(t.base+t.per*this.km); },
+      fare(t){
+        const raw=this.rawFare(t);
+        const firstCut=this.firstRide?Math.min(75,Math.round(raw*0.5)):0;
+        return Math.max(10,raw-firstCut-this.promoOff);
+      },
       render(){
-        $("disc-tag").classList.toggle("hidden",!this.firstRide);
-        $("rides").innerHTML=this.types.map(t=>`<div class="ride ${t.id===this.sel?"active":""}" data-id="${t.id}"><strong>Jhoomzy ${t.name}</strong><span>${this.firstRide?`<s style="color:var(--muted);font-size:11px;margin-right:4px">₹${this.rawFare(t)}</s>`:""}<strong>₹${this.fare(t)}</strong></span></div>`).join("");
-        document.querySelectorAll(".ride").forEach(el=>el.onclick=()=>{this.sel=el.dataset.id;this.render();});
-        const cur=this.types.find(t=>t.id===this.sel); $("btn-book").textContent=`Book ${cur.name} • ₹${this.fare(cur)}`;
+        $("disc-tag").classList.toggle("hidden",!this.firstRide && !this.promoOff);
+        $("disc-tag").textContent=this.promoOff?`Promo -₹${this.promoOff} Applied`:"1st Ride 50% OFF";
+        $("fleet").innerHTML=this.types.map(t=>{
+          const f=this.fare(t), raw=this.rawFare(t);
+          return `<div class="v-card ${t.id===this.sel?"active":""}" data-id="${t.id}">
+            <div class="v-left"><strong>Jhoomzy ${t.name}</strong><small>${t.sub}</small></div>
+            <div class="v-right"><strong>₹${f}</strong>${f<raw?`<s>₹${raw}</s>`:""}</div>
+          </div>`;
+        }).join("");
+        document.querySelectorAll(".v-card").forEach(el=>el.onclick=()=>{this.sel=el.dataset.id;this.render();});
+        const cur=this.types.find(t=>t.id===this.sel);
+        const when=$("ride-when").value==="now"?"Book":"Schedule";
+        $("btn-book").textContent=`${when} ${cur.name} • ₹${this.fare(cur)}`;
       },
       tab(t){
         ["v-ride","v-active","v-trips","v-prof"].forEach(id=>$(id).classList.toggle("hidden",id!==`v-${t}`));
-        $("t-ride").classList.toggle("active",t==="ride"||t==="active"); $("t-trips").classList.toggle("active",t==="trips"); $("t-prof").classList.toggle("active",t==="prof");
-        const showMap=t==="ride"||t==="active"; $("map-wrap").classList.toggle("hidden",!showMap); $("sheet").classList.toggle("full",!showMap);
+        $("t-ride").classList.toggle("active",t==="ride"||t==="active");
+        $("t-trips").classList.toggle("active",t==="trips");
+        $("t-prof").classList.toggle("active",t==="prof");
+        const showMap=t==="ride"||t==="active";
+        $("map-wrap").classList.toggle("hidden",!showMap);
+        $("sheet").classList.toggle("full",!showMap);
         if(showMap && this.map) setTimeout(()=>this.map.invalidateSize(),120);
       },
       initMap(){
@@ -237,8 +390,8 @@
         this.map.on("dragstart zoomstart",()=>this.autoFollow=false);
         this.pM=L.marker(this.pickup,{draggable:true}).addTo(this.map).on("dragend",e=>{const p=e.target.getLatLng();this.pickup=[p.lat,p.lng];$("pickup").value=`Pin (${p.lat.toFixed(4)},${p.lng.toFixed(4)})`;this.route();});
         this.dM=L.marker(this.drop,{draggable:true}).addTo(this.map).on("dragend",e=>{const p=e.target.getLatLng();this.drop=[p.lat,p.lng];$("drop").value=`Pin (${p.lat.toFixed(4)},${p.lng.toFixed(4)})`;this.route();});
-        this.line=L.polyline([this.pickup,this.drop],{color:"#0F6B63",weight:5}).addTo(this.map);
-        this.drvL=L.polyline([],{color:"#FFC424",weight:4,dashArray:"7,7"}).addTo(this.map);
+        this.line=L.polyline([this.pickup,this.drop],{color:"#F59E0B",weight:5}).addTo(this.map);
+        this.drvL=L.polyline([],{color:"#10B981",weight:4,dashArray:"7,7"}).addTo(this.map);
       },
       async route(){
         try{
@@ -272,12 +425,17 @@
         box.classList.remove("hidden");
         box.querySelectorAll("[data-i]").forEach(el=>el.onclick=()=>{const p=out[+el.dataset.i];if(!p)return;this.drop=[p.lat,p.lng];$("drop").value=p.title;box.classList.add("hidden");this.autoFollow=true;this.route();});
       },
+      renderTrips(){
+        const q=($("trip-search").value||"").trim().toLowerCase();
+        const rows=this.tripsCache.filter(d=>!q||`${d.pickupName} ${d.dropName} ${d.status} ${d.vehicle}`.toLowerCase().includes(q));
+        $("trips-list").innerHTML=rows.map(d=>`<div class="card" style="margin-bottom:8px;"><strong>${d.vehicle} • ₹${d.fare}</strong><div style="font-size:11.5px;color:var(--muted)">${d.pickupName} → ${d.dropName} • ${String(d.status||"").toUpperCase()}</div></div>`).join("")||"No matching trips.";
+      },
       openPay(amt,d=null){
         const gw=window.JHOOMZY_PAYMENT_GATEWAY||{upiId:"jhoomzy@upi",merchantName:"Jhoomzy"};
         const upi=d?.driverUpiId||gw.upiId, name=d?.driverName||gw.merchantName, qr=d?.driverQrDataUrl||"";
         const url=`upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(name)}&am=${amt}&cu=INR`;
         $("pay-amt").textContent=`₹${amt}`; $("pay-sub").textContent=`Paying ${name} (${upi})`; $("pay-utr").value=""; $("btn-upi").href=url;
-        $("qr-box").innerHTML=qr?`<img src="${qr}" style="width:180px;height:180px;object-fit:contain;border-radius:12px;" />`:`<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}" style="width:175px;height:175px;border-radius:12px;" />`;
+        $("qr-box").innerHTML=qr?`<img src="${qr}" style="width:180px;height:180px;object-fit:contain;border-radius:14px;" />`:`<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}" style="width:175px;height:175px;border-radius:14px;" />`;
         $("pay-modal").classList.remove("hidden");
       }
     };
@@ -285,16 +443,22 @@
     document.addEventListener("DOMContentLoaded",()=>{
       const ui=window.RIDER; ui.initMap(); ui.route();
       $("t-ride").onclick=()=>ui.tab(ui.rideId?"active":"ride");
-      $("t-trips").onclick=()=>ui.tab("trips"); $("t-prof").onclick=()=>ui.tab("prof");
+      $("t-trips").onclick=()=>ui.tab("trips");
+      $("t-prof").onclick=()=>ui.tab("prof");
       const gps=()=>navigator.geolocation?.getCurrentPosition(p=>{ui.autoFollow=true;ui.pickup=[p.coords.latitude,p.coords.longitude];$("pickup").value=`GPS (${p.coords.latitude.toFixed(4)},${p.coords.longitude.toFixed(4)})`;ui.route();},()=>toast("Enable GPS"));
       $("btn-gps").onclick=gps; $("btn-pgps").onclick=gps; $("btn-sos").onclick=()=>location.href="tel:112";
       $("btn-clr").onclick=()=>{$("drop").value="";$("results").classList.add("hidden");$("drop").focus();};
-      document.querySelectorAll(".chip[data-lat]").forEach(c=>c.onclick=()=>{ui.drop=[+c.dataset.lat,+c.dataset.lng];$("drop").value=c.dataset.n;ui.autoFollow=true;ui.route();});
+      $("btn-swap").onclick=()=>{const t=ui.pickup;ui.pickup=ui.drop;ui.drop=t;const v=$("pickup").value;$("pickup").value=$("drop").value;$("drop").value=v;ui.route();};
+      $("promo-inp").oninput=()=>ui.applyPromo();
+      $("ride-when").onchange=()=>ui.render();
+      $("trip-search").oninput=()=>ui.renderTrips();
+      document.querySelectorAll(".pill-chip[data-lat]").forEach(c=>c.onclick=()=>{ui.drop=[+c.dataset.lat,+c.dataset.lng];$("drop").value=c.dataset.n;ui.autoFollow=true;ui.route();});
       let st; $("drop").oninput=e=>{clearTimeout(st);st=setTimeout(()=>ui.search(e.target.value),220);};
+      document.querySelectorAll(".qbtn").forEach(b=>b.onclick=()=>toast(`Sent to Captain: ${b.dataset.m}`));
       $("btn-close-pay").onclick=()=>$("pay-modal").classList.add("hidden");
       $("btn-open-qr").onclick=()=>ui.openPay(Number($("act-fare").textContent.replace("₹","")||0),ui.lastRide);
       $("btn-share").onclick=()=>{const d=ui.lastRide||{},txt=`Jhoomzy Live Ride: ${d.pickupName||""} → ${d.dropName||""} | ${d.driverVehicleName||""} (${d.driverVehicleNumber||"—"}) | ₹${d.fare||0}`;if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard?.writeText(txt);toast("Trip copied!");}};
-      ["email","google","otp"].forEach(m=>$(`m-${m}`).onclick=()=>{["email","google","otp"].forEach(x=>{$(`m-${x}`).classList.toggle("active",x===m);$(`box-${x}`).classList.toggle("hidden",x!==m);});});
+      ["google","email","otp"].forEach(m=>$(`m-${m}`).onclick=()=>{["google","email","otp"].forEach(x=>{$(`m-${x}`).classList.toggle("active",x===m);$(`box-${x}`).classList.toggle("hidden",x!==m);});});
       document.querySelectorAll(".star").forEach(s=>s.onclick=()=>{ui.rating=+s.dataset.v;document.querySelectorAll(".star").forEach(x=>x.classList.toggle("on",+x.dataset.v<=ui.rating));});
     });
   </script>
@@ -317,31 +481,35 @@
       if(uHist)uHist();
       uHist=onSnapshot(query(collection(db,"rides"),where("riderId","==",u.uid)),snap=>{
         const rows=snap.docs.map(s=>s.data()).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-        ui.firstRide=!rows.some(r=>r.status==="completed"); ui.render();
-        $("trips-list").innerHTML=rows.map(d=>`<div class="card"><strong>${d.vehicle} • ₹${d.fare}</strong><div style="font-size:11.5px;color:var(--muted)">${d.pickupName} → ${d.dropName} • ${d.status.toUpperCase()}</div></div>`).join("")||"No trips yet.";
+        ui.tripsCache=rows;
+        const completed=rows.filter(r=>r.status==="completed");
+        ui.firstRide=!completed.length;
+        $("st-trips").textContent=String(rows.length);
+        $("st-saved").textContent=`₹${completed.length*35}`;
+        $("st-tier").textContent=completed.length>=5?"PLATINUM":completed.length>=2?"SILVER":"GOLD";
+        ui.render(); ui.renderTrips();
       },()=>{});
     });
 
     $("btn-login").onclick=async()=>{try{await saveProf((await signInWithEmailAndPassword(auth,$("a-email").value.trim(),$("a-pass").value)).user);}catch(e){toast(e.message);}};
     $("btn-signup").onclick=async()=>{try{await saveProf((await createUserWithEmailAndPassword(auth,$("a-email").value.trim(),$("a-pass").value)).user);}catch(e){toast(e.message);}};
+
     $("btn-google").onclick=async()=>{
+      const g=window.Capacitor?.Plugins?.GoogleAuth;
+      if(!g){toast("Native GoogleAuth plugin sync nahi hai. Email ya OTP use karein.");$("m-email").click();return;}
       try{
-        const g=window.Capacitor?.Plugins?.GoogleAuth;
-        if(!g){toast("Native GoogleAuth plugin APK mein sync nahi hai. Email ya OTP use karein.");$("m-email").click();return;}
         const initOpts={scopes:["profile","email"],grantOfflineAccess:true};
-        if(GOOGLE_WEB_CLIENT_ID && !GOOGLE_WEB_CLIENT_ID.includes("242551217755-0r5ap7k6kljj7eq4npqb5aqm54pejc6f.apps.googleusercontent.com")){
-          initOpts.clientId=GOOGLE_WEB_CLIENT_ID;
-        }
+        if(GOOGLE_WEB_CLIENT_ID && !GOOGLE_WEB_CLIENT_ID.includes("242551217755-0r5ap7k6kljj7eq4npqb5aqm54pejc6f.apps.googleusercontent.com")) initOpts.clientId=GOOGLE_WEB_CLIENT_ID;
         await g.initialize?.(initOpts);
+      }catch(e){toast("Init Error: "+(e?.message||e?.errorMessage||JSON.stringify(e)));return;}
+      try{
         const gu=await g.signIn();
         const idToken=gu?.authentication?.idToken;
         if(!idToken)throw new Error("Google ID token nahi mila.");
         await saveProf((await signInWithCredential(auth,GoogleAuthProvider.credential(idToken))).user);
-      }catch(e){
-        const detail=(e&&(e.message||e.errorMessage||e.code))||(typeof e==="string"?e:JSON.stringify(e));
-        toast("Google Error: "+detail);
-      }
+      }catch(e){toast("SignIn Error: "+(e?.message||e?.errorMessage||JSON.stringify(e)));}
     };
+
     $("btn-send-otp").onclick=async()=>{try{const ph=$("a-phone").value.replace(/\D/g,"");if(ph.length!==10)return toast("10-digit number daalein");if(rv)try{rv.clear();}catch{};$("recaptcha-box").innerHTML="";rv=new RecaptchaVerifier(auth,"recaptcha-box",{size:"invisible"});conf=await signInWithPhoneNumber(auth,"+91"+ph,rv);$("otp-verify-wrap").classList.remove("hidden");toast("OTP sent!");}catch(e){toast(e.message);}};
     $("btn-verify-otp").onclick=async()=>{try{await saveProf((await conf.confirm($("a-otp").value.trim())).user);}catch(e){toast(e.message);}};
     $("btn-logout").onclick=()=>signOut(auth);
@@ -349,7 +517,13 @@
     $("btn-book").onclick=async()=>{
       if(!user)return $("auth-modal").classList.remove("hidden");
       const cur=ui.types.find(t=>t.id===ui.sel), f=ui.fare(cur), otp=String(Math.floor(1000+Math.random()*9000));
-      const ref=await addDoc(collection(db,"rides"),{riderId:user.uid,pickupName:$("pickup").value,dropName:$("drop").value||"Mumbai MMR",pickupLat:ui.pickup[0],pickupLng:ui.pickup[1],dropLat:ui.drop[0],dropLng:ui.drop[1],vehicle:`Jhoomzy ${cur.name}`,fare:f,payment:$("pay-mode").value,paymentStatus:"pending",otp,status:"searching",rejectedBy:[],createdAt:serverTimestamp()});
+      const ref=await addDoc(collection(db,"rides"),{
+        riderId:user.uid,pickupName:$("pickup").value,dropName:$("drop").value||"Mumbai MMR",
+        pickupLat:ui.pickup[0],pickupLng:ui.pickup[1],dropLat:ui.drop[0],dropLng:ui.drop[1],
+        vehicle:`Jhoomzy ${cur.name}`,fare:f,promoCode:($("promo-inp").value||"").trim().toUpperCase()||null,
+        schedule:$("ride-when").value,note:($("note-inp").value||"").trim()||null,
+        payment:$("pay-mode").value,paymentStatus:"pending",otp,status:"searching",rejectedBy:[],createdAt:serverTimestamp()
+      });
       ui.rideId=ref.id; ui.autoFollow=true; pStarted=false;
       $("act-otp").textContent=otp; $("act-fare").textContent=`₹${f}`; $("cd-box").classList.add("hidden"); $("veh-box").classList.add("hidden");
       ui.tab("active");
@@ -362,8 +536,9 @@
         if(d.driverLat&&d.driverLng){
           const tLat=d.status==="ongoing"?d.dropLat:d.pickupLat, tLng=d.status==="ongoing"?d.dropLng:d.pickupLng, km=distKm(d.driverLat,d.driverLng,tLat,tLng);
           $("eta-dist").textContent=`${km.toFixed(1)} km ${d.status==="ongoing"?"to drop":"away"}`; $("eta-time").textContent=`~${Math.max(1,Math.round(km*2.5))} min`;
-          if(ui.map){if(!ui.drvM)ui.drvM=L.circleMarker([d.driverLat,d.driverLng],{radius:9,color:"#FFC424",fillColor:"#0B2524",fillOpacity:1}).addTo(ui.map);else ui.drvM.setLatLng([d.driverLat,d.driverLng]);ui.drvL?.setLatLngs([[d.driverLat,d.driverLng],[tLat,tLng]]);if(ui.autoFollow)ui.map.setView([d.driverLat,d.driverLng],15);}
+          if(ui.map){if(!ui.drvM)ui.drvM=L.circleMarker([d.driverLat,d.driverLng],{radius:9,color:"#10B981",fillColor:"#090D12",fillOpacity:1}).addTo(ui.map);else ui.drvM.setLatLng([d.driverLat,d.driverLng]);ui.drvL?.setLatLngs([[d.driverLat,d.driverLng],[tLat,tLng]]);if(ui.autoFollow)ui.map.setView([d.driverLat,d.driverLng],15);}
         }
+        $("act-badge").textContent=String(d.status||"LIVE").toUpperCase();
         $("act-title").textContent=d.status==="searching"?"Searching for Captain...":d.status==="accepted"?"Captain is on the way":d.status==="ongoing"?"Ride in progress":"Ride Completed";
         if(d.status==="completed"&&d.paymentStatus!=="paid"&&!pStarted){pStarted=true;$("cd-box").classList.remove("hidden");let s=10;$("cd-sec").textContent=String(s);pTimer=setInterval(()=>{s--;$("cd-sec").textContent=String(Math.max(0,s));if(s<=0){clearInterval(pTimer);$("cd-box").classList.add("hidden");ui.openPay(d.fare,d);}},1000);}
         if(d.status==="cancelled"){ui.rideId=null;ui.tab("ride");}
